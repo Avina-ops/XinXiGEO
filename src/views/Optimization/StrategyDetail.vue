@@ -1,0 +1,560 @@
+<template>
+  <div class="strategy-detail">
+    <p v-if="loading" class="detail-hint">正在加载优化项目…</p>
+
+    <p v-else-if="error" class="error-bar" role="alert">
+      <span>{{ error }}</span>
+      <ElButton link type="primary" @click="load">重试</ElButton>
+    </p>
+
+    <template v-else-if="project">
+      <p class="detail-meta">
+        <strong>{{ project.project_name }}</strong>
+        <ElTag :type="getProjectStatus(project.project_status)?.tagType || 'info'" size="small" round>
+          {{ getProjectStatus(project.project_status)?.text || "—" }}
+        </ElTag>
+        <span>品牌：{{ project.conv_term || "—" }}</span>
+        <span>项目周期：{{ formatDateRange(project.start_date, project.end_date) }}</span>
+        <span>创建时间：{{ formatDateTime(project.create_at) }}</span>
+      </p>
+
+      <article class="panel-card">
+        <header class="panel-head">
+          <strong>来源监测结果</strong>
+          <span class="panel-status">
+            {{ round ? `第 ${round.round_no} 轮 · ${formatDateTime(round.round_time)}` : "暂无监测轮次" }}
+          </span>
+        </header>
+
+        <template v-if="round">
+          <div class="field">
+            <span class="field-label">监控问题</span>
+            <p class="field-text">{{ round.question || "—" }}</p>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <span class="field-label">目标平台</span>
+              <p class="field-text">
+                <span v-if="targetResult" class="platform-chip"
+                  :style="{ '--platform-color': platformColor(targetResult.platform) }">
+                  <span class="platform-chip__dot"></span>{{ targetResult.platform }}
+                </span>
+                <span v-else>—</span>
+              </p>
+            </div>
+            <div class="field">
+              <span class="field-label">引用来源</span>
+              <p class="field-text">{{ targetResult?.source || "暂无引用来源" }}</p>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">平台回答</span>
+            <p class="field-text quote">{{ targetResult?.answer || "暂无回答内容" }}</p>
+          </div>
+          <div v-if="round.results?.length" class="field">
+            <span class="field-label">本轮平台表现</span>
+            <ul class="platform-list">
+              <li v-for="item in round.results" :key="item.platform" class="platform-row">
+                <span class="platform-chip" :style="{ '--platform-color': platformColor(item.platform) }">
+                  <span class="platform-chip__dot"></span>{{ item.platform }}
+                </span>
+                <span class="result-flag" :class="item.mentioned ? 'result-flag--yes' : 'result-flag--no'">
+                  {{ item.mentioned ? "提及品牌" : "未提及品牌" }}
+                </span>
+                <span class="result-flag" :class="item.cited ? 'result-flag--info' : 'result-flag--muted'">
+                  {{ item.cited ? "引用官网" : "未引用官网" }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </template>
+        <p v-else class="step-hint">该项目还没有监测轮次，请先在品牌项目完成一轮监测。</p>
+      </article>
+
+      <article class="panel-card">
+        <header class="panel-head">
+          <strong>优化计划</strong>
+          <ElTag v-if="strategyStatus" :type="strategyStatus.tagType" size="small" round>
+            {{ strategyStatus.text }}
+          </ElTag>
+          <span v-else class="panel-status">{{ draft ? "待确认" : "待生成" }}</span>
+        </header>
+
+        <section v-if="!strategy && !draft">
+          <p class="step-hint">根据本轮监测结果生成策略草案，确认优化目标与行动后即可执行。</p>
+          <footer class="card-actions">
+            <ElButton type="primary" :loading="generating" :disabled="!canGenerate" @click="handleGenerate">
+              生成策略草案
+            </ElButton>
+          </footer>
+        </section>
+
+        <template v-else-if="draft">
+          <div class="field">
+            <span class="field-label">分析结论</span>
+            <p class="field-text quote">{{ draft.conclusion }}</p>
+          </div>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">优化目标</span>
+              <ElInput v-model="form.goal" type="textarea" :rows="2" placeholder="说明这次希望改善的指标" />
+            </label>
+            <label class="field">
+              <span class="field-label">优化行动</span>
+              <ElInput v-model="form.action" type="textarea" :rows="2" placeholder="列出要补充或修改的品牌资料" />
+            </label>
+            <label class="field">
+              <span class="field-label">复测指标</span>
+              <ElInput v-model="form.retest_metric" placeholder="下一轮监测要验证的指标" />
+            </label>
+            <label class="field">
+              <span class="field-label">核心关键词</span>
+              <ElInput v-model="form.keywords" placeholder="以顿号分隔" />
+            </label>
+            <label class="field field--wide">
+              <span class="field-label">优化方向</span>
+              <ElInput v-model="form.direction" type="textarea" :rows="2" placeholder="说明内容调整的整体方向" />
+            </label>
+            <label class="field field--wide">
+              <span class="field-label">内容建议</span>
+              <ElInput v-model="form.content_suggestion" type="textarea" :rows="2" placeholder="建议产出的内容主题" />
+            </label>
+          </div>
+          <footer class="card-actions">
+            <ElButton :disabled="saving || generating" @click="handleGenerate">重新生成</ElButton>
+            <ElButton type="primary" :loading="saving" @click="handleSave">确认优化计划</ElButton>
+          </footer>
+        </template>
+
+        <template v-else>
+          <div class="field">
+            <span class="field-label">优化目标</span>
+            <p class="field-text">{{ strategy.goal || "—" }}</p>
+          </div>
+          <div class="field">
+            <span class="field-label">优化行动</span>
+            <p class="field-text">{{ strategy.action || "—" }}</p>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <span class="field-label">复测指标</span>
+              <p class="field-text">{{ strategy.retest_metric || "—" }}</p>
+            </div>
+            <div class="field">
+              <span class="field-label">核心关键词</span>
+              <p class="field-text">{{ strategy.keywords || "—" }}</p>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">优化方向</span>
+            <p class="field-text">{{ strategy.direction || "—" }}</p>
+          </div>
+          <div class="field">
+            <span class="field-label">内容建议</span>
+            <p class="field-text">{{ strategy.content_suggestion || "—" }}</p>
+          </div>
+          <footer class="card-actions">
+            <ElButton :disabled="saving || generating" @click="handleGenerate">重新生成</ElButton>
+            <ElButton v-if="!article" type="primary" :loading="executing" @click="handleExecute">
+              执行并生成文章
+            </ElButton>
+            <span v-else class="panel-status">本次优化已完成，可在下方查看文章。</span>
+          </footer>
+        </template>
+      </article>
+
+      <article v-if="article" class="panel-card">
+        <header class="panel-head">
+          <strong>{{ article.title }}</strong>
+          <span class="panel-status">{{ formatDateTime(article.create_at) }}</span>
+        </header>
+        <p class="field-text">{{ article.body }}</p>
+        <ElButton type="primary"
+          @click="router.push({ path: '/content-production', query: { article: article.article_id } })">查看并审核文章
+        </ElButton>
+      </article>
+
+      <AgentThinking v-if="polling" :text="taskText" />
+    </template>
+
+    <p v-else class="detail-hint">未找到对应的优化项目，请从优化策略项目列表进入。</p>
+  </div>
+</template>
+
+<script setup>
+import { computed, reactive, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { ElButton, ElInput, ElMessage, ElTag } from "element-plus";
+import AgentThinking from "../BrandResearch/components/AgentThinking.vue";
+import useTaskPolling from "../../hooks/useTaskPolling.js";
+import { getProjectStatus } from "../../utils/projectStatus.js";
+import { getStrategyStatus } from "../../utils/statusTag.js";
+import { platformColor } from "../../utils/platformTheme.js";
+import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
+import {
+  executeOptimizeStrategy,
+  generateOptimizeStrategy,
+  getOptimizeProjectDetail,
+  saveOptimizeStrategy,
+} from "../../apis/optimization.js";
+
+const props = defineProps({
+  /** 优化项目 ID。 */
+  projectId: { type: String, required: true },
+  /** 已保存的策略 ID，为空表示从监测结果创建。 */
+  strategyId: { type: String, default: "" },
+  /** 来源监测轮次 ID，从监测结果进入时传入。 */
+  roundId: { type: String, default: "" },
+  /** 来源平台，从监测结果进入时传入。 */
+  platform: { type: String, default: "" },
+});
+
+const router = useRouter();
+const project = ref(null);
+const draft = ref(null);
+const loading = ref(false);
+const error = ref("");
+const generating = ref(false);
+const saving = ref(false);
+const executing = ref(false);
+const taskText = ref("");
+const form = reactive({ goal: "", action: "", retest_metric: "", direction: "", keywords: "", content_suggestion: "" });
+const { polling, run: pollTask } = useTaskPolling();
+
+const round = computed(() => project.value?.round || null);
+const strategy = computed(() => project.value?.strategy || null);
+/** 策略状态展示信息，未生成或状态未知时为 null。 */
+const strategyStatus = computed(() => getStrategyStatus(strategy.value?.status));
+const article = computed(() => strategy.value?.article || null);
+const canGenerate = computed(() => Boolean(round.value?.results?.length));
+
+/** 目标平台对应的监测结果，优先使用入口指定的平台。 */
+const targetResult = computed(() => {
+  const results = round.value?.results || [];
+  const platform = props.platform || strategy.value?.platform || "";
+  return results.find((item) => item.platform === platform) || results[0] || null;
+});
+
+/**
+ * 读取优化项目详情，包含来源监测轮次与已保存的策略。
+ * @returns {Promise<void>} 无返回值。
+ */
+function load() {
+  if (!props.projectId) return Promise.resolve();
+  loading.value = true;
+  error.value = "";
+  return getOptimizeProjectDetail({
+    project_id: props.projectId,
+    strategy_id: props.strategyId,
+    round_id: props.roundId,
+  })
+    .then((resData) => {
+      if (resData.code !== 200 || !resData.data) {
+        error.value = resData.message || "优化项目加载失败，请重试。";
+        return;
+      }
+      project.value = resData.data;
+      draft.value = null;
+    })
+    .catch(() => {
+      error.value = "优化项目加载失败，请重试。";
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+
+/**
+ * 用草案内容回填可编辑表单。
+ * @param {Object} source 草案数据。
+ * @returns {void}
+ */
+function fillForm(source) {
+  form.goal = source.goal || "";
+  form.action = source.action || "";
+  form.retest_metric = source.retest_metric || "";
+  form.direction = source.direction || "";
+  form.keywords = source.keywords || "";
+  form.content_suggestion = source.content_suggestion || "";
+}
+
+/**
+ * 生成策略草案：先发起任务，再轮询任务状态直到完成。
+ * @returns {Promise<void>} 无返回值。
+ */
+function handleGenerate() {
+  if (generating.value || !canGenerate.value) return Promise.resolve();
+  generating.value = true;
+  taskText.value = "正在分析本轮监测结果…";
+  return generateOptimizeStrategy({
+    project_id: props.projectId,
+    round_id: round.value?.round_id,
+    platform: targetResult.value?.platform || "",
+  })
+    .then((resData) => {
+      if (resData.code !== 200 || !resData.data?.task_id) {
+        throw new Error(resData.message || "策略草案生成失败，请重试。");
+      }
+      taskText.value = "正在生成优化目标与行动建议…";
+      return pollTask(resData.data.task_id);
+    })
+    .then((result) => {
+      draft.value = result;
+      fillForm(result);
+    })
+    .catch((err) => {
+      ElMessage.error(err?.message || "策略草案生成失败，请重试。");
+    })
+    .finally(() => {
+      generating.value = false;
+      taskText.value = "";
+    });
+}
+
+/**
+ * 保存优化计划，未保存过时创建策略。
+ * @returns {Promise<void>} 无返回值。
+ */
+function handleSave() {
+  if (saving.value) return Promise.resolve();
+  if (Object.values(form).some((value) => !String(value).trim())) {
+    ElMessage.warning("请填写完整的优化计划。");
+    return Promise.resolve();
+  }
+  saving.value = true;
+  return saveOptimizeStrategy({
+    project_id: props.projectId,
+    strategy_id: strategy.value?.strategy_id || "",
+    round_id: round.value?.round_id || "",
+    platform: draft.value?.platform || targetResult.value?.platform || "",
+    question: round.value?.question || "",
+    answer: targetResult.value?.answer || "",
+    source: targetResult.value?.source || "",
+    ...form,
+  })
+    .then((resData) => {
+      if (resData.code !== 200 || !resData.data?.strategy_id) {
+        ElMessage.error(resData.message || "保存失败，请重试。");
+        return null;
+      }
+      ElMessage.success("优化计划已保存。");
+      draft.value = null;
+      const strategyId = resData.data.strategy_id;
+      if (String(strategyId) === String(props.strategyId)) return load();
+      return router.replace({ path: "/optimization", query: { project: props.projectId, strategy: strategyId } });
+    })
+    .catch(() => {
+      ElMessage.error("保存失败，请重试。");
+    })
+    .finally(() => {
+      saving.value = false;
+    });
+}
+
+/**
+ * 执行优化计划并生成文章。
+ * @returns {Promise<void>} 无返回值。
+ */
+function handleExecute() {
+  if (executing.value || !strategy.value) return Promise.resolve();
+  executing.value = true;
+  taskText.value = "正在按优化计划撰写文章…";
+  return executeOptimizeStrategy({
+    project_id: props.projectId,
+    strategy_id: strategy.value.strategy_id,
+  })
+    .then((resData) => {
+      if (resData.code !== 200 || !resData.data?.task_id) {
+        throw new Error(resData.message || "执行失败，请重试。");
+      }
+      taskText.value = "正在校验品牌信息与引用来源…";
+      return pollTask(resData.data.task_id);
+    })
+    .then(() => load())
+    .catch((err) => {
+      ElMessage.error(err?.message || "执行失败，请重试。");
+    })
+    .finally(() => {
+      executing.value = false;
+      taskText.value = "";
+    });
+}
+
+watch(() => [props.projectId, props.strategyId, props.roundId], load, { immediate: true });
+</script>
+
+<style scoped>
+.strategy-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  color: var(--geo-text-sub);
+  font-size: 13px;
+}
+
+.detail-meta strong {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.detail-hint {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.panel-card {
+  padding: 16px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--el-border-color-lighter);
+}
+
+.panel-head strong {
+  color: var(--el-text-color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.panel-status {
+  flex: 0 0 auto;
+  color: var(--el-color-success);
+  font-size: 12px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  color: var(--geo-text-sub);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field-text {
+  margin: 0;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.field-text.quote {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f9ff;
+}
+
+.platform-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.result-flag {
+  padding: 0 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.result-flag--yes {
+  background: var(--el-color-success-light-9);
+  color: var(--el-color-success);
+}
+
+.result-flag--no {
+  background: var(--el-color-danger-light-9);
+  color: var(--el-color-danger);
+}
+
+.result-flag--info {
+  background: #eef4ff;
+  color: #2f6bff;
+}
+
+.result-flag--muted {
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+}
+
+.step-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--el-fill-color-lighter);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field--wide {
+    grid-column: auto;
+  }
+}
+</style>
