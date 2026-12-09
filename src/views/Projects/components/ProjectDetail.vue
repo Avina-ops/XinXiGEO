@@ -7,7 +7,11 @@
     </p>
     <p v-else-if="detail" class="detail-meta">
       <strong>{{ detail.project_name }}</strong>
-      <ElTag :type="getProjectStatus(detail.project_status)?.tagType || 'info'" size="small" round>
+      <ElTag
+        :type="getProjectStatus(detail.project_status)?.tagType || 'info'"
+        size="small"
+        round
+      >
         {{ getProjectStatus(detail.project_status)?.text || "—" }}
       </ElTag>
       <span>品牌：{{ detail.conv_term || "—" }}</span>
@@ -29,7 +33,9 @@
         <div class="msg-row">
           <span class="msg-avatar" aria-hidden="true">GEO</span>
           <div class="msg-body">
-            <div class="bubble">你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。</div>
+            <div class="bubble">
+              你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。
+            </div>
           </div>
         </div>
 
@@ -48,35 +54,53 @@
               <p v-if="profileLoading" class="step-hint">正在加载品牌资料…</p>
               <p v-else-if="profileError" class="error-bar" role="alert">
                 <span>{{ profileError }}</span>
-                <ElButton link type="primary" @click="loadProfile">重试</ElButton>
+                <ElButton link type="primary" @click="loadProfile"
+                  >重试</ElButton
+                >
               </p>
               <template v-else-if="profile">
                 <div class="field">
                   <span class="field-label">品牌简介</span>
-                  <p class="field-text">{{ profile.brand_introduction || "暂未提供" }}</p>
+                  <p class="field-text">
+                    {{ profile.brand_introduction || "暂未提供" }}
+                  </p>
                 </div>
                 <div class="field">
                   <span class="field-label">产品调研</span>
-                  <p class="field-text">{{ profile.product_research || "暂未提供" }}</p>
+                  <p class="field-text">
+                    {{ profile.product_research || "暂未提供" }}
+                  </p>
                 </div>
                 <div class="field">
                   <span class="field-label">行业及竞品</span>
-                  <p class="field-text">{{ profile.industry_and_competitors || "暂未提供" }}</p>
+                  <p class="field-text">
+                    {{ profile.industry_and_competitors || "暂未提供" }}
+                  </p>
                 </div>
                 <div class="field">
                   <span class="field-label">相关搜索词</span>
-                  <p class="field-text">{{ profile.brand_terms || "暂未提供" }}</p>
+                  <p class="field-text">
+                    {{ profile.brand_terms || "暂未提供" }}
+                  </p>
                 </div>
                 <div v-if="profile.product_specs?.length" class="field">
                   <span class="field-label">产品参数</span>
                   <p class="field-specs">
-                    <span v-for="spec in profile.product_specs" :key="spec.label">
+                    <span
+                      v-for="spec in profile.product_specs"
+                      :key="spec.label"
+                    >
                       {{ spec.label }}：{{ spec.value }}
                     </span>
                   </p>
                 </div>
                 <p v-if="profile.website" class="field-link">
-                  官网：<a :href="profile.website" target="_blank" rel="noopener noreferrer">{{ profile.website }}</a>
+                  官网：<a
+                    :href="profile.website"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ profile.website }}</a
+                  >
                 </p>
               </template>
             </article>
@@ -98,26 +122,38 @@
               <p v-if="configLoading" class="step-hint">正在加载监控配置…</p>
               <p v-else-if="configError" class="error-bar" role="alert">
                 <span>{{ configError }}</span>
-                <ElButton link type="primary" @click="loadConfig">重试</ElButton>
+                <ElButton link type="primary" @click="loadConfig"
+                  >重试</ElButton
+                >
               </p>
               <template v-else-if="config">
                 <div class="field">
                   <span class="field-label">监控问题</span>
-                  <p class="field-text">{{ config.question || "还未配置监控问题" }}</p>
+                  <p class="field-text">
+                    {{ config.question || "还未配置监控问题" }}
+                  </p>
                 </div>
                 <div class="field">
                   <span class="field-label">监控平台</span>
-                  <p v-if="!config.platforms?.length" class="field-text">还未选择监控平台</p>
+                  <p v-if="!config.platforms?.length" class="field-text">
+                    还未选择监控平台
+                  </p>
                   <p v-else class="field-platforms">
-                    <span v-for="name in config.platforms" :key="name" class="platform-chip"
-                      :style="{ '--platform-color': platformColor(name) }">
+                    <span
+                      v-for="name in config.platforms"
+                      :key="name"
+                      class="platform-chip"
+                      :style="{ '--platform-color': platformColor(name) }"
+                    >
                       <span class="platform-chip__dot"></span>{{ name }}
                     </span>
                   </p>
                 </div>
                 <div class="field">
                   <span class="field-label">监控周期</span>
-                  <p class="field-text">{{ formatDateRange(config.start_date, config.end_date) }}</p>
+                  <p class="field-text">
+                    {{ formatDateRange(config.start_date, config.end_date) }}
+                  </p>
                 </div>
               </template>
             </article>
@@ -133,55 +169,99 @@
           <span>{{ roundsError }}</span>
           <ElButton link type="primary" @click="loadRounds">重试</ElButton>
         </p>
-        <p v-else-if="!rounds.length" class="detail-hint">该项目暂无监测轮次记录。</p>
+        <p v-else-if="!rounds.length" class="detail-hint">
+          该项目暂无监测轮次记录。
+        </p>
 
-        <template v-for="(round, index) in rounds" :key="round.round_id">
-          <div v-if="index > 0" class="msg-row msg-row--user">
-            <div class="bubble">继续监控：{{ round.question }}</div>
-          </div>
+        <template v-for="round in rounds" :key="round.round_id">
           <div class="msg-row">
             <span class="msg-avatar" aria-hidden="true">GEO</span>
             <div class="msg-body">
               <article class="panel-card">
                 <header class="panel-head">
                   <strong>第 {{ round.round_no }} 轮监测</strong>
-                  <ElTag :type="getProjectStatus(round.status)?.tagType || 'info'" size="small" round>
+                  <ElTag
+                    :type="getProjectStatus(round.status)?.tagType || 'info'"
+                    size="small"
+                    round
+                  >
                     {{ getProjectStatus(round.status)?.text || "—" }}
                   </ElTag>
                 </header>
-                <p class="field-text">{{ formatDateTime(round.round_time) }} · 监控问题：{{ round.question }}</p>
+                <p class="field-text">
+                  {{ formatDateTime(round.round_time) }} · 监控问题：{{
+                    round.question
+                  }}
+                </p>
                 <p v-if="round.platforms?.length" class="field-platforms">
-                  <span v-for="name in round.platforms" :key="name" class="platform-chip"
-                    :style="{ '--platform-color': platformColor(name) }">
+                  <span
+                    v-for="name in round.platforms"
+                    :key="name"
+                    class="platform-chip"
+                    :style="{ '--platform-color': platformColor(name) }"
+                  >
                     <span class="platform-chip__dot"></span>{{ name }}
                   </span>
                 </p>
 
-                <p v-if="round.status === 'running'" class="step-hint">正在监控各平台回答，本轮完成后展示结果。</p>
-                <p v-else-if="round.status === 'pending'" class="step-hint">开始日期未到，本轮监测待开始。</p>
-                <ElTable v-else :data="round.results || []" size="small" class="round-table">
+                <p v-if="round.status === 'running'" class="step-hint">
+                  正在监控各平台回答，本轮完成后展示结果。
+                </p>
+                <p v-else-if="round.status === 'pending'" class="step-hint">
+                  开始日期未到，本轮监测待开始。
+                </p>
+                <ElTable
+                  v-else
+                  :data="round.results || []"
+                  size="small"
+                  class="round-table"
+                >
                   <ElTableColumn prop="platform" label="平台" width="110" />
-                  <ElTableColumn prop="competitor" label="实际提到的竞品" width="150" show-overflow-tooltip />
+                  <ElTableColumn
+                    prop="competitor"
+                    label="实际提到的竞品"
+                    width="150"
+                    show-overflow-tooltip
+                  />
                   <ElTableColumn label="品牌提及" width="100" align="center">
                     <template #default="{ row }">
-                      <span class="result-flag" :class="row.mentioned ? 'result-flag--yes' : 'result-flag--no'">
+                      <span
+                        class="result-flag"
+                        :class="
+                          row.mentioned ? 'result-flag--yes' : 'result-flag--no'
+                        "
+                      >
                         {{ row.mentioned ? "提及" : "未提及" }}
                       </span>
                     </template>
                   </ElTableColumn>
                   <ElTableColumn label="官网引用" width="100" align="center">
                     <template #default="{ row }">
-                      <span class="result-flag" :class="row.cited ? 'result-flag--yes' : 'result-flag--no'">
+                      <span
+                        class="result-flag"
+                        :class="
+                          row.cited ? 'result-flag--yes' : 'result-flag--no'
+                        "
+                      >
                         {{ row.cited ? "已引用" : "未引用" }}
                       </span>
                     </template>
                   </ElTableColumn>
-                  <ElTableColumn prop="answer" label="回答原文" min-width="240" show-overflow-tooltip />
+                  <ElTableColumn
+                    prop="answer"
+                    label="回答原文"
+                    min-width="240"
+                    show-overflow-tooltip
+                  />
                 </ElTable>
               </article>
             </div>
           </div>
         </template>
+
+        <div v-if="rounds.length" class="msg-row msg-row--user">
+          <div class="bubble">继续监控：{{ rounds.at(-1).question }}</div>
+        </div>
       </div>
     </div>
   </section>
@@ -317,7 +397,9 @@ function loadRounds() {
         roundsError.value = resData.message || "监测轮次加载失败，请重试。";
         return;
       }
-      rounds.value = resData.data?.lists || [];
+      const lists = resData.data?.lists || [];
+      // 轮次按时间正序展示，保证“继续监控”气泡和滚动到底部的最新轮次顺序正确。
+      rounds.value = [...lists].sort((a, b) => a.round_no - b.round_no);
       scrollToBottom();
     })
     .catch(() => {
@@ -337,9 +419,12 @@ function loadAll() {
 }
 
 onMounted(loadAll);
-watch(() => props.projectId, (value) => {
-  if (value) loadAll();
-});
+watch(
+  () => props.projectId,
+  (value) => {
+    if (value) loadAll();
+  },
+);
 </script>
 
 <style scoped>
@@ -478,7 +563,7 @@ watch(() => props.projectId, (value) => {
   white-space: pre-line;
 }
 
-.msg-body>.bubble {
+.msg-body > .bubble {
   width: fit-content;
   max-width: 100%;
 }

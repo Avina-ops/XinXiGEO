@@ -32,7 +32,10 @@ export const getProjectList = (params = {}, opt = {}) => {
  */
 export const getProjectDetail = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}`, method: "get", opt });
-  return Promise.resolve({ code: 200, data: projectPart(params.project_id, "row") });
+  return Promise.resolve({
+    code: 200,
+    data: projectPart(params.project_id, "row"),
+  });
 };
 
 /**
@@ -43,7 +46,10 @@ export const getProjectDetail = (params = {}, opt = {}) => {
  */
 export const getProjectBrandProfile = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/brand-profile`, method: "get", opt });
-  return Promise.resolve({ code: 200, data: projectPart(params.project_id, "profile") });
+  return Promise.resolve({
+    code: 200,
+    data: projectPart(params.project_id, "profile"),
+  });
 };
 
 /**
@@ -54,18 +60,24 @@ export const getProjectBrandProfile = (params = {}, opt = {}) => {
  */
 export const getProjectMonitorConfig = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/monitor-config`, method: "get", opt });
-  return Promise.resolve({ code: 200, data: projectPart(params.project_id, "config") });
+  return Promise.resolve({
+    code: 200,
+    data: projectPart(params.project_id, "config"),
+  });
 };
 
 /**
  * 获取项目监测轮次记录。
  * @param {Object} params 查询参数，包含 project_id。
  * @param {Object} opt 单次请求的可选配置。
- * @returns {Promise<Object>} 接口响应，data.lists 为按轮次倒序排列的监测记录。
+ * @returns {Promise<Object>} 接口响应，data.lists 为监测记录。
  */
 export const getProjectMonitorRounds = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/monitor-rounds`, method: "get", opt });
-  return Promise.resolve({ code: 200, data: { lists: projectPart(params.project_id, "rounds") } });
+  return Promise.resolve({
+    code: 200,
+    data: { lists: projectPart(params.project_id, "rounds") },
+  });
 };
 
 /**
@@ -76,6 +88,10 @@ export const getProjectMonitorRounds = (params = {}, opt = {}) => {
  */
 export const deleteProject = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}`, method: "delete", opt });
-  if (currentUser.value) removeStoredProject(currentUser.value.id, params.project_id);
-  return Promise.resolve({ code: 200, data: { project_id: params.project_id } });
+  if (currentUser.value)
+    removeStoredProject(currentUser.value.id, params.project_id);
+  return Promise.resolve({
+    code: 200,
+    data: { project_id: params.project_id },
+  });
 };
