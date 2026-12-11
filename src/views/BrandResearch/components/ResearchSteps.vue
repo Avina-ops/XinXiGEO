@@ -22,6 +22,10 @@ defineProps({
 
 <style scoped>
 .research-steps {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: 0 0 auto;
   padding: 12px 24px;
   border-bottom: 1px solid var(--el-border-color-lighter);
   background: var(--el-fill-color-blank);

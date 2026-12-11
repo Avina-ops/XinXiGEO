@@ -224,8 +224,8 @@
             >
               {{
                 turn.project.rounds.at(-1)?.pending
-                  ? "本轮监控待开始。"
-                  : "项目正在监控中，可在项目记录中查看详情。"
+                  ? "本轮监控待开始，到开始时间后自动执行并展示结果。"
+                  : "本轮监控正在进行中，完成后自动展示监测结果。"
               }}
             </p>
             <div class="turn-action-row">
@@ -378,7 +378,6 @@ import {
   getBrandMonitorProject,
 } from "../../apis/brand.js";
 import { currentUser } from "../../stores/modules/account.js";
-import { toQuestions } from "../../utils/monitorConfig.js";
 import {
   clearResearchDraft,
   readResearchDraft,
@@ -589,9 +588,7 @@ const confirmMonitor = (config) => {
 
 const startMonitoring = (turn, config, planMessage) => {
   const roundId = crypto.randomUUID();
-  const text = planMessage
-    ? "确认监控配置并执行"
-    : `继续监控：${toQuestions(config.questions)[0]?.text || ""}`;
+  const text = planMessage ? "确认监控配置并执行" : "继续下一轮监控";
   exchange(
     turn,
     text,
@@ -732,7 +729,7 @@ const openStrategy = (turn, round, result) => {
   display: flex;
   flex-direction: column;
   height: clamp(420px, calc(100dvh - 195px), 820px);
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid #e8edf5;
   border-radius: 16px;
   background: #fff;
