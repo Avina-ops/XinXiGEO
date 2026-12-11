@@ -39,7 +39,7 @@
 
       <article class="panel-card source-panel">
         <header class="panel-head">
-          <strong>来源监测结果</strong>
+          <strong>问题证据溯源</strong>
           <span class="panel-status">
             {{
               round
@@ -104,6 +104,31 @@
               {{ targetResult?.answer || "暂无回答内容" }}
             </p>
           </div>
+          <div class="field">
+            <span class="field-label">
+              <ElIcon>
+                <WarningFilled />
+              </ElIcon>
+              缺失项
+            </span>
+            <ul
+              v-if="missingEvidence.length"
+              class="missing-list"
+            >
+              <li
+                v-for="item in missingEvidence"
+                :key="item"
+              >
+                {{ item }}
+              </li>
+            </ul>
+            <p
+              v-else
+              class="field-text"
+            >
+              本轮未发现明显缺失项。
+            </p>
+          </div>
           <div
             v-if="round.results?.length"
             class="field"
@@ -155,9 +180,14 @@
         </p>
       </article>
 
-      <article class="panel-card">
+      <article class="panel-card strategy-panel">
         <header class="panel-head">
-          <strong>优化计划</strong>
+          <strong class="strategy-panel__title">
+            <ElIcon>
+              <MagicStick />
+            </ElIcon>
+            优化计划
+          </strong>
           <ElTag
             v-if="strategyStatus"
             :type="strategyStatus.tagType"
@@ -192,12 +222,22 @@
 
         <template v-else-if="draft">
           <div class="field">
-            <span class="field-label">分析结论</span>
+            <span class="field-label">
+              <ElIcon>
+                <ChatDotRound />
+              </ElIcon>
+              分析结论
+            </span>
             <p class="field-text quote">{{ draft.conclusion }}</p>
           </div>
           <div class="field-grid">
             <label class="field">
-              <span class="field-label">优化目标</span>
+              <span class="field-label">
+                <ElIcon>
+                  <Aim />
+                </ElIcon>
+                优化目标
+              </span>
               <ElInput
                 v-model="form.goal"
                 type="textarea"
@@ -206,7 +246,12 @@
               />
             </label>
             <label class="field">
-              <span class="field-label">优化行动</span>
+              <span class="field-label">
+                <ElIcon>
+                  <List />
+                </ElIcon>
+                优化行动
+              </span>
               <ElInput
                 v-model="form.action"
                 type="textarea"
@@ -215,21 +260,36 @@
               />
             </label>
             <label class="field">
-              <span class="field-label">复测指标</span>
+              <span class="field-label">
+                <ElIcon>
+                  <DataAnalysis />
+                </ElIcon>
+                复测指标
+              </span>
               <ElInput
                 v-model="form.retest_metric"
                 placeholder="下一轮监测要验证的指标"
               />
             </label>
             <label class="field">
-              <span class="field-label">核心关键词</span>
+              <span class="field-label">
+                <ElIcon>
+                  <CollectionTag />
+                </ElIcon>
+                核心关键词
+              </span>
               <ElInput
                 v-model="form.keywords"
                 placeholder="以顿号分隔"
               />
             </label>
             <label class="field field--wide">
-              <span class="field-label">优化方向</span>
+              <span class="field-label">
+                <ElIcon>
+                  <Compass />
+                </ElIcon>
+                优化方向
+              </span>
               <ElInput
                 v-model="form.direction"
                 type="textarea"
@@ -238,7 +298,12 @@
               />
             </label>
             <label class="field field--wide">
-              <span class="field-label">内容建议</span>
+              <span class="field-label">
+                <ElIcon>
+                  <EditPen />
+                </ElIcon>
+                内容建议
+              </span>
               <ElInput
                 v-model="form.content_suggestion"
                 type="textarea"
@@ -263,30 +328,90 @@
         </template>
 
         <template v-else>
-          <div class="field">
-            <span class="field-label">优化目标</span>
-            <p class="field-text">{{ strategy.goal || "—" }}</p>
+          <div class="strategy-goal">
+            <span class="strategy-goal__label">
+              <ElIcon>
+                <Aim />
+              </ElIcon>
+              优化目标
+            </span>
+            <p class="strategy-goal__text">{{ strategy.goal || "—" }}</p>
           </div>
           <div class="field">
-            <span class="field-label">优化行动</span>
-            <p class="field-text">{{ strategy.action || "—" }}</p>
+            <span class="field-label">
+              <ElIcon>
+                <List />
+              </ElIcon>
+              优化行动
+            </span>
+            <template v-if="actions.length">
+              <ul class="action-list">
+                <li
+                  v-for="item in actions"
+                  :key="item.id"
+                  class="action-row"
+                  :class="{ 'action-row--done': item.done }"
+                >
+                  <ElCheckbox
+                    :model-value="item.done"
+                    @change="toggleAction(item.id)"
+                  />
+                  <div class="action-copy">
+                    <p class="action-text">{{ item.text }}</p>
+                    <span class="action-tag">
+                      {{ ACTION_LABELS[item.category] }}
+                    </span>
+                  </div>
+                </li>
+              </ul>
+              <p class="action-hint">
+                已勾选 {{ doneActionCount }}/{{ actions.length }}
+                项；勾选仅记录执行进度，不影响生成文章。
+              </p>
+            </template>
+            <p
+              v-else
+              class="field-text"
+            >
+              暂无优化行动。
+            </p>
           </div>
           <div class="field-grid">
             <div class="field">
-              <span class="field-label">复测指标</span>
+              <span class="field-label">
+                <ElIcon>
+                  <DataAnalysis />
+                </ElIcon>
+                复测指标
+              </span>
               <p class="field-text">{{ strategy.retest_metric || "—" }}</p>
             </div>
             <div class="field">
-              <span class="field-label">核心关键词</span>
+              <span class="field-label">
+                <ElIcon>
+                  <CollectionTag />
+                </ElIcon>
+                核心关键词
+              </span>
               <p class="field-text">{{ strategy.keywords || "—" }}</p>
             </div>
           </div>
           <div class="field">
-            <span class="field-label">优化方向</span>
+            <span class="field-label">
+              <ElIcon>
+                <Compass />
+              </ElIcon>
+              优化方向
+            </span>
             <p class="field-text">{{ strategy.direction || "—" }}</p>
           </div>
           <div class="field">
-            <span class="field-label">内容建议</span>
+            <span class="field-label">
+              <ElIcon>
+                <EditPen />
+              </ElIcon>
+              内容建议
+            </span>
             <p class="field-text">{{ strategy.content_suggestion || "—" }}</p>
           </div>
           <footer class="card-actions">
@@ -318,11 +443,29 @@
       >
         <header class="panel-head">
           <strong>{{ article.title }}</strong>
-          <span class="panel-status">{{
-            formatDateTime(article.create_at)
-          }}</span>
+          <span class="panel-status">
+            {{ formatDateTime(article.create_at) }}
+          </span>
         </header>
-        <p class="field-text">{{ article.body }}</p>
+        <section
+          v-for="(block, index) in articleBlocks"
+          :key="index"
+          class="article-block"
+        >
+          <h4
+            v-if="block.title"
+            class="article-block__title"
+          >
+            {{ block.title }}
+          </h4>
+          <p class="field-text">{{ block.text }}</p>
+        </section>
+        <p
+          v-if="!articleBlocks.length"
+          class="field-text"
+        >
+          文章正文为空。
+        </p>
         <ElButton
           type="primary"
           @click="
@@ -353,19 +496,43 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ElButton, ElIcon, ElInput, ElMessage, ElTag } from "element-plus";
 import {
+  ElButton,
+  ElCheckbox,
+  ElIcon,
+  ElInput,
+  ElMessage,
+  ElTag,
+} from "element-plus";
+import {
+  Aim,
   ChatDotRound,
+  CollectionTag,
+  Compass,
   DataAnalysis,
+  EditPen,
+  List,
   Link,
+  MagicStick,
   Monitor,
   QuestionFilled,
+  WarningFilled,
 } from "@element-plus/icons-vue";
 import AgentThinking from "../BrandResearch/components/AgentThinking.vue";
 import useTaskPolling from "../../hooks/useTaskPolling.js";
-import { getProjectStatus } from "../../utils/projectStatus.js";
+import {
+  getProjectStatus,
+  getStrategyStatus,
+} from "../../utils/projectStatus.js";
 import { platformColor } from "../../utils/platformTheme.js";
 import { SENTIMENT_LABELS } from "../../utils/monitorConfig.js";
+import {
+  ACTION_LABELS,
+  readActionProgress,
+  saveActionProgress,
+  toActions,
+} from "../../utils/strategyActions.js";
+import { parseArticle } from "../../utils/geoArticle.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 import {
   executeOptimizeStrategy,
@@ -373,19 +540,6 @@ import {
   getOptimizeProjectDetail,
   saveOptimizeStrategy,
 } from "../../apis/optimization.js";
-
-/** 策略状态映射：接口返回值 → 文案与标签类型。 */
-const STRATEGY_STATUS_MAP = {
-  planned: { text: "待执行", tagType: "info" },
-  completed: { text: "已完成", tagType: "success" },
-};
-
-/**
- * 读取策略状态展示信息，未生成策略时返回 null。
- * @param {string} value 接口返回的策略状态值。
- * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
- */
-const getStrategyStatus = (value) => STRATEGY_STATUS_MAP[value] || null;
 
 const props = defineProps({
   /** 优化项目 ID。 */
@@ -434,7 +588,41 @@ const strategyStatus = computed(() =>
   getStrategyStatus(strategy.value?.status),
 );
 const article = computed(() => strategy.value?.article || null);
+/** 文章正文分块，与内容生产页共用同一套解析规则。 */
+const articleBlocks = computed(() => parseArticle(article.value?.body));
 const canGenerate = computed(() => Boolean(round.value?.results?.length));
+
+/** 已勾选的行动 ID，按策略维度从本地存储恢复。 */
+const actionDoneIds = ref([]);
+
+/** 接口返回的行动清单，未带后端接口时由行动描述派生。 */
+const baseActions = computed(() => toActions(strategy.value || {}));
+
+/** 优化行动清单，勾选状态以本地记录为准，允许取消后端已标记完成的项。 */
+const actions = computed(() =>
+  baseActions.value.map((action) => ({
+    ...action,
+    done: actionDoneIds.value.includes(action.id),
+  })),
+);
+
+/** 已完成行动数量，用于进度提示。 */
+const doneActionCount = computed(
+  () => actions.value.filter((action) => action.done).length,
+);
+
+/**
+ * 切换行动完成状态，仅记录执行进度，不阻塞生成文章。
+ * @param {string} id 行动 ID。
+ * @returns {void}
+ */
+const toggleAction = (id) => {
+  const list = actionDoneIds.value.includes(id)
+    ? actionDoneIds.value.filter((item) => item !== id)
+    : [...actionDoneIds.value, id];
+  actionDoneIds.value = list;
+  saveActionProgress(strategy.value?.strategy_id, list);
+};
 
 /** 目标平台对应的监测结果，优先使用入口指定的平台。 */
 const targetResult = computed(() => {
@@ -443,6 +631,19 @@ const targetResult = computed(() => {
   return (
     results.find((item) => item.platform === platform) || results[0] || null
   );
+});
+
+/** 目标平台暴露的缺失项，用于问题证据溯源。 */
+const missingEvidence = computed(() => {
+  const result = targetResult.value;
+  if (!result) return [];
+  const rows = (result.factIssues || []).map(
+    (issue) =>
+      `参数偏差：${issue.label} 官网为${issue.expected}，回答写为${issue.actual}`,
+  );
+  if (!result.mentionCount) rows.push("本轮回答未提及品牌");
+  if (!result.cited) rows.push("官网资料未被引用");
+  return rows;
 });
 
 /**
@@ -596,6 +797,18 @@ const handleExecute = () => {
 watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   immediate: true,
 });
+
+// 策略切换后恢复勾选进度：本地有记录时以本地为准，否则回落到后端已完成项。
+watch(
+  () => strategy.value?.strategy_id,
+  (strategyId) => {
+    const backendDone = baseActions.value
+      .filter((action) => action.done)
+      .map((action) => action.id);
+    actionDoneIds.value = readActionProgress(strategyId) ?? backendDone;
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
@@ -662,6 +875,66 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   background: #eef3ff;
 }
 
+/* 优化计划卡片 */
+.strategy-panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.strategy-panel__title .el-icon {
+  color: var(--geo-color-primary);
+  font-size: var(--geo-font-size-base);
+}
+
+.strategy-panel .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.strategy-panel .field-label .el-icon {
+  color: var(--geo-color-primary);
+  font-size: var(--geo-font-size-base);
+}
+
+/* 优化目标重点卡片 */
+.strategy-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid #d9e6ff;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f5f8ff, #eef3ff);
+}
+
+.strategy-goal__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--geo-color-primary);
+  font-size: var(--geo-font-size-base);
+  font-weight: 700;
+}
+
+.strategy-goal__label .el-icon {
+  font-size: var(--geo-font-size-base);
+}
+
+.strategy-goal__text {
+  margin: 0;
+  color: #1e293b;
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .panel-head {
   display: flex;
   align-items: center;
@@ -723,6 +996,28 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   background: #f7f9ff;
 }
 
+.missing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--el-color-warning-dark-2);
+  font-size: var(--geo-font-size-base);
+  line-height: 1.7;
+}
+
+.article-block {
+  margin-bottom: 10px;
+}
+
+.article-block__title {
+  margin: 0 0 4px;
+  color: var(--el-text-color-primary);
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+}
+
 .platform-list {
   display: flex;
   flex-wrap: wrap;
@@ -730,6 +1025,67 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.action-row--done {
+  background: var(--el-color-success-light-9);
+}
+
+.action-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.action-text {
+  margin: 0;
+  color: var(--el-text-color-regular);
+  font-size: var(--geo-font-size-base);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.action-row--done .action-text {
+  color: var(--el-text-color-secondary);
+  text-decoration: line-through;
+}
+
+.action-tag {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: #eef3ff;
+  color: var(--geo-color-primary);
+  font-size: var(--geo-font-size-base);
+  line-height: 18px;
+}
+
+.action-hint {
+  margin: 6px 0 0;
+  color: var(--el-text-color-secondary);
+  font-size: var(--geo-font-size-base);
+  line-height: 1.6;
 }
 
 .platform-row {

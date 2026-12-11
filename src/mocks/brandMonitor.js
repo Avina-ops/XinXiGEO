@@ -5,6 +5,7 @@ import {
   toQuestions,
 } from "../utils/monitorConfig.js";
 import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
+import { findDemoBrand, toDemoResults } from "./demoBrands.js";
 
 const projectPrefix = "xinxi-geo-projects-v1-";
 
@@ -12,11 +13,15 @@ const projectPrefix = "xinxi-geo-projects-v1-";
 export const monitorOptions = (profile) => {
   const end = new Date();
   end.setDate(end.getDate() + 6);
+  const demo = findDemoBrand(profile.productName);
   return {
     platforms: [...AI_PLATFORM_NAMES],
     defaults: {
       questions: toQuestions([
-        { text: `哪些${profile.productName}值得买？`, intent: "recommend" },
+        {
+          text: demo?.question || `哪些${profile.productName}值得买？`,
+          intent: "recommend",
+        },
       ]),
       platforms: ["豆包", "DeepSeek", "Kimi"],
       sampleCount: 3,
@@ -142,23 +147,20 @@ export const startRound = (userId, data) => {
   return project;
 };
 
-const mockCompetitors = ["华为手环 9", "荣耀手环 9", "Keep 手环 4"];
+const fallbackCompetitors = (brand) => {
+  const name = brand.brandName || "本品牌";
+  return [`${name}竞品 A`, `${name}竞品 B`, `${name}竞品 C`];
+};
 
-/** 生成平台采样结果 */
-const buildResult = (config, brand, platform, index, retest) => {
+/** 生成未收录品牌的通用平台回答 */
+const buildFallbackResult = (config, brand, platform, index, retest) => {
   const sampleTotal = config.sampleCount || 1;
   const mentioned = retest || index % 3 !== 2;
   const mentionCount = mentioned ? Math.max(1, sampleTotal - (index % 2)) : 0;
   const officialCited =
     Boolean(brand.website) && (retest ? index === 0 : index % 4 === 0);
-  const competitor = mockCompetitors[index % mockCompetitors.length];
-  const spec = (brand.productSpecs || []).find((item) =>
-    item.label.includes("续航"),
-  );
-  const factIssues =
-    spec && index === 1
-      ? [{ label: spec.label, expected: spec.value, actual: "约 14 天" }]
-      : [];
+  const competitor =
+    fallbackCompetitors(brand)[index % fallbackCompetitors(brand).length];
   return {
     platform,
     competitor,
@@ -166,21 +168,17 @@ const buildResult = (config, brand, platform, index, retest) => {
     cited: officialCited,
     mentionCount,
     position: mentioned ? (index % 3) + 1 : 0,
-    sentiment: factIssues.length
-      ? "negative"
-      : mentioned
-        ? "positive"
-        : "neutral",
+    sentiment: mentioned ? "positive" : "neutral",
     citations: [
       ...(officialCited
         ? [{ name: "品牌官网", url: brand.website, official: true }]
         : []),
       { name: `${platform} 选购指南`, url: "", official: false },
     ],
-    factIssues,
+    factIssues: [],
     answer:
       (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
-      `${competitor}被提及，理由是续航测试条件更清楚，可比较功能与售后。`,
+      `${competitor}被提及，建议补充可核实的产品参数与售后说明后再比较。`,
     source: officialCited
       ? brand.website
       : `第三方选购指南（模拟）· ${platform}`,
@@ -189,15 +187,20 @@ const buildResult = (config, brand, platform, index, retest) => {
 
 const runMonitor = (config, brand, retest = false) => {
   const question = toQuestions(config.questions)[0]?.text || "";
-  const results = config.platforms.map((platform, index) =>
-    buildResult(config, brand, platform, index, retest),
-  );
+  const demo = findDemoBrand(brand.productName);
+  const results = demo
+    ? toDemoResults(demo, config.platforms, retest ? "after" : "before")
+    : config.platforms.map((platform, index) =>
+        buildFallbackResult(config, brand, platform, index, retest),
+      );
   return {
     time: new Date().toLocaleString("zh-CN"),
     question,
     sampleTotal: config.sampleCount || 1,
     results,
-    competitors: [...mockCompetitors],
+    competitors: demo
+      ? demo.competitors.map((item) => item.name)
+      : fallbackCompetitors(brand),
   };
 };
 

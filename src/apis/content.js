@@ -4,6 +4,7 @@ import {
   readArticle,
   articleCitations,
   reviewContent,
+  updateContent,
   MEDIA_PLATFORMS,
   deliverContent,
 } from "../mocks/content.js";
@@ -50,14 +51,7 @@ export const updateArticle = (data = {}, opt = {}) => {
   // return request({ url: `/article-tasks/${data.article_id}`, method: "put", data, opt });
   return Promise.resolve().then(() => ({
     code: 200,
-    data: {
-      article_id: data.article_id,
-      title: data.title,
-      body: data.body,
-      status: "草稿",
-      review: null,
-      update_at: new Date().toLocaleString("zh-CN"),
-    },
+    data: updateContent(data),
   }));
 };
 

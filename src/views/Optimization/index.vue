@@ -313,22 +313,10 @@ import {
 } from "../../apis/optimization.js";
 import {
   getProjectStatus,
+  getStrategyStatus,
   PROJECT_STATUS_OPTIONS,
 } from "../../utils/projectStatus.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
-
-/** 策略状态映射：接口返回值 → 文案与标签类型。 */
-const STRATEGY_STATUS_MAP = {
-  planned: { text: "待执行", tagType: "info" },
-  completed: { text: "已完成", tagType: "success" },
-};
-
-/**
- * 读取策略状态展示信息，未生成策略时返回 null。
- * @param {string} value 接口返回的策略状态值。
- * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
- */
-const getStrategyStatus = (value) => STRATEGY_STATUS_MAP[value] || null;
 
 const route = useRoute();
 const router = useRouter();

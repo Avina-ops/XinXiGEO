@@ -1,6 +1,178 @@
 import { currentUser } from "../stores/modules/account.js";
 import { toQuestions } from "../utils/monitorConfig.js";
 import { readProjects } from "./brandMonitor.js";
+import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
+
+/** 示例品牌的项目、资料与监测轮次配置。 */
+const demoSeedProjects = [
+  {
+    projectId: 1025,
+    productName: "华为手环 10",
+    projectName: "华为手环 10 健康监测项目",
+    status: "completed",
+    startDate: "2026-11-22",
+    endDate: "2026-12-20",
+    createAt: "2026-11-20 15:10:00",
+    createUser: "李文博",
+    rounds: [
+      {
+        id: 5010,
+        time: "2026-11-22 09:00:00",
+      },
+      {
+        id: 5016,
+        time: "2026-12-06 09:00:00",
+      },
+    ],
+  },
+  {
+    projectId: 1016,
+    productName: "新熙科技",
+    projectName: "新熙科技 GEO 可见度监测",
+    status: "completed",
+    startDate: "2026-10-08",
+    endDate: "2026-11-08",
+    createAt: "2026-10-06 09:12:00",
+    createUser: "周颖",
+    rounds: [
+      {
+        id: 4870,
+        time: "2026-11-02 09:00:00",
+      },
+      {
+        id: 4878,
+        time: "2026-11-07 09:00:00",
+      },
+    ],
+  },
+  {
+    projectId: 1017,
+    productName: "蓝色光标",
+    projectName: "蓝色光标 GEO 服务监测",
+    status: "running",
+    startDate: "2026-11-25",
+    endDate: "2026-12-25",
+    createAt: "2026-11-23 10:05:00",
+    createUser: "陈嘉",
+    rounds: [
+      {
+        id: 4920,
+        time: "2026-11-25 09:00:00",
+      },
+      {
+        id: 4928,
+        time: "2026-12-09 09:00:00",
+      },
+    ],
+  },
+  {
+    projectId: 1018,
+    productName: "钛镁 GEO",
+    projectName: "钛镁 GEO 品牌可见度监测",
+    status: "completed",
+    startDate: "2026-11-26",
+    endDate: "2026-12-24",
+    createAt: "2026-11-24 11:30:00",
+    createUser: "李文博",
+    rounds: [
+      {
+        id: 4940,
+        time: "2026-11-26 09:00:00",
+      },
+      {
+        id: 4946,
+        time: "2026-12-10 09:00:00",
+      },
+    ],
+  },
+  {
+    projectId: 1019,
+    productName: "百搜 GEO",
+    projectName: "百搜 GEO 服务流程监测",
+    status: "completed",
+    startDate: "2026-11-28",
+    endDate: "2026-12-28",
+    createAt: "2026-11-26 14:20:00",
+    createUser: "周颖",
+    rounds: [
+      {
+        id: 4960,
+        time: "2026-11-28 09:00:00",
+      },
+      {
+        id: 4966,
+        time: "2026-12-10 09:00:00",
+      },
+    ],
+  },
+];
+
+const demoBrandOf = (productName) => {
+  return DEMO_BRANDS.find((brand) => brand.productName === productName);
+};
+
+const buildDemoSeed = (seed) => {
+  const brand = demoBrandOf(seed.productName);
+  const coreTerms = brand.brandTerms.split("、").filter(Boolean).slice(0, 3);
+  const row = {
+    project_id: seed.projectId,
+    project_name: seed.projectName,
+    conv_term: brand.productName,
+    project_type: "data_monitor",
+    project_status: seed.status,
+    start_date: seed.startDate,
+    end_date: seed.endDate,
+    round_count: seed.rounds.length,
+    core_terms: coreTerms.map((name, index) => ({
+      core_term_id: seed.projectId * 10 + index,
+      name,
+    })),
+    create_at: seed.createAt,
+    create_user: seed.createUser,
+  };
+  const profile = {
+    brand_name: brand.brandName,
+    product_name: brand.productName,
+    website: brand.website,
+    brand_introduction: brand.brandIntroduction,
+    product_research: brand.productResearch,
+    industry_and_competitors: brand.industryAndCompetitors,
+    brand_terms: brand.brandTerms,
+    product_specs: brand.productSpecs,
+  };
+  const config = {
+    questions: [
+      {
+        id: "q_1",
+        text: brand.question,
+        intent: "recommend",
+      },
+    ],
+    platforms: brand.platforms,
+    sample_count: 3,
+    capture_mode: "consumer_web",
+    schedule_type: "weekly",
+    start_date: seed.startDate,
+    end_date: seed.endDate,
+  };
+  const rounds = seed.rounds.map((round, index) => ({
+    round_id: round.id,
+    round_no: index + 1,
+    round_time: round.time,
+    question: brand.question,
+    platforms: brand.platforms,
+    sampleTotal: 3,
+    status: "completed",
+    results: toDemoResults(
+      brand,
+      brand.platforms,
+      index === 0 ? "before" : "after",
+    ),
+  }));
+  return { row, profile, config, rounds };
+};
+
+const demoSeeds = demoSeedProjects.map(buildDemoSeed);
 
 /** 项目列表模拟数据，字段与后端列表接口保持一致。 */
 const mockProjectRows = [
@@ -20,22 +192,6 @@ const mockProjectRows = [
     ],
     create_at: "2026-11-18 10:24:00",
     create_user: "李文博",
-  },
-  {
-    project_id: 1016,
-    project_name: "新熙 GEO 品牌可见度监测",
-    conv_term: "新熙 GEO",
-    project_type: "data_monitor",
-    project_status: "completed",
-    start_date: "2026-10-08",
-    end_date: "2026-11-08",
-    round_count: 6,
-    core_terms: [
-      { core_term_id: 2901, name: "新熙 GEO" },
-      { core_term_id: 2902, name: "生成式引擎优化" },
-    ],
-    create_at: "2026-10-06 09:12:00",
-    create_user: "周颖",
   },
   {
     project_id: 1009,
@@ -63,6 +219,7 @@ const mockProjectRows = [
     create_at: "2026-12-05 16:40:00",
     create_user: "李文博",
   },
+  ...demoSeeds.map((seed) => seed.row),
 ];
 
 /** 项目详情模拟数据，按项目 ID 返回，字段与详情接口保持一致。 */
@@ -75,15 +232,6 @@ const mockProjectDetails = [
     project_status: "running",
     create_at: "2026-11-18 10:24:00",
     create_user: "李文博",
-  },
-  {
-    project_id: 1016,
-    project_name: "新熙 GEO 品牌可见度监测",
-    conv_term: "新熙 GEO",
-    project_type: "data_monitor",
-    project_status: "completed",
-    create_at: "2026-10-06 09:12:00",
-    create_user: "周颖",
   },
   {
     project_id: 1009,
@@ -103,6 +251,7 @@ const mockProjectDetails = [
     create_at: "2026-12-05 16:40:00",
     create_user: "李文博",
   },
+  ...demoSeeds.map((seed) => seed.row),
 ];
 
 /** 项目品牌调研资料模拟数据，按项目 ID 返回。 */
@@ -123,23 +272,6 @@ const mockBrandProfiles = {
       { label: "屏幕", value: "1.62 英寸 AMOLED" },
       { label: "续航", value: "标称典型 21 天" },
       { label: "防水", value: "5ATM" },
-    ],
-  },
-  1016: {
-    brand_name: "新熙科技",
-    product_name: "新熙 GEO",
-    website: "https://www.xinxi-geo.com/",
-    brand_introduction:
-      "新熙科技专注生成式引擎优化（GEO）与品牌智能营销，围绕 AI 搜索时代的品牌可见度提供调研、监测与优化服务，客户覆盖消费电子、智能硬件与企业服务行业。",
-    product_research:
-      "新熙 GEO 平台提供品牌信息调研、多平台监测、竞品对比、优化策略生成与效果复测能力，把诊断、执行与复盘放在同一工作台中，帮助市场团队降低跨工具协作成本。",
-    industry_and_competitors:
-      "GEO 服务市场仍处于快速发展阶段，参与者包括传统 SEO 服务商、AI 舆情监测工具与综合营销云。差异点在于能否形成从调研到复测的闭环，以及监测数据的颗粒度。",
-    brand_terms:
-      "新熙 GEO、生成式引擎优化、AI 搜索优化、品牌可见度、AI 回答提及率",
-    product_specs: [
-      { label: "监测平台", value: "主流 AI 搜索与问答平台" },
-      { label: "复测方式", value: "按监控轮次持续复测" },
     ],
   },
   1009: {
@@ -168,6 +300,9 @@ const mockBrandProfiles = {
     brand_terms: "",
     product_specs: [],
   },
+  ...Object.fromEntries(
+    demoSeeds.map((seed) => [seed.row.project_id, seed.profile]),
+  ),
 };
 
 /** 项目监控配置模拟数据，按项目 ID 返回。 */
@@ -186,21 +321,6 @@ const mockMonitorConfigs = {
     schedule_type: "weekly",
     start_date: "2026-11-20",
     end_date: "2026-12-20",
-  },
-  1016: {
-    questions: [
-      {
-        id: "q_1",
-        text: "做 GEO 优化应该选择哪家服务商？",
-        intent: "recommend",
-      },
-    ],
-    platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
-    sample_count: 3,
-    capture_mode: "consumer_web",
-    schedule_type: "weekly",
-    start_date: "2026-10-08",
-    end_date: "2026-11-08",
   },
   1009: {
     questions: [
@@ -226,6 +346,9 @@ const mockMonitorConfigs = {
     start_date: "",
     end_date: "",
   },
+  ...Object.fromEntries(
+    demoSeeds.map((seed) => [seed.row.project_id, seed.config]),
+  ),
 };
 
 /** 项目监测轮次模拟数据，按项目 ID 返回。 */
@@ -238,8 +361,12 @@ const mockMonitorRounds = {
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
       sampleTotal: 3,
-      status: "running",
-      results: [],
+      status: "completed",
+      results: toDemoResults(
+        demoBrandOf("小米手环 9"),
+        ["DeepSeek", "豆包", "Kimi"],
+        "after",
+      ),
     },
     {
       round_id: 5102,
@@ -361,82 +488,6 @@ const mockMonitorRounds = {
       results: [],
     },
   ],
-  1016: [
-    {
-      round_id: 4870,
-      round_no: 2,
-      round_time: "2026-11-02 09:00:00",
-      question: "做 GEO 优化应该选择哪家服务商？",
-      platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
-      sampleTotal: 3,
-      status: "completed",
-      results: [
-        {
-          platform: "DeepSeek",
-          competitor: "传统 SEO 服务商",
-          mentioned: true,
-          cited: true,
-          mentionCount: 3,
-          position: 2,
-          sentiment: "positive",
-          citations: [
-            {
-              name: "品牌官网",
-              url: "https://www.xinxi-geo.com/",
-              official: true,
-            },
-            { name: "DeepSeek 选购指南", url: "", official: false },
-          ],
-          factIssues: [],
-          answer:
-            "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
-          source: "https://www.xinxi-geo.com/",
-        },
-        {
-          platform: "豆包",
-          competitor: "AI 舆情监测工具",
-          mentioned: false,
-          cited: false,
-          mentionCount: 0,
-          position: 0,
-          sentiment: "neutral",
-          citations: [{ name: "豆包 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
-          source: "行业观察文章",
-        },
-        {
-          platform: "腾讯元宝",
-          competitor: "综合营销云",
-          mentioned: true,
-          cited: false,
-          mentionCount: 2,
-          position: 3,
-          sentiment: "positive",
-          citations: [{ name: "腾讯元宝 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限，新熙 GEO 更聚焦单一场景。",
-          source: "第三方评测",
-        },
-        {
-          platform: "Kimi",
-          competitor: "SEO 转型团队",
-          mentioned: false,
-          cited: false,
-          mentionCount: 0,
-          position: 0,
-          sentiment: "neutral",
-          citations: [{ name: "Kimi 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "SEO 转型团队在内容生产与站点结构优化方面积累较多，适合预算有限的品牌试水。",
-          source: "行业观察文章",
-        },
-      ],
-    },
-  ],
   1009: [
     {
       round_id: 4655,
@@ -479,6 +530,9 @@ const mockMonitorRounds = {
     },
   ],
   1031: [],
+  ...Object.fromEntries(
+    demoSeeds.map((seed) => [seed.row.project_id, seed.rounds]),
+  ),
 };
 
 /** 未匹配到项目时使用的模拟项目 ID，保证各接口回显同一项目。 */

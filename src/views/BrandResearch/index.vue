@@ -21,16 +21,9 @@
       <div class="chat-heading">
         <div class="chat-heading-title">
           <strong>品牌分析助手</strong>
-          <span class="chat-heading-sub">GEO 调研 · 监测 · 优化一体化</span>
         </div>
-        <span class="demo-badge">
-          <ElIcon>
-            <Lightning />
-          </ElIcon>
-          演示数据
-        </span>
+        <ResearchSteps :active="currentStep" />
       </div>
-      <ResearchSteps :active="currentStep" />
       <div
         ref="chatLog"
         class="chat-log"
@@ -45,7 +38,7 @@
           >
           <div class="msg-body">
             <div class="bubble">
-              你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。
+              你好，我是新熙GEO品牌分析助手。告诉我你想调研的产品，我来帮你梳理品牌简介、产品信息、行业竞品和相关搜索词。
             </div>
           </div>
         </div>
@@ -70,7 +63,7 @@
               </span>
               <span class="guide-copy">
                 <strong>输入产品名称</strong>
-                <small>如：小米手环 9</small>
+                <small>如：新熙科技</small>
               </span>
             </div>
             <span
@@ -285,7 +278,14 @@
       >
         <div class="composer-tips">
           <button
-            v-for="name in ['小米手环 9', '华为手环 10']"
+            v-for="name in [
+              '小米手环 9',
+              '华为手环 10',
+              '新熙科技',
+              '蓝色光标',
+              '钛镁 GEO',
+              '百搜 GEO',
+            ]"
             :key="name"
             type="button"
             class="sample-tip"
@@ -304,7 +304,7 @@
           <ElInput
             id="brand-product"
             v-model="draftProduct"
-            placeholder="例如：小米手环 9"
+            placeholder="例如：新熙科技"
             maxlength="120"
           >
             <template #prefix>
@@ -366,7 +366,6 @@ import {
   Box,
   Document,
   InfoFilled,
-  Lightning,
   Refresh,
   Search,
   Setting,
@@ -766,30 +765,6 @@ const openStrategy = (turn, round, result) => {
   color: #1e293b;
   font-size: var(--geo-font-size-base);
   font-weight: 600;
-}
-
-.chat-heading-sub {
-  color: #98a2b3;
-  font-size: var(--geo-font-size-base);
-}
-
-.demo-badge {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border: 1px solid #ffe0a3;
-  border-radius: 999px;
-  background: #fff8e8;
-  color: #d48806;
-  font-size: var(--geo-font-size-base);
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.demo-badge .el-icon {
-  font-size: var(--geo-font-size-base);
 }
 
 .chat-log {

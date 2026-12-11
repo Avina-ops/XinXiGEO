@@ -22,12 +22,22 @@ defineProps({
 
 <style scoped>
 .research-steps {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  flex: 0 0 auto;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  background: var(--el-fill-color-blank);
+  flex: 1;
+  min-width: 0;
+}
+
+.research-steps :deep(.el-step__icon) {
+  width: 18px;
+  height: 18px;
+  font-size: var(--geo-font-size-base);
+}
+
+.research-steps :deep(.el-step__title) {
+  font-size: var(--geo-font-size-base);
+  line-height: 24px;
+}
+
+.research-steps :deep(.el-step__line) {
+  top: 8px;
 }
 </style>

@@ -182,6 +182,29 @@ export const reviewContent = (data) => {
   });
 };
 
+/**
+ * 保存文章标题与正文，保存后回到草稿状态并清空审核记录。
+ * @param {Object} data 请求参数，包含 article_id、title、body。
+ * @returns {Object} 更新后的文章。
+ */
+export const updateContent = (data = {}) => {
+  return saveChanges(data, (row) => {
+    if (!["草稿", "审核未通过"].includes(row.status))
+      throw new Error("当前状态不可编辑。");
+    const title = String(data.title || "").trim();
+    const body = String(data.body || "").trim();
+    if (!title) throw new Error("请填写文章标题。");
+    if (!body) throw new Error("正文不能为空。");
+    return {
+      title,
+      body,
+      status: "草稿",
+      review: null,
+      update_at: new Date().toLocaleString("zh-CN"),
+    };
+  });
+};
+
 export const deliverContent = (data) => {
   return saveChanges(data, (row) => {
     if (row.status === "已投放") return {};

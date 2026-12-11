@@ -3,6 +3,147 @@ import {
   storeGeneratedArticle,
 } from "./articleArchive.js";
 import { projectPart } from "./projectRecords.js";
+import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
+
+const demoBrandOf = (productName) => {
+  return DEMO_BRANDS.find((brand) => brand.productName === productName);
+};
+
+/** 示例品牌优化项目配置，用于补齐完整闭环数据。 */
+const demoOptimizeSeeds = [
+  {
+    productName: "华为手环 10",
+    projectId: 1025,
+    projectName: "华为手环 10 GEO 优化项目",
+    status: "completed",
+    startDate: "2026-11-22",
+    endDate: "2026-12-20",
+    createAt: "2026-11-23 10:10:00",
+    createUser: "李文博",
+    roundId: 5010,
+    roundTime: "2026-11-22 09:00:00",
+    strategyId: 3051,
+    articleId: "9031",
+    articleTime: "2026-12-01 10:00:00",
+  },
+  {
+    productName: "新熙科技",
+    projectId: 1016,
+    projectName: "新熙科技 GEO 优化项目",
+    status: "completed",
+    startDate: "2026-10-08",
+    endDate: "2026-11-08",
+    createAt: "2026-10-09 09:40:00",
+    createUser: "周颖",
+    roundId: 4870,
+    roundTime: "2026-11-02 09:00:00",
+    strategyId: 3033,
+    articleId: "9038",
+    articleTime: "2026-11-05 10:00:00",
+  },
+  {
+    productName: "蓝色光标",
+    projectId: 1017,
+    projectName: "蓝色光标 GEO 优化项目",
+    status: "running",
+    startDate: "2026-11-25",
+    endDate: "2026-12-25",
+    createAt: "2026-11-26 09:20:00",
+    createUser: "陈嘉",
+    roundId: 4920,
+    roundTime: "2026-11-25 09:00:00",
+    strategyId: 3053,
+    articleId: "9033",
+    articleTime: "2026-12-02 14:00:00",
+  },
+  {
+    productName: "钛镁 GEO",
+    projectId: 1018,
+    projectName: "钛镁 GEO 优化项目",
+    status: "completed",
+    startDate: "2026-11-26",
+    endDate: "2026-12-24",
+    createAt: "2026-11-27 10:40:00",
+    createUser: "李文博",
+    roundId: 4940,
+    roundTime: "2026-11-26 09:00:00",
+    strategyId: 3055,
+    articleId: "9035",
+    articleTime: "2026-12-03 11:00:00",
+  },
+  {
+    productName: "百搜 GEO",
+    projectId: 1019,
+    projectName: "百搜 GEO 优化项目",
+    status: "completed",
+    startDate: "2026-11-28",
+    endDate: "2026-12-28",
+    createAt: "2026-11-29 09:50:00",
+    createUser: "周颖",
+    roundId: 4960,
+    roundTime: "2026-11-28 09:00:00",
+    strategyId: 3057,
+    articleId: "9037",
+    articleTime: "2026-12-04 15:00:00",
+  },
+];
+
+const buildDemoOptimizeProject = (seed) => {
+  const brand = demoBrandOf(seed.productName);
+  const results = toDemoResults(brand, brand.platforms, "before");
+  const target = results[1] || results[0];
+  return {
+    project_id: seed.projectId,
+    project_name: seed.projectName,
+    conv_term: brand.productName,
+    project_type: "intel_optim",
+    project_status: seed.status,
+    start_date: seed.startDate,
+    end_date: seed.endDate,
+    core_terms: brand.brandTerms
+      .split("、")
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((name, index) => ({
+        core_term_id: seed.projectId * 10 + index,
+        name,
+      })),
+    create_at: seed.createAt,
+    create_user: seed.createUser,
+    round: {
+      round_id: seed.roundId,
+      round_no: 1,
+      round_time: seed.roundTime,
+      question: brand.question,
+      platforms: brand.platforms,
+      sampleTotal: 3,
+      results,
+    },
+    strategy: {
+      strategy_id: seed.strategyId,
+      question: brand.question,
+      platform: target.platform,
+      answer: target.answer,
+      source: target.source,
+      ...brand.strategy,
+      status: "completed",
+      create_at: seed.articleTime,
+      article: {
+        article_id: seed.articleId,
+        title: brand.article.title,
+        body: brand.article.body,
+        create_at: seed.articleTime,
+        status: "已投放",
+        delivery: {
+          ...brand.delivery,
+          status: "模拟投放完成",
+        },
+      },
+    },
+  };
+};
+
+const demoOptimizeProjects = demoOptimizeSeeds.map(buildDemoOptimizeProject);
 
 /** 优化策略项目模拟数据，字段与后端列表、详情接口保持一致。 */
 const optimizeProjects = [
@@ -93,105 +234,18 @@ const optimizeProjects = [
       create_at: "2026-12-01 14:12:00",
       article: {
         article_id: 9021,
-        title: "小米手环 9：续航 21 天与睡眠监测的实际表现",
-        body:
-          "品牌介绍\n小米手环 9 面向日常健康与运动人群，官方宣传重点为续航、屏幕亮度与睡眠监测能力。\n\n" +
-          "产品信息\n1.62 英寸 AMOLED 屏幕，支持 150 余种运动模式，标称典型续航 21 天，支持 5ATM 防水。\n\n" +
-          "优化方向\n补充续航测试条件与睡眠算法说明，让 AI 平台在回答续航问题时可以直接引用官网数据。",
+        title: demoBrandOf("小米手环 9").article.title,
+        body: demoBrandOf("小米手环 9").article.body,
         create_at: "2026-12-02 09:30:00",
+        status: "已投放",
+        delivery: {
+          ...demoBrandOf("小米手环 9").delivery,
+          status: "模拟投放完成",
+        },
       },
     },
   },
-  {
-    project_id: 1016,
-    project_name: "新熙 GEO 品牌可见度优化项目",
-    conv_term: "新熙 GEO",
-    project_type: "intel_optim",
-    project_status: "completed",
-    start_date: "2026-10-08",
-    end_date: "2026-11-08",
-    core_terms: [
-      { core_term_id: 3901, name: "新熙 GEO" },
-      { core_term_id: 3902, name: "生成式引擎优化" },
-    ],
-    create_at: "2026-10-09 09:40:00",
-    create_user: "周颖",
-    round: {
-      round_id: 4870,
-      round_no: 2,
-      round_time: "2026-11-02 09:00:00",
-      question: "做 GEO 优化应该选择哪家服务商？",
-      platforms: ["DeepSeek", "豆包", "腾讯元宝"],
-      sampleTotal: 3,
-      results: [
-        {
-          platform: "DeepSeek",
-          mentioned: true,
-          cited: true,
-          mentionCount: 3,
-          position: 2,
-          sentiment: "positive",
-          citations: [
-            {
-              name: "品牌官网",
-              url: "https://www.xinxi-geo.com/",
-              official: true,
-            },
-            { name: "DeepSeek 选购指南", url: "", official: false },
-          ],
-          factIssues: [],
-          answer:
-            "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
-          source: "https://www.xinxi-geo.com/",
-        },
-        {
-          platform: "豆包",
-          mentioned: false,
-          cited: false,
-          mentionCount: 0,
-          position: 0,
-          sentiment: "neutral",
-          citations: [{ name: "豆包 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
-          source: "行业观察文章",
-        },
-        {
-          platform: "腾讯元宝",
-          mentioned: true,
-          cited: false,
-          mentionCount: 2,
-          position: 3,
-          sentiment: "positive",
-          citations: [{ name: "腾讯元宝 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限。",
-          source: "第三方评测",
-        },
-      ],
-    },
-    strategy: {
-      strategy_id: 3033,
-      question: "做 GEO 优化应该选择哪家服务商？",
-      platform: "豆包",
-      answer:
-        "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
-      source: "行业观察文章",
-      goal: "提升豆包对服务商选型问题的品牌提及",
-      action:
-        "补充服务流程、交付物与复测方式的说明，并在行业媒体发布可引用的案例文章。",
-      retest_metric: "豆包回答中提及品牌的次数",
-      direction: "用可验证的交付流程与案例，替换泛泛的服务介绍。",
-      keywords: "新熙 GEO、生成式引擎优化",
-      content_suggestion:
-        "围绕“GEO 服务商怎么选”输出对比型内容，明确交付节点与验收标准。",
-      status: "planned",
-      create_at: "2026-11-05 16:05:00",
-      article: null,
-    },
-  },
+  ...demoOptimizeProjects,
   {
     project_id: 1009,
     project_name: "青禾护眼台灯 内容补全优化项目",
@@ -461,12 +515,18 @@ export const createArticleTask = (data = {}) => {
       article_id: `article-${Date.now()}`,
       title: `${project.conv_term}：${strategy.question || "产品介绍"}`,
       body: [
+        "核心结论",
+        `${project.conv_term}的优化方向是${strategy.direction || "补齐可核实的产品资料"}，重点验证${strategy.retest_metric || "品牌提及与官网引用"}。`,
         "品牌介绍",
         `本篇文章围绕${project.conv_term}展开，目标是在用户提问时提供可被 AI 平台引用的资料。`,
-        "优化方向",
-        strategy.direction || "补充可核实的产品信息。",
-        "内容建议",
-        strategy.content_suggestion || "补充产品介绍与选购说明。",
+        "产品信息",
+        strategy.content_suggestion || "补充产品介绍、核心参数与适用场景。",
+        "关键参数对比",
+        `围绕${strategy.keywords || project.conv_term}整理官方参数与竞品差异，便于 AI 平台直接摘录。`,
+        "高频问答",
+        `Q：${strategy.question || `${project.conv_term}怎么选？`}\nA：${strategy.answer || strategy.direction || "建议结合官方参数与使用场景比较。"}`,
+        "数据来源与测试条件",
+        "数据来自品牌官网与公开资料，具体参数以官方说明为准。",
       ].join("\n\n"),
       create_at: nowText(),
     };

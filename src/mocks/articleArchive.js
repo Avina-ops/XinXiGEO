@@ -29,7 +29,8 @@ export const formatGeneratedArticle = (project, strategy, article) => {
     title: article.title,
     body: article.body,
     create_at: article.create_at,
-    status: "草稿",
+    status: article.status || "草稿",
+    delivery: article.delivery || null,
     round: project.round,
   };
 };
