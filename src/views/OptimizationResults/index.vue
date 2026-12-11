@@ -739,7 +739,7 @@ onMounted(load);
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .table-card {
@@ -762,7 +762,7 @@ onMounted(load);
 }
 
 .result-table :deep(.el-table__row td) {
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .result-table :deep(.el-table__inner-wrapper::before) {
@@ -778,7 +778,7 @@ onMounted(load);
 
 .cell-project strong {
   color: var(--el-text-color-primary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -819,7 +819,7 @@ onMounted(load);
 
 .ratio--base b {
   color: var(--el-text-color-primary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -989,7 +989,7 @@ onMounted(load);
 
 .report-head strong {
   color: var(--el-text-color-primary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 

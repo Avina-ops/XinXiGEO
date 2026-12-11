@@ -592,7 +592,7 @@ onMounted(loadDashboard);
 .guide-desc {
   margin: 0;
   color: var(--geo-text-sub);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .guide-steps {
@@ -609,7 +609,7 @@ onMounted(loadDashboard);
   border: 1px solid #e8eefb;
   border-radius: 10px;
   background: #f7f9ff;
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .guide-index {
@@ -674,7 +674,7 @@ onMounted(loadDashboard);
 .project-name {
   overflow: hidden;
   color: #1e293b;
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -706,7 +706,7 @@ onMounted(loadDashboard);
   gap: 6px;
   margin: 16px 0 4px;
   color: #1e293b;
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 

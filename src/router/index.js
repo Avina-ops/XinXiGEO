@@ -22,14 +22,6 @@ const router = createRouter({
       path: "/index",
       name: "index",
       component: AppLayout,
-      children: [
-        {
-          path: "/home",
-          name: "home",
-          component: () => import("../views/Home/index.vue"),
-          meta: { title: "首页" },
-        },
-      ],
     },
   ],
 });
@@ -39,17 +31,21 @@ router.beforeEach((to) => {
     if (to.path === "/login" && currentUser.value) return { name: "home" };
     return true;
   }
-  return getAccount().then((resData) => {
-    currentUser.value = resData.user;
-    return currentUser.value ? true : { name: "login" };
-  }).catch(() => {
-    currentUser.value = null;
-    return { name: "login" };
-  });
+  return getAccount()
+    .then((resData) => {
+      currentUser.value = resData.user;
+      return currentUser.value ? true : { name: "login" };
+    })
+    .catch(() => {
+      currentUser.value = null;
+      return { name: "login" };
+    });
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · GEO 工作台` : "GEO 工作台";
+  document.title = to.meta.title
+    ? `${to.meta.title} · GEO 工作台`
+    : "GEO 工作台";
 });
 
 export default router;

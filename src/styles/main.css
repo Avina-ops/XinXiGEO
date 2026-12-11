@@ -1,5 +1,6 @@
 :root {
   /* 主色与主题 */
+  --geo-font-size-base: 16px;
   --geo-color-primary: #2f6bff;
   --geo-theme-color: #000;
   --geo-headline-color: #fff;
@@ -7,7 +8,8 @@
   --geo-text-tag: #94a3b8;
   --geo-page-bg: #f9fafc;
 
-  /* Element Plus 主色，与系统主色保持一致 */
+  /* Element Plus 主色与基础字号，与系统主题保持一致 */
+  --el-font-size-base: var(--geo-font-size-base);
   --el-color-primary: var(--geo-color-primary);
   --el-color-primary-rgb: 47, 107, 255;
 
@@ -32,6 +34,7 @@
 body {
   margin: 0;
   font-family: system-ui, "Microsoft YaHei", sans-serif;
+  font-size: var(--geo-font-size-base);
   color: var(--el-text-color-primary);
   background: var(--geo-page-bg);
 }
@@ -64,7 +67,6 @@ body {
   overflow: visible;
   font-size: 0;
   background: var(--geo-menu-bg);
-  border-right: 1px solid var(--pure-border-color);
   transition: width var(--pure-transition-duration);
 }
 .sidebar-container .el-scrollbar.pc {
@@ -72,8 +74,8 @@ body {
 }
 .sidebar-container .el-menu {
   height: 100%;
-  margin: 1px 0;
-  border: none;
+  margin: 8px 0;
+  border: 0 !important;
   background-color: transparent !important;
 }
 .sidebar-container .el-menu-item,
@@ -82,6 +84,7 @@ body {
   color: var(--geo-menu-text);
   gap: 10px;
   background-color: transparent !important;
+  border: 0 !important;
 }
 .sidebar-container .el-menu-item:hover,
 .sidebar-container .el-sub-menu__title:hover {
@@ -89,6 +92,8 @@ body {
 }
 .sidebar-container .menu-label {
   display: inline-block;
+  flex: 1;
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   color: inherit;
@@ -96,12 +101,20 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.sidebar-container .el-sub-menu__icon-arrow {
+  position: absolute;
+  right: 20px;
+  flex: 0 0 auto;
+}
 .sidebar-container .submenu-title-noDropdown {
   display: flex;
   align-items: center;
   width: 100%;
 }
 .sidebar-container .el-menu > .el-menu-item:is(.is-active, :hover)::before,
+.sidebar-container
+  .el-menu--inline
+  > .el-menu-item:is(.is-active, :hover)::before,
 .sidebar-container
   .el-menu:not(.el-menu--inline)
   > .el-sub-menu
@@ -113,33 +126,47 @@ body {
   border-radius: 6px;
   content: "";
 }
-.sidebar-container .el-menu > .el-menu-item:is(.is-active, :hover) > *,
+.sidebar-container
+  .el-menu
+  > .el-menu-item:is(.is-active, :hover)
+  > .menu-label,
+.sidebar-container
+  .el-menu--inline
+  > .el-menu-item:is(.is-active, :hover)
+  > .menu-label,
 .sidebar-container
   .el-menu:not(.el-menu--inline)
   > .el-sub-menu
   > .el-sub-menu__title:hover
-  > * {
+  > .menu-label {
   position: relative;
   z-index: 1;
 }
-.sidebar-container .is-active.submenu-title-noDropdown > * {
-  z-index: 1;
+.sidebar-container
+  .el-menu:not(.el-menu--collapse)
+  > .el-sub-menu
+  > .el-sub-menu__title {
+  padding-left: 20px !important;
+  color: var(--el-text-color-primary);
+  font-weight: 600;
 }
 .sidebar-container .el-menu--inline > .el-menu-item {
   padding-left: 48px !important;
 }
 .sidebar-container .el-menu--inline .menu-label {
-  font-size: 12px !important;
+  font-size: var(--geo-font-size-base) !important;
 }
-.sidebar-container .is-active > .el-sub-menu__title,
-.sidebar-container .is-active.submenu-title-noDropdown {
+.sidebar-container .is-active.submenu-title-noDropdown,
+.sidebar-container .el-menu--inline > .el-menu-item.is-active {
   color: var(--geo-sub-menu-active-text) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 .sidebar-container .is-active {
   color: var(--geo-sub-menu-active-text) !important;
-  font-weight: 500;
   transition: color 0.3s;
+}
+.sidebar-container .el-menu > .el-sub-menu.is-active > .el-sub-menu__title {
+  color: var(--el-text-color-primary) !important;
 }
 .left-collapse {
   position: absolute;
@@ -148,7 +175,6 @@ body {
   height: 40px;
   padding: 0;
   background: #fff;
-  box-shadow: 0 0 6px -3px var(--geo-theme-color);
 }
 .left-collapse-controls {
   display: flex;
@@ -266,12 +292,12 @@ body {
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 .error-bar .el-button {
   height: auto;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 /* 监控平台标识 */

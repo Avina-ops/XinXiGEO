@@ -1,5 +1,12 @@
 import { researchProfile } from "../mocks/brandProfile.js";
-import { simulateResponse, monitorOptions, monitorPlan, readProject, startRound } from "../mocks/brandMonitor.js";
+import {
+  simulateResponse,
+  monitorOptions,
+  monitorPlan,
+  readProject,
+  recommendedQuestions,
+  startRound,
+} from "../mocks/brandMonitor.js";
 import request from "../utils/request.js";
 
 /**
@@ -20,6 +27,16 @@ export const saveBrandProfile = (data) => {
 export const getBrandMonitorOptions = (params) => {
   // return request({ url: "/api/brands/monitor/options", method: "get", params });
   return simulateResponse(() => monitorOptions(params));
+};
+
+/**
+ * 按品牌词推荐监控问题。
+ * @param {{brandName: string, productName: string}} params 品牌与产品名称。
+ * @returns {Promise<Object>} 接口响应。
+ */
+export const recommendBrandQuestions = (params) => {
+  // return request({ url: "/api/brands/monitor/questions/recommend", method: "get", params });
+  return simulateResponse(() => recommendedQuestions(params));
 };
 
 export const previewBrandMonitorPlan = (data) => {

@@ -2,44 +2,51 @@
   <article class="plan-card">
     <header class="plan-header">
       <strong>本轮监控项目计划</strong>
-      <span v-if="executed" class="plan-done">已确认</span>
+      <span
+        v-if="executed"
+        class="plan-done"
+      >
+        已确认
+      </span>
     </header>
     <div class="plan-detail">
-      <p>监控问题：{{ config.question }}</p>
+      <div class="plan-questions">
+        <span>监控问题：</span>
+        <p
+          v-for="question in config.questions"
+          :key="question.id"
+        >
+          {{ question.text }}
+        </p>
+      </div>
+      <p>采样次数：每题每平台 {{ config.sampleCount }} 次</p>
       <p class="plan-platforms">
         <span class="plan-label">监控平台：</span>
-        <span v-for="name in config.platforms" :key="name" class="platform-chip"
-          :style="{ '--platform-color': platformColor(name) }">
+        <span
+          v-for="name in config.platforms"
+          :key="name"
+          class="platform-chip"
+          :style="{ '--platform-color': platformColor(name) }"
+        >
           <span class="platform-chip__dot"></span>{{ name }}
         </span>
       </p>
       <p>起止日期：{{ config.startDate }} 至 {{ config.endDate }}</p>
-      <p v-if="points !== undefined" class="plan-points">
-        <template v-if="points !== null">
-          本轮监控消耗：<strong>{{ points }}</strong> 积分
-        </template>
-        <template v-else-if="pointsError">
-          积分查询失败，
-          <ElButton link type="primary" :disabled="busy" @click="emit('retry-points')">重试</ElButton>
-        </template>
-        <template v-else>正在查询本轮所需积分…</template>
+      <p class="plan-points">
+        本轮监控消耗：<strong>{{ points }}</strong> 积分
       </p>
     </div>
   </article>
 </template>
 
 <script setup>
-import { ElButton } from "element-plus";
 import { platformColor } from "../../../utils/platformTheme.js";
 
 defineProps({
   config: { type: Object, required: true },
-  busy: { type: Boolean, default: false },
   executed: { type: Boolean, default: false },
-  points: { type: Number },
-  pointsError: { type: Boolean, default: false },
+  points: { type: Number, required: true },
 });
-const emit = defineEmits(["retry-points"]);
 </script>
 
 <style scoped>
@@ -69,6 +76,10 @@ const emit = defineEmits(["retry-points"]);
   overflow-wrap: anywhere;
 }
 
+.plan-questions p {
+  margin-top: 2px;
+}
+
 .plan-points {
   margin-top: 4px !important;
   color: var(--el-text-color-regular);
@@ -84,11 +95,5 @@ const emit = defineEmits(["retry-points"]);
 .plan-points strong {
   color: var(--el-color-primary);
   font-size: 16px;
-}
-
-.plan-points .el-button {
-  height: auto;
-  padding: 0;
-  vertical-align: baseline;
 }
 </style>

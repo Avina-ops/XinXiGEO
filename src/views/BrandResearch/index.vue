@@ -30,6 +30,7 @@
           演示数据
         </span>
       </div>
+      <ResearchSteps :active="currentStep" />
       <div
         ref="chatLog"
         class="chat-log"
@@ -170,7 +171,6 @@
                 <MonitorPlanCard
                   v-else-if="message.kind === 'plan'"
                   :config="message.data"
-                  :busy="loading"
                   :executed="!!message.executed"
                   :points="message.data.points"
                 />
@@ -339,6 +339,7 @@
       :busy="loading"
       v-model:visible="configVisible"
       :brand-name="activeTurn?.profile?.brandName"
+      :product-name="activeTurn?.profile?.productName"
       :options="options"
       @confirm="confirmMonitor"
     />
@@ -346,7 +347,15 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+} from "vue";
 import { useRouter } from "vue-router";
 import { ElButton, ElIcon, ElInput } from "element-plus";
 import {
@@ -369,25 +378,70 @@ import {
   getBrandMonitorProject,
 } from "../../apis/brand.js";
 import { currentUser } from "../../stores/modules/account.js";
+import { toQuestions } from "../../utils/monitorConfig.js";
+import {
+  clearResearchDraft,
+  readResearchDraft,
+  saveResearchDraft,
+} from "../../utils/researchDraft.js";
 import ResearchCard from "./components/ResearchCard.vue";
 import BrandEditDialog from "./components/BrandEditDialog.vue";
 import MonitorConfigDialog from "./components/MonitorConfigDialog.vue";
 import MonitorPlanCard from "./components/MonitorPlanCard.vue";
 import MonitorRoundCard from "./components/MonitorRoundCard.vue";
+import ResearchSteps from "./components/ResearchSteps.vue";
 import AgentThinking from "./components/AgentThinking.vue";
 
 const chatLog = ref(null);
-const draftProduct = ref("");
-const turns = ref([]);
+// 调研流程的页面状态集中管理，便于“重新开始”与草稿恢复统一重置。
+const state = reactive({
+  draftProduct: "",
+  turns: [],
+  loading: false,
+  editVisible: false,
+  configVisible: false,
+  options: null,
+});
+const { draftProduct, turns, loading, editVisible, configVisible, options } =
+  toRefs(state);
 const activeTurn = computed(() => turns.value[0]);
-const loading = ref(false);
-const editVisible = ref(false);
-const configVisible = ref(false);
-const options = ref(null);
+// 四步进度：0 输入产品 → 1 确认调研资料 → 2 配置监控任务 → 3 查看监测结果。
+const currentStep = computed(() => {
+  const turn = activeTurn.value;
+  if (!turn) return 0;
+  if (turn.project?.rounds?.length) return 3;
+  if (turn.messages.some((item) => item.kind === "plan")) return 2;
+  if (turn.profile) return 1;
+  return 0;
+});
 const router = useRouter();
 let disposed = false;
 let refreshTimer;
 
+const saveDraft = () => {
+  if (!draftProduct.value && !turns.value.length) return;
+  saveResearchDraft({
+    draftProduct: draftProduct.value,
+    turns: turns.value,
+  });
+};
+
+const restoreDraft = () => {
+  const draft = readResearchDraft();
+  if (!draft) return;
+  draftProduct.value =
+    typeof draft.draftProduct === "string" ? draft.draftProduct : "";
+  // 只恢复已拿到调研资料的会话，避免刷新后停在无法继续的空对话。
+  turns.value = (draft.turns || [])
+    .filter((turn) => turn?.profile && Array.isArray(turn.messages))
+    .map((turn) => ({
+      ...turn,
+      pending: "",
+      retry: null,
+    }));
+};
+
+onMounted(restoreDraft);
 onBeforeUnmount(() => {
   disposed = true;
   clearTimeout(refreshTimer);
@@ -396,6 +450,7 @@ onBeforeUnmount(() => {
 const restartResearch = () => {
   if (loading.value) return;
   clearTimeout(refreshTimer);
+  clearResearchDraft();
   turns.value = [];
   draftProduct.value = "";
   options.value = null;
@@ -463,6 +518,7 @@ const submitProduct = () => {
     editableProfileId: null,
   });
   turns.value = [turn];
+  saveDraft();
   exchange(
     turn,
     productName,
@@ -480,6 +536,7 @@ const showProfile = (turn, profile) => {
   turn.profile = profile;
   turn.messages.push(entry);
   turn.editableProfileId = entry.id;
+  saveDraft();
 };
 
 const saveProfile = (profile) => {
@@ -498,7 +555,11 @@ const openConfig = (turn) => {
     turn,
     "确认品牌资料，配置监控",
     "正在获取监控配置…",
-    () => getBrandMonitorOptions({ productName: turn.profile.productName }),
+    () =>
+      getBrandMonitorOptions({
+        productName: turn.profile.productName,
+        brandName: turn.profile.brandName,
+      }),
     (data) => {
       options.value = data;
       configVisible.value = true;
@@ -510,17 +571,18 @@ const confirmMonitor = (config) => {
   const turn = activeTurn.value;
   exchange(
     turn,
-    `配置监控：${config.platforms.join("、")}，${config.startDate} 至 ${config.endDate}`,
+    `配置监控：${config.questions.length} 个问题，${config.platforms.join("、")}，${config.startDate} 至 ${config.endDate}`,
     "正在生成监控计划…",
     () => previewBrandMonitorPlan(config),
     (plan) => {
       turn.editableProfileId = null;
       turn.messages.push(
-        message("本轮监控项目计划", plan.question, {
+        message("本轮监控项目计划", plan.questions[0]?.text || "", {
           kind: "plan",
           data: plan,
         }),
       );
+      saveDraft();
     },
   );
 };
@@ -529,7 +591,7 @@ const startMonitoring = (turn, config, planMessage) => {
   const roundId = crypto.randomUUID();
   const text = planMessage
     ? "确认监控配置并执行"
-    : `继续监控：${config.question}`;
+    : `继续监控：${toQuestions(config.questions)[0]?.text || ""}`;
   exchange(
     turn,
     text,
@@ -553,6 +615,7 @@ const startMonitoring = (turn, config, planMessage) => {
       turn.project = project;
       if (planMessage) planMessage.executed = true;
       const round = project.rounds.at(-1);
+      // 轮询会直接更新 entry.data，保持 reactive 以便结果卡片跟随刷新。
       const entry = reactive(
         message("监测结果", round.question, {
           kind: "round",
@@ -561,6 +624,7 @@ const startMonitoring = (turn, config, planMessage) => {
         }),
       );
       turn.messages.push(entry);
+      clearResearchDraft();
       if (!round.pending) scheduleRefresh(turn, entry);
     },
   );

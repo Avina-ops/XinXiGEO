@@ -172,7 +172,7 @@
               <header class="panel-head">
                 <strong>本轮监控项目计划</strong>
                 <span
-                  v-if="config?.question"
+                  v-if="config?.questions?.length"
                   class="panel-status"
                   >已确认</span
                 >
@@ -199,8 +199,20 @@
               <template v-else-if="config">
                 <div class="field">
                   <span class="field-label">监控问题</span>
-                  <p class="field-text">
-                    {{ config.question || "还未配置监控问题" }}
+                  <template v-if="config.questions?.length">
+                    <p
+                      v-for="question in config.questions"
+                      :key="question.id"
+                      class="field-text"
+                    >
+                      {{ question.text }}
+                    </p>
+                  </template>
+                  <p
+                    v-else
+                    class="field-text"
+                  >
+                    还未配置监控问题
                   </p>
                 </div>
                 <div class="field">
@@ -683,7 +695,7 @@ watch(
   border-radius: 10px;
   background: #f5f7fa;
   color: var(--el-text-color-regular);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   white-space: pre-line;
 }
 

@@ -1,4 +1,5 @@
 import { currentUser } from "../stores/modules/account.js";
+import { toQuestions } from "../utils/monitorConfig.js";
 import { readProjects } from "./brandMonitor.js";
 
 /** 项目列表模拟数据，字段与后端列表接口保持一致。 */
@@ -172,24 +173,59 @@ const mockBrandProfiles = {
 /** 项目监控配置模拟数据，按项目 ID 返回。 */
 const mockMonitorConfigs = {
   1024: {
-    question: "小米手环 9 的续航和睡眠监测表现怎么样？",
+    questions: [
+      {
+        id: "q_1",
+        text: "小米手环 9 的续航和睡眠监测表现怎么样？",
+        intent: "scenario",
+      },
+    ],
     platforms: ["DeepSeek", "豆包", "Kimi"],
+    sample_count: 3,
+    capture_mode: "consumer_web",
+    schedule_type: "weekly",
     start_date: "2026-11-20",
     end_date: "2026-12-20",
   },
   1016: {
-    question: "做 GEO 优化应该选择哪家服务商？",
+    questions: [
+      {
+        id: "q_1",
+        text: "做 GEO 优化应该选择哪家服务商？",
+        intent: "recommend",
+      },
+    ],
     platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
+    sample_count: 3,
+    capture_mode: "consumer_web",
+    schedule_type: "weekly",
     start_date: "2026-10-08",
     end_date: "2026-11-08",
   },
   1009: {
-    question: "学生护眼台灯哪个牌子好？",
+    questions: [
+      {
+        id: "q_1",
+        text: "学生护眼台灯哪个牌子好？",
+        intent: "recommend",
+      },
+    ],
     platforms: ["DeepSeek", "豆包"],
+    sample_count: 3,
+    capture_mode: "consumer_web",
+    schedule_type: "weekly",
     start_date: "2026-09-15",
     end_date: "2026-10-15",
   },
-  1031: { question: "", platforms: [], start_date: "", end_date: "" },
+  1031: {
+    questions: [],
+    platforms: [],
+    sample_count: 3,
+    capture_mode: "consumer_web",
+    schedule_type: "once",
+    start_date: "",
+    end_date: "",
+  },
 };
 
 /** 项目监测轮次模拟数据，按项目 ID 返回。 */
@@ -417,8 +453,11 @@ const storedRecord = (project, user) => {
       product_specs: brand.productSpecs || [],
     },
     config: {
-      question: config.question,
+      questions: toQuestions(config.questions),
       platforms: config.platforms,
+      sample_count: config.sampleCount,
+      capture_mode: config.captureMode,
+      schedule_type: config.scheduleType,
       start_date: config.startDate,
       end_date: config.endDate,
     },

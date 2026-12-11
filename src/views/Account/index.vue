@@ -1,4 +1,5 @@
 <template>
+  <!-- 账号登录注册页面 -->
   <main class="account-page">
     <form
       class="account-form"

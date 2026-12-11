@@ -102,7 +102,7 @@ const logout = () => {
 }
 
 .brand-name {
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -145,6 +145,6 @@ const logout = () => {
 }
 
 .username {
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 </style>

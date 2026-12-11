@@ -1,4 +1,9 @@
 import { formatDate } from "../utils/dateFormat.js";
+import {
+  getMonitorPoints,
+  getRecommendedQuestions,
+  toQuestions,
+} from "../utils/monitorConfig.js";
 import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
 
 const projectPrefix = "xinxi-geo-projects-v1-";
@@ -10,8 +15,13 @@ export const monitorOptions = (profile) => {
   return {
     platforms: [...AI_PLATFORM_NAMES],
     defaults: {
-      question: `哪些${profile.productName}值得买？`,
+      questions: toQuestions([
+        { text: `哪些${profile.productName}值得买？`, intent: "recommend" },
+      ]),
       platforms: ["豆包", "DeepSeek", "Kimi"],
+      sampleCount: 3,
+      captureMode: "consumer_web",
+      scheduleType: "once",
       dates: [
         formatDate(new Date(), "YYYY-MM-DD"),
         formatDate(end, "YYYY-MM-DD"),
@@ -20,9 +30,22 @@ export const monitorOptions = (profile) => {
   };
 };
 
-// 生成监测计划
+/** 按品牌资料推荐监控问题。 */
+export const recommendedQuestions = (profile) =>
+  toQuestions(getRecommendedQuestions(profile));
+
+/** 生成监测计划。 */
 export const monitorPlan = (config) => {
-  return { ...config, points: config.platforms.length * 10 };
+  const questions = toQuestions(config.questions);
+  return {
+    ...config,
+    questions,
+    points: getMonitorPoints(
+      questions.length,
+      config.platforms.length,
+      config.sampleCount,
+    ),
+  };
 };
 
 // 写入用户项目记录
@@ -93,6 +116,7 @@ export const startRound = (userId, data) => {
   }
   if (project.rounds.some((item) => item.id === data.roundId)) return project;
   const config = project.monitor;
+  const question = toQuestions(config.questions)[0]?.text || "";
   const retest = project.rounds.length > 0;
   const pending =
     !retest && config.startDate > formatDate(new Date(), "YYYY-MM-DD");
@@ -103,7 +127,7 @@ export const startRound = (userId, data) => {
     id: data.roundId,
     time: pending ? config.startDate : new Date().toLocaleString("zh-CN"),
     recordedAt: new Date().toISOString(),
-    question: config.question,
+    question,
     platforms: config.platforms,
     points: monitorPlan(config).points,
     status: pending ? "scheduled" : "monitoring",
@@ -120,6 +144,7 @@ export const startRound = (userId, data) => {
 const mockCompetitors = ["华为手环 9", "荣耀手环 9", "Keep 手环 4"];
 
 const runMonitor = (config, brand, retest = false) => {
+  const question = toQuestions(config.questions)[0]?.text || "";
   const results = config.platforms.map((platform, index) => {
     const competitor = mockCompetitors[index % mockCompetitors.length];
     const mentioned = retest || index % 3 !== 2;
@@ -142,7 +167,7 @@ const runMonitor = (config, brand, retest = false) => {
   });
   return {
     time: new Date().toLocaleString("zh-CN"),
-    question: config.question,
+    question,
     results,
     competitors: [...mockCompetitors],
   };

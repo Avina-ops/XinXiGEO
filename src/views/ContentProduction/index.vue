@@ -543,7 +543,7 @@ const openStrategy = () => {
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .panel-card {
@@ -596,7 +596,7 @@ const openStrategy = () => {
   border-radius: 6px;
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   line-height: 20px;
 }
 
@@ -613,7 +613,7 @@ const openStrategy = () => {
   align-items: center;
   gap: 5px;
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -728,7 +728,7 @@ const openStrategy = () => {
 
 .cite-row__count {
   color: var(--el-text-color-primary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -759,7 +759,7 @@ const openStrategy = () => {
   border: 1px dashed var(--el-border-color);
   border-radius: 10px;
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
 }
 
@@ -799,7 +799,7 @@ const openStrategy = () => {
 .item-excerpt {
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }

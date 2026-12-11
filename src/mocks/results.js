@@ -278,7 +278,7 @@ const buildResult = (project, strategy) => {
     question:
       strategy.question ||
       comparison.question ||
-      project.monitor?.question ||
+      project.monitor?.questions?.[0]?.text ||
       "暂无监控问题",
     goal: strategy.goal || strategy.plan?.goal || "暂无优化目标",
     platform: strategy.platform || "",
