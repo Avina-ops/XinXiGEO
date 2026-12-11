@@ -81,14 +81,14 @@ const logout = () => {
   width: 100%;
   height: 48px;
   overflow: visible;
-  background: var(--geo-theme-color);
+  background: var(--geo-color-primary);
 }
 
 .sidebar-logo-container {
   float: left;
   min-width: var(--geo-sidebar-width);
   height: 48px;
-  background: var(--geo-theme-color);
+  background: var(--geo-color-primary);
   transition: min-width var(--pure-transition-duration);
 }
 
@@ -102,8 +102,9 @@ const logout = () => {
 }
 
 .brand-name {
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
   white-space: nowrap;
 }
 

@@ -35,6 +35,7 @@
       :strategy-id="strategyId"
       :round-id="roundId"
       :platform="platform"
+      :scope="scope"
     />
 
     <template v-else>
@@ -339,6 +340,8 @@ const projectId = computed(() => route.query.project || "");
 const strategyId = computed(() => route.query.strategy || "");
 const roundId = computed(() => route.query.round || "");
 const platform = computed(() => route.query.platform || "");
+/** 计划范围，all 表示覆盖本轮全部问题平台的综合计划。 */
+const scope = computed(() => route.query.scope || "");
 const isDetail = computed(() => Boolean(projectId.value));
 
 /**

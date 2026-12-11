@@ -68,8 +68,21 @@
                 目标平台
               </span>
               <p class="field-text">
+                <template v-if="isAllScope">
+                  <span
+                    v-for="item in problemResults"
+                    :key="item.platform"
+                    class="platform-chip"
+                    :style="{
+                      '--platform-color': platformColor(item.platform),
+                    }"
+                  >
+                    <span class="platform-chip__dot"></span>
+                    {{ item.platform }}
+                  </span>
+                </template>
                 <span
-                  v-if="targetResult"
+                  v-else-if="targetResult"
                   class="platform-chip"
                   :style="{
                     '--platform-color': platformColor(targetResult.platform),
@@ -89,7 +102,11 @@
                 引用来源
               </span>
               <p class="field-text">
-                {{ targetResult?.source || "暂无引用来源" }}
+                {{
+                  isAllScope
+                    ? `综合覆盖 ${problemResults.length} 个问题平台`
+                    : targetResult?.source || "暂无引用来源"
+                }}
               </p>
             </div>
           </div>
@@ -101,7 +118,11 @@
               平台回答
             </span>
             <p class="field-text quote">
-              {{ targetResult?.answer || "暂无回答内容" }}
+              {{
+                isAllScope
+                  ? "综合本轮多个平台的问题，见下方「本轮平台表现」与「缺失项」。"
+                  : targetResult?.answer || "暂无回答内容"
+              }}
             </p>
           </div>
           <div class="field">
@@ -550,6 +571,8 @@ const props = defineProps({
   roundId: { type: String, default: "" },
   /** 来源平台，从监测结果进入时传入。 */
   platform: { type: String, default: "" },
+  /** 计划范围，all 表示覆盖本轮全部问题平台的综合计划。 */
+  scope: { type: String, default: "" },
 });
 
 const router = useRouter();
@@ -624,8 +647,12 @@ const toggleAction = (id) => {
   saveActionProgress(strategy.value?.strategy_id, list);
 };
 
-/** 目标平台对应的监测结果，优先使用入口指定的平台。 */
+/** 是否覆盖本轮全部问题平台的综合计划。 */
+const isAllScope = computed(() => props.scope === "all");
+
+/** 目标平台对应的监测结果，优先使用入口指定的平台；综合计划不锁定单一平台。 */
 const targetResult = computed(() => {
+  if (isAllScope.value) return null;
   const results = round.value?.results || [];
   const platform = props.platform || strategy.value?.platform || "";
   return (
@@ -633,8 +660,32 @@ const targetResult = computed(() => {
   );
 });
 
-/** 目标平台暴露的缺失项，用于问题证据溯源。 */
+/** 本轮所有需要优化的平台（参数偏差 / 未提及 / 未引用官网）。 */
+const problemResults = computed(() => {
+  const results = round.value?.results || [];
+  const rows = results.filter(
+    (item) =>
+      (item.factIssues || []).length || !item.mentionCount || !item.cited,
+  );
+  return rows.length ? rows : results;
+});
+
+/** 目标平台暴露的缺失项，用于问题证据溯源；综合计划汇总全部问题平台。 */
 const missingEvidence = computed(() => {
+  if (isAllScope.value) {
+    const rows = [];
+    problemResults.value.forEach((result) => {
+      (result.factIssues || []).forEach((issue) => {
+        rows.push(
+          `${result.platform}：${issue.label} 官网为${issue.expected}，回答写为${issue.actual}`,
+        );
+      });
+      if (!result.mentionCount)
+        rows.push(`${result.platform}：本轮回答未提及品牌`);
+      if (!result.cited) rows.push(`${result.platform}：官网资料未被引用`);
+    });
+    return rows;
+  }
   const result = targetResult.value;
   if (!result) return [];
   const rows = (result.factIssues || []).map(
@@ -700,7 +751,7 @@ const handleGenerate = () => {
   return generateOptimizeStrategy({
     project_id: props.projectId,
     round_id: round.value?.round_id,
-    platform: targetResult.value?.platform || "",
+    platform: isAllScope.value ? "" : targetResult.value?.platform || "",
   })
     .then((resData) => {
       if (resData.code !== 200 || !resData.data?.task_id) {
@@ -737,10 +788,12 @@ const handleSave = () => {
     project_id: props.projectId,
     strategy_id: strategy.value?.strategy_id || "",
     round_id: round.value?.round_id || "",
-    platform: draft.value?.platform || targetResult.value?.platform || "",
+    platform: isAllScope.value
+      ? ""
+      : draft.value?.platform || targetResult.value?.platform || "",
     question: round.value?.question || "",
-    answer: targetResult.value?.answer || "",
-    source: targetResult.value?.source || "",
+    answer: isAllScope.value ? "" : targetResult.value?.answer || "",
+    source: isAllScope.value ? "" : targetResult.value?.source || "",
     ...form,
   })
     .then((resData) => {

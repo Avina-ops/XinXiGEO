@@ -251,7 +251,7 @@
               <ElButton
                 :disabled="loading"
                 @click="optimizeLatest(turn)"
-                >创建优化计划</ElButton
+                >为全部问题平台创建</ElButton
               >
               <ElButton
                 type="primary"
@@ -657,11 +657,23 @@ const scheduleRefresh = (turn, entry) => {
   }, 1500);
 };
 
+/**
+ * 为全部问题平台创建一份综合优化计划。
+ * 不带具体 platform，优化计划页会以整轮结果生成覆盖全部平台的计划。
+ * @param {Object} turn 当前对话轮次。
+ * @returns {void}
+ */
 const optimizeLatest = (turn) => {
   const round = turn.project.rounds.at(-1);
-  const result =
-    round.results.find((item) => !item.mentioned) || round.results[0];
-  if (result) openStrategy(turn, round, result);
+  if (!round?.results?.length) return;
+  router.push({
+    path: "/optimization",
+    query: {
+      project: turn.project.id,
+      round: round.id,
+      scope: "all",
+    },
+  });
 };
 
 const openStrategy = (turn, round, result) => {
