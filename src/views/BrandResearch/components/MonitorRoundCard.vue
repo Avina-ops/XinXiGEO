@@ -12,44 +12,50 @@
         {{ statusText }}
       </span>
     </header>
-    <p class="round-question">监测问题：{{ round.question }}</p>
-    <div class="round-platforms">
-      <span class="platforms-label">监测平台：</span>
-      <span
-        v-for="name in platforms"
-        :key="name"
-        class="platform-chip"
-        :style="{ '--platform-color': platformColor(name) }"
-      >
-        <span class="platform-chip__dot"></span>
-        {{ name }}
-      </span>
-      <span class="platforms-note">每平台采样 {{ round.sampleTotal }} 次</span>
+    <div class="round-meta">
+      <p class="round-question">监测问题：{{ round.question }}</p>
+      <div class="round-platforms">
+        <span class="platforms-label">监测平台：</span>
+        <span
+          v-for="name in platforms"
+          :key="name"
+          class="platform-chip"
+          :style="{ '--platform-color': platformColor(name) }"
+        >
+          <span class="platform-chip__dot"></span>
+          {{ name }}
+        </span>
+        <span class="platforms-note">
+          每平台采样 {{ round.sampleTotal }} 次
+        </span>
+      </div>
     </div>
 
-    <div
-      v-if="round.pending"
-      class="pending"
-    >
-      开始日期未到，本轮监测待开始。
-    </div>
-    <div
-      v-else-if="round.status === 'monitoring'"
-      class="monitoring"
-      role="status"
-    >
-      <span
-        class="spinner"
-        aria-hidden="true"
+    <div class="round-body">
+      <div
+        v-if="round.pending"
+        class="pending"
       >
-      </span>
-      <span>新熙GEO 正在监测各平台回答中…</span>
+        开始日期未到，本轮监测待开始。
+      </div>
+      <div
+        v-else-if="round.status === 'monitoring'"
+        class="monitoring"
+        role="status"
+      >
+        <span
+          class="spinner"
+          aria-hidden="true"
+        >
+        </span>
+        <span>新熙GEO 正在监测各平台回答中…</span>
+      </div>
+      <CompetitorPanel
+        v-else-if="round.analysis"
+        :analysis="round.analysis"
+        @create-strategy="emit('create-strategy', $event)"
+      />
     </div>
-    <CompetitorPanel
-      v-else-if="round.analysis"
-      :analysis="round.analysis"
-      @create-strategy="emit('create-strategy', $event)"
-    />
   </article>
 </template>
 
@@ -85,23 +91,41 @@ const statusClass = computed(() => ({
 
 <style scoped>
 .round-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  padding: 16px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 12px;
+  border: 1px solid #dbe4f5;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 6px 20px rgb(23 43 99 / 4%);
+}
+
+.round-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #2f6bff, #7aa2ff 50%, #c5d8ff);
+  content: "";
 }
 
 .round-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef9;
+  background: linear-gradient(90deg, #f4f8ff, #fbfdff 70%);
 }
 
 .round-title {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.round-title strong {
+  color: #1e3a8a;
+  font-size: calc(var(--geo-font-size-base) + 1px);
 }
 
 .round-title span {
@@ -131,8 +155,17 @@ const statusClass = computed(() => ({
   color: var(--el-text-color-secondary);
 }
 
+.round-meta {
+  margin: 12px 16px 0;
+  padding: 10px 12px;
+  border: 1px solid #e8eefb;
+  border-radius: 10px;
+  background: #f8faff;
+}
+
 .round-question {
-  margin: 8px 0 4px;
+  margin: 0;
+  color: #334155;
 }
 
 .round-platforms {
@@ -140,8 +173,12 @@ const statusClass = computed(() => ({
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 8px 0 0;
   font-size: var(--geo-font-size-base);
+}
+
+.round-body {
+  padding: 12px 16px 16px;
 }
 
 .platforms-label {

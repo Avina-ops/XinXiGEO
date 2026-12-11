@@ -70,17 +70,25 @@ defineProps({
 <style scoped>
 .plan-card {
   width: 100%;
-  padding: 16px;
-  border: 1px solid var(--el-border-color-light);
+  padding: 0 16px 16px;
+  border: 1px solid #e1e7f1;
   border-radius: 12px;
-  background: #fff;
+  background: #fcfdff;
 }
 
 .plan-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin: 0 -16px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px dashed #dbe3f0;
+  border-radius: 12px 12px 0 0;
+  background: #f5f7fb;
+}
+
+.plan-header strong {
+  color: #334155;
 }
 
 .plan-done {
@@ -91,6 +99,11 @@ defineProps({
 .plan-section {
   padding: 14px 0;
   border-top: 1px solid #edf0f5;
+}
+
+.plan-section:first-of-type {
+  padding-top: 4px;
+  border-top: 0;
 }
 .section-heading {
   display: flex;

@@ -1,9 +1,11 @@
 <template>
   <article class="competitor-card">
-    <MonitorResultTable
-      :rows="analysis.rows"
-      :sample-total="analysis.sampleTotal"
-    />
+    <div class="result-wrap">
+      <MonitorResultTable
+        :rows="analysis.rows"
+        :sample-total="analysis.sampleTotal"
+      />
+    </div>
 
     <div
       v-if="analysis.findings.length"
@@ -13,7 +15,7 @@
         <ElIcon>
           <MagicStick />
         </ElIcon>
-        可发起优化的发现
+        诊断发现
       </h4>
       <div
         v-for="finding in analysis.findings"
@@ -25,8 +27,9 @@
           link
           type="primary"
           @click="emit('create-strategy', finding)"
-          >创建策略</ElButton
         >
+          创建策略
+        </ElButton>
       </div>
     </div>
   </article>
@@ -46,14 +49,19 @@ const emit = defineEmits(["create-strategy"]);
 <style scoped>
 .competitor-card {
   width: 100%;
-  margin-bottom: 12px;
+}
+
+.result-wrap {
+  overflow: hidden;
+  border-radius: 10px;
 }
 
 .findings {
   overflow: hidden;
   margin-top: 16px;
-  border: 1px solid var(--el-border-color-light);
+  border: 1px solid var(--el-color-warning-light-7);
   border-radius: 10px;
+  background: #fffdf8;
 }
 
 .findings-title {
@@ -62,15 +70,15 @@ const emit = defineEmits(["create-strategy"]);
   gap: 6px;
   margin: 0;
   padding: 10px 14px;
-  border-left: 3px solid var(--geo-color-primary);
-  background: var(--el-color-primary-light-9);
-  color: #1e293b;
+  border-left: 3px solid var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+  color: #92400e;
   font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .findings-title .el-icon {
-  color: var(--geo-color-primary);
+  color: var(--el-color-warning);
 }
 
 .finding {
@@ -80,7 +88,8 @@ const emit = defineEmits(["create-strategy"]);
   gap: 12px;
   margin: 0 14px;
   padding: 8px 0;
-  border-top: 1px solid var(--el-border-color-lighter);
+  border-top: 1px solid #f2ead9;
+  color: #475569;
 }
 
 .finding:first-of-type {

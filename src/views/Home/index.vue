@@ -105,12 +105,14 @@
       <section class="list-container workflow-panel">
         <header class="workflow-header">
           <h2 class="panel-title">GEO 六步专业闭环</h2>
-          <span class="workflow-legend">
-            <span class="workflow-legend__dot workflow-legend__dot--start" />
-            启动
-            <span class="workflow-legend__dot workflow-legend__dot--execute" />
-            执行
-          </span>
+          <div class="workflow-legend">
+            <span class="workflow-legend__item workflow-legend__item--start">
+              启动阶段
+            </span>
+            <span class="workflow-legend__item workflow-legend__item--execute">
+              执行闭环
+            </span>
+          </div>
         </header>
         <div class="workflow-track">
           <div
@@ -119,7 +121,12 @@
             class="workflow-step"
             :class="`workflow-step--${step.tone}`"
           >
-            <span class="workflow-step__number">{{ index + 1 }}</span>
+            <div class="workflow-step__rail">
+              <span class="workflow-step__badge">
+                {{ String(index + 1).padStart(2, "0") }}
+              </span>
+              <span class="workflow-step__line" />
+            </div>
             <strong class="workflow-step__title">{{ step.title }}</strong>
             <span class="workflow-step__subtitle">{{ step.subtitle }}</span>
           </div>
@@ -615,89 +622,112 @@ onMounted(loadDashboard);
 
 .workflow-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .workflow-legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  color: var(--geo-text-tag);
+  gap: 8px;
+}
+
+.workflow-legend__item {
+  padding: 1px 10px;
+  border-radius: 999px;
   font-size: var(--geo-font-size-base);
+  line-height: 22px;
 }
 
-.workflow-legend__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+.workflow-legend__item--start {
+  background: #eef4ff;
+  color: #2f6bff;
 }
 
-.workflow-legend__dot--start {
-  background: #7c9cf7;
-}
-
-.workflow-legend__dot--execute {
-  background: #4fb99a;
+.workflow-legend__item--execute {
+  background: #e8f8f1;
+  color: #0d9f77;
 }
 
 .workflow-track {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .workflow-step {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding-top: 16px;
+  padding-right: 8px;
 }
 
-.workflow-step::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
+.workflow-step__rail {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.workflow-step__badge {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: var(--geo-font-size-base);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.workflow-step--start .workflow-step__badge {
+  background: linear-gradient(135deg, #e6eeff, #f5f8ff);
+  box-shadow: inset 0 0 0 1px #d3e0ff;
+  color: #2f6bff;
+}
+
+.workflow-step--execute .workflow-step__badge {
+  background: linear-gradient(135deg, #dcf4e9, #f1fbf7);
+  box-shadow: inset 0 0 0 1px #c4ecdc;
+  color: #0d9f77;
+}
+
+.workflow-step__line {
+  position: relative;
+  flex: 1 1 auto;
   height: 2px;
+  margin-left: 8px;
   border-radius: 2px;
-  content: "";
+  background: linear-gradient(90deg, #d7e2ff, #eef3ff);
 }
 
-.workflow-step--start::before {
-  background: linear-gradient(90deg, #7c9cf7, #b6c9fb);
+.workflow-step--execute .workflow-step__line {
+  background: linear-gradient(90deg, #c9ecde, #eefaf5);
 }
 
-.workflow-step--execute::before {
-  background: linear-gradient(90deg, #7fd0b7, #4fb99a);
-}
-
-.workflow-step::after {
+.workflow-step__line::after {
   position: absolute;
-  top: 37px;
-  right: -10px;
+  top: 50%;
+  right: 0;
   width: 6px;
   height: 6px;
-  border-top: 1px solid var(--el-border-color);
-  border-right: 1px solid var(--el-border-color);
+  border-top: 2px solid #bfd2fa;
+  border-right: 2px solid #bfd2fa;
   content: "";
   transform: translateY(-50%) rotate(45deg);
 }
 
-.workflow-step:last-child::after {
-  display: none;
+.workflow-step--execute .workflow-step__line::after {
+  border-color: #aee3d0;
 }
 
-.workflow-step__number {
-  color: var(--geo-text-tag);
-  font-size: var(--geo-font-size-base);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
+.workflow-step:last-child .workflow-step__line {
+  display: none;
 }
 
 .workflow-step__title {
@@ -710,12 +740,11 @@ onMounted(loadDashboard);
 }
 
 .workflow-step__subtitle {
-  overflow: hidden;
   color: var(--geo-text-sub);
   font-size: var(--geo-font-size-base);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.5;
   width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .guide-panel {
@@ -909,9 +938,10 @@ onMounted(loadDashboard);
 @media (max-width: 900px) {
   .workflow-track {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 18px;
   }
 
-  .workflow-step:nth-child(3)::after {
+  .workflow-step:nth-child(3n) .workflow-step__line {
     display: none;
   }
 }
