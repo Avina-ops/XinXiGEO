@@ -1,8 +1,19 @@
 <template>
   <div class="tags-view">
-    <ElTabs v-model="curTabKey" type="border-card" closable @tab-click="clickTab" @tab-remove="removeTab">
-      <ElTabPane v-for="item in multiTags" :key="item.path" :label="item.title" :name="item.path"
-        :closable="item.path !== '/home'" />
+    <ElTabs
+      v-model="curTabKey"
+      type="border-card"
+      closable
+      @tab-click="clickTab"
+      @tab-remove="removeTab"
+    >
+      <ElTabPane
+        v-for="item in multiTags"
+        :key="item.path"
+        :label="item.title"
+        :name="item.path"
+        :closable="item.path !== '/home'"
+      />
     </ElTabs>
   </div>
 </template>
@@ -17,18 +28,22 @@ const route = useRoute();
 const router = useRouter();
 const curTabKey = ref("");
 
-watch(() => route.fullPath, () => {
-  if (!route.meta.title) return;
-  addTag({ path: route.path, title: route.meta.title });
-  curTabKey.value = route.path;
-}, { immediate: true });
+watch(
+  () => route.fullPath,
+  () => {
+    if (!route.meta.title) return;
+    addTag({ path: route.path, title: route.meta.title });
+    curTabKey.value = route.path;
+  },
+  { immediate: true },
+);
 
-function clickTab(pane) {
+const clickTab = (pane) => {
   const tab = multiTags.value.find((item) => item.path === pane.paneName);
   if (tab) router.push({ path: tab.path });
-}
+};
 
-function removeTab(path) {
+const removeTab = (path) => {
   if (path === "/home" || multiTags.value.length <= 1) return;
   const wasActive = curTabKey.value === path;
   removeTag(path);
@@ -36,7 +51,7 @@ function removeTab(path) {
     const last = multiTags.value.at(-1);
     if (last) router.push({ path: last.path });
   }
-}
+};
 </script>
 
 <style scoped>

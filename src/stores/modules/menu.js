@@ -10,7 +10,7 @@ export const menuLists = shallowRef([]);
  * @param {Array} [menus] 默认使用本地菜单，也可传入接口返回的菜单树。
  * @returns {void}
  */
-export function initializeMenus(router, menus = systemData.userinfo.routes) {
+export const initializeMenus = (router, menus = systemData.userinfo.routes) => {
   resetRouter(router, menus);
   menuLists.value = menus;
-}
+};

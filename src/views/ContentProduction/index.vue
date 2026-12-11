@@ -341,13 +341,13 @@ const detailRequested = computed(() =>
 );
 let requestId = 0;
 
-function dataOf(response) {
+const dataOf = (response) => {
   if (response.code !== 200)
     throw new Error(response.message || "请求失败，请重试。");
   return response.data;
-}
+};
 
-function load() {
+const load = () => {
   const id = ++requestId;
   loading.value = true;
   error.value = "";
@@ -385,9 +385,9 @@ function load() {
     .finally(() => {
       if (id === requestId) loading.value = false;
     });
-}
+};
 
-function review(decision) {
+const review = (decision) => {
   if (saving.value || !selected.value) return;
   const id = requestId;
   saving.value = true;
@@ -410,7 +410,7 @@ function review(decision) {
     .finally(() => {
       saving.value = false;
     });
-}
+};
 
 watch(
   () => route.fullPath,
@@ -429,17 +429,17 @@ onBeforeUnmount(() => {
  * @param {number} citations 该平台的引用次数。
  * @returns {string} 百分比宽度。
  */
-function citeWidth(citations) {
+const citeWidth = (citations) => {
   const rows = citation.value?.platforms || [];
   const max = Math.max(1, ...rows.map((row) => row.citations));
   return `${Math.max(8, Math.round((citations / max) * 100))}%`;
-}
+};
 /**
  * 把文章正文按空行拆段，识别到约定小标题时单独成块。
  * @param {string} body 文章正文纯文本。
  * @returns {Array<{title: string, text: string}>} 分区列表。
  */
-function parseArticle(body) {
+const parseArticle = (body) => {
   const text = (body || "").trim();
   if (!text) return [{ title: "", text: "文章正文为空。" }];
   return text.split(/\n{2,}/).map((chunk) => {
@@ -450,20 +450,20 @@ function parseArticle(body) {
     }
     return { title: "", text: chunk.trim() };
   });
-}
+};
 
-function openArticle(item) {
+const openArticle = (item) => {
   router.push({
     path: "/content-production",
     query: { article: item.article_id },
   });
-}
+};
 
 /**
  * 跳转回文章对应的优化策略详情。
  * @returns {void}
  */
-function openStrategy() {
+const openStrategy = () => {
   router.push({
     path: "/optimization",
     query: {
@@ -471,7 +471,7 @@ function openStrategy() {
       strategy: selected.value.strategy_id,
     },
   });
-}
+};
 </script>
 
 <style scoped>
@@ -543,12 +543,6 @@ function openStrategy() {
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 14px;
-}
-
-.error-bar .el-button {
-  height: auto;
-  padding: 0;
   font-size: 14px;
 }
 

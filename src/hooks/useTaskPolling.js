@@ -9,7 +9,7 @@ const POLL_INTERVAL = 1000;
  * 组件卸载时停止轮询，避免离开页面后仍继续请求。
  * @returns {{polling: import("vue").Ref<boolean>, run: Function, stop: Function}} 轮询状态与控制方法。
  */
-export default function useTaskPolling() {
+const useTaskPolling = () => {
   const polling = ref(false);
   let timer = null;
   let sequence = 0;
@@ -19,18 +19,18 @@ export default function useTaskPolling() {
    * 停止轮询并清理定时器。
    * @returns {void}
    */
-  function stop() {
+  const stop = () => {
     clearTimeout(timer);
     timer = null;
     polling.value = false;
-  }
+  };
 
   /**
    * 开始轮询指定任务。
    * @param {string} taskId 任务 ID。
    * @returns {Promise<Object>} 任务完成时返回结果，失败时抛出错误。
    */
-  function run(taskId) {
+  const run = (taskId) => {
     return new Promise((resolve, reject) => {
       const current = (sequence += 1);
       polling.value = true;
@@ -59,7 +59,7 @@ export default function useTaskPolling() {
       };
       next();
     });
-  }
+  };
 
   onBeforeUnmount(() => {
     disposed = true;
@@ -68,4 +68,6 @@ export default function useTaskPolling() {
   });
 
   return { polling, run, stop };
-}
+};
+
+export default useTaskPolling;

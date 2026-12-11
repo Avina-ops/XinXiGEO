@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
   clearTimeout(refreshTimer);
 });
 
-function restartResearch() {
+const restartResearch = () => {
   if (loading.value) return;
   clearTimeout(refreshTimer);
   turns.value = [];
@@ -401,15 +401,15 @@ function restartResearch() {
   options.value = null;
   editVisible.value = false;
   configVisible.value = false;
-}
+};
 
-function scrollToBottom() {
+const scrollToBottom = () => {
   nextTick(() => {
     if (chatLog.value) chatLog.value.scrollTop = chatLog.value.scrollHeight;
   });
-}
+};
 
-function message(title, text, extra = {}) {
+const message = (title, text, extra = {}) => {
   return {
     id: crypto.randomUUID(),
     time: new Date().toLocaleString("zh-CN"),
@@ -418,16 +418,16 @@ function message(title, text, extra = {}) {
     text,
     ...extra,
   };
-}
+};
 
-function responseData(response) {
+const responseData = (response) => {
   if (response?.code !== 200 || response.data == null) {
     throw new Error(response?.message || "未取得业务数据，请重试。");
   }
   return response.data;
-}
+};
 
-function exchange(turn, text, pending, request, apply) {
+const exchange = (turn, text, pending, request, apply) => {
   if (loading.value || disposed) return;
   if (text) turn.messages.push(message("用户操作", text, { role: "user" }));
   loading.value = true;
@@ -450,9 +450,9 @@ function exchange(turn, text, pending, request, apply) {
       turn.pending = "";
       scrollToBottom();
     });
-}
+};
 
-function submitProduct() {
+const submitProduct = () => {
   const productName = draftProduct.value.trim();
   if (!productName || loading.value) return;
   const turn = reactive({
@@ -470,9 +470,9 @@ function submitProduct() {
     () => analyzeBrand({ productName }),
     (profile) => showProfile(turn, profile),
   );
-}
+};
 
-function showProfile(turn, profile) {
+const showProfile = (turn, profile) => {
   const entry = message("品牌调研资料", profile.brandIntroduction, {
     kind: "profile",
     data: profile,
@@ -480,9 +480,9 @@ function showProfile(turn, profile) {
   turn.profile = profile;
   turn.messages.push(entry);
   turn.editableProfileId = entry.id;
-}
+};
 
-function saveProfile(profile) {
+const saveProfile = (profile) => {
   const turn = activeTurn.value;
   exchange(
     turn,
@@ -491,9 +491,9 @@ function saveProfile(profile) {
     () => saveBrandProfile({ ...turn.profile, ...profile }),
     (data) => showProfile(turn, data),
   );
-}
+};
 
-function openConfig(turn) {
+const openConfig = (turn) => {
   exchange(
     turn,
     "确认品牌资料，配置监控",
@@ -504,9 +504,9 @@ function openConfig(turn) {
       configVisible.value = true;
     },
   );
-}
+};
 
-function confirmMonitor(config) {
+const confirmMonitor = (config) => {
   const turn = activeTurn.value;
   exchange(
     turn,
@@ -523,9 +523,9 @@ function confirmMonitor(config) {
       );
     },
   );
-}
+};
 
-function startMonitoring(turn, config, planMessage) {
+const startMonitoring = (turn, config, planMessage) => {
   const roundId = crypto.randomUUID();
   const text = planMessage
     ? "确认监控配置并执行"
@@ -564,9 +564,9 @@ function startMonitoring(turn, config, planMessage) {
       if (!round.pending) scheduleRefresh(turn, entry);
     },
   );
-}
+};
 
-function scheduleRefresh(turn, entry) {
+const scheduleRefresh = (turn, entry) => {
   refreshTimer = setTimeout(() => {
     exchange(
       turn,
@@ -584,16 +584,16 @@ function scheduleRefresh(turn, entry) {
       },
     );
   }, 1500);
-}
+};
 
-function optimizeLatest(turn) {
+const optimizeLatest = (turn) => {
   const round = turn.project.rounds.at(-1);
   const result =
     round.results.find((item) => !item.mentioned) || round.results[0];
   if (result) openStrategy(turn, round, result);
-}
+};
 
-function openStrategy(turn, round, result) {
+const openStrategy = (turn, round, result) => {
   router.push({
     path: "/optimization",
     query: {
@@ -602,7 +602,7 @@ function openStrategy(turn, round, result) {
       platform: result.platform,
     },
   });
-}
+};
 </script>
 
 <style scoped>

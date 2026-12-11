@@ -24,7 +24,7 @@ const buildQuery = (params) => {
  * @param {Object} [config.opt] 单次请求的可选配置，如自定义请求头。
  * @returns {Promise<Object>} 接口响应，业务成功与否由调用方按 code 判断。
  */
-export default function request({ url, method = "get", params, data, opt = {} }) {
+const request = ({ url, method = "get", params, data, opt = {} }) => {
   return fetch(`${url}${buildQuery(params)}`, {
     ...opt,
     method,
@@ -33,8 +33,12 @@ export default function request({ url, method = "get", params, data, opt = {} })
       ...opt.headers,
     },
     body: data ? JSON.stringify(data) : undefined,
-  }).then((response) => response.json().then((result) => {
-    if (!response.ok) throw new Error(result.message || "请求失败");
-    return result;
-  }));
-}
+  }).then((response) =>
+    response.json().then((result) => {
+      if (!response.ok) throw new Error(result.message || "请求失败");
+      return result;
+    }),
+  );
+};
+
+export default request;

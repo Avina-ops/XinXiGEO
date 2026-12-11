@@ -1,14 +1,29 @@
 <template>
-  <div v-loading="loading" class="delivery-detail">
-    <p v-if="error" class="error-bar" role="alert">
+  <div
+    v-loading="loading"
+    class="delivery-detail"
+  >
+    <p
+      v-if="error"
+      class="error-bar"
+      role="alert"
+    >
       <ElIcon>
         <WarningFilled />
       </ElIcon>
       <span>{{ error }}</span>
-      <ElButton link type="primary" @click="load">重试</ElButton>
+      <ElButton
+        link
+        type="primary"
+        @click="load"
+        >重试</ElButton
+      >
     </p>
 
-    <article v-if="article" class="list-container delivery-card">
+    <article
+      v-if="article"
+      class="list-container delivery-card"
+    >
       <header class="card-head">
         <span class="card-title">
           <ElIcon class="card-title__icon">
@@ -16,7 +31,10 @@
           </ElIcon>
           <strong>{{ article.title }}</strong>
         </span>
-        <ElTag :type="getArticleStatus(article.status)?.tagType || 'info'" round>
+        <ElTag
+          :type="getArticleStatus(article.status)?.tagType || 'info'"
+          round
+        >
           {{ getArticleStatus(article.status)?.text || article.status || "—" }}
         </ElTag>
       </header>
@@ -24,75 +42,151 @@
       <div class="detail-grid">
         <div class="detail-item">
           <span class="detail-item__label">品牌</span>
-          <span class="detail-item__value">{{ article.brand_name || "—" }}</span>
+          <span class="detail-item__value">{{
+            article.brand_name || "—"
+          }}</span>
         </div>
         <div class="detail-item">
           <span class="detail-item__label">AI 累计引用</span>
-          <span v-if="citation?.tracked" class="detail-item__value">{{ citation.total }} 次</span>
-          <span v-else class="detail-item__value cell-muted">投放后统计</span>
+          <span
+            v-if="citation?.tracked"
+            class="detail-item__value"
+            >{{ citation.total }} 次</span
+          >
+          <span
+            v-else
+            class="detail-item__value cell-muted"
+            >投放后统计</span
+          >
         </div>
         <div class="detail-item">
           <span class="detail-item__label">覆盖平台</span>
-          <span v-if="citation?.tracked" class="detail-item__value">{{ citation.platforms.length }} 个</span>
-          <span v-else class="detail-item__value cell-muted">投放后统计</span>
+          <span
+            v-if="citation?.tracked"
+            class="detail-item__value"
+            >{{ citation.platforms.length }} 个</span
+          >
+          <span
+            v-else
+            class="detail-item__value cell-muted"
+            >投放后统计</span
+          >
         </div>
         <div class="detail-item detail-item--wide">
           <span class="detail-item__label">投放平台</span>
-          <span class="detail-item__value">{{ article.delivery?.platforms?.join("、") || "尚未投放" }}</span>
+          <span class="detail-item__value">{{
+            article.delivery?.platforms?.join("、") || "尚未投放"
+          }}</span>
         </div>
         <div class="detail-item">
           <span class="detail-item__label">投放时间</span>
-          <span class="detail-item__value">{{ article.delivery?.time || "—" }}</span>
+          <span class="detail-item__value">{{
+            article.delivery?.time || "—"
+          }}</span>
         </div>
       </div>
 
-      <section v-if="canDeliver" class="block">
+      <section
+        v-if="canDeliver"
+        class="block"
+      >
         <h3 class="block-title">
           <ElIcon>
             <Promotion />
           </ElIcon>
           选择投放媒体
         </h3>
-        <ElCheckboxGroup v-model="platforms" class="platform-checks">
-          <ElCheckbox v-for="name in platformOptions" :key="name" :value="name">
+        <ElCheckboxGroup
+          v-model="platforms"
+          class="platform-checks"
+        >
+          <ElCheckbox
+            v-for="name in platformOptions"
+            :key="name"
+            :value="name"
+          >
             {{ name }}
           </ElCheckbox>
         </ElCheckboxGroup>
-        <p v-if="!platformOptions.length" class="block-hint">暂无可选投放平台，请重试。</p>
+        <p
+          v-if="!platformOptions.length"
+          class="block-hint"
+        >
+          暂无可选投放平台，请重试。
+        </p>
       </section>
 
-      <section v-if="citation?.tracked" class="block block--last">
+      <section
+        v-if="citation?.tracked"
+        class="block block--last"
+      >
         <h3 class="block-title">
           <ElIcon>
             <TrendCharts />
           </ElIcon>
           平台引用情况
         </h3>
-        <ElTable :data="citation.platforms" size="small" class="cite-table" row-key="platform">
-          <ElTableColumn label="平台" min-width="140">
+        <ElTable
+          :data="citation.platforms"
+          size="small"
+          class="cite-table"
+          row-key="platform"
+        >
+          <ElTableColumn
+            label="平台"
+            min-width="140"
+          >
             <template #default="{ row }">
-              <span class="cite-platform" :style="{ '--platform-color': platformColor(row.platform) }">
+              <span
+                class="cite-platform"
+                :style="{ '--platform-color': platformColor(row.platform) }"
+              >
                 <i></i>{{ row.platform }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="被引用" width="110" align="center">
-            <template #default="{ row }"><span class="cite-strong">{{ row.citations }}</span> 次</template>
+          <ElTableColumn
+            label="被引用"
+            width="110"
+            align="center"
+          >
+            <template #default="{ row }"
+              ><span class="cite-strong">{{ row.citations }}</span> 次</template
+            >
           </ElTableColumn>
-          <ElTableColumn label="被提及" width="110" align="center">
+          <ElTableColumn
+            label="被提及"
+            width="110"
+            align="center"
+          >
             <template #default="{ row }">{{ row.mentions }} 次</template>
           </ElTableColumn>
-          <ElTableColumn prop="lastAt" label="最近引用" width="120" align="center" />
+          <ElTableColumn
+            prop="lastAt"
+            label="最近引用"
+            width="120"
+            align="center"
+          />
         </ElTable>
       </section>
 
       <footer class="card-actions">
         <ElButton @click="emit('back')">返回投放列表</ElButton>
-        <ElButton v-if="canDeliver" type="primary" :loading="saving" :disabled="!platforms.length"
-          @click="handlePublish">
+        <ElButton
+          v-if="canDeliver"
+          type="primary"
+          :loading="saving"
+          :disabled="!platforms.length"
+          @click="handlePublish"
+        >
           确认投放
         </ElButton>
-        <ElButton v-else type="primary" @click="openArticle">查看文章</ElButton>
+        <ElButton
+          v-else
+          type="primary"
+          @click="openArticle"
+          >查看文章</ElButton
+        >
       </footer>
     </article>
   </div>
@@ -112,15 +206,34 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Document, Promotion, TrendCharts, WarningFilled } from "@element-plus/icons-vue";
+import {
+  Document,
+  Promotion,
+  TrendCharts,
+  WarningFilled,
+} from "@element-plus/icons-vue";
 import {
   getArticleCitationStats,
   getArticleDetail,
   getDeliveryPlatforms,
   publishArticle,
 } from "../../../apis/content.js";
-import { getArticleStatus } from "../../../utils/statusTag.js";
 import { platformColor } from "../../../utils/platformTheme.js";
+
+/** 文章状态映射：接口返回的中文状态 → 标签配色。 */
+const ARTICLE_STATUS_MAP = {
+  草稿: { text: "草稿", tagType: "info" },
+  审核通过: { text: "审核通过", tagType: "success" },
+  审核未通过: { text: "审核未通过", tagType: "danger" },
+  已投放: { text: "已投放", tagType: "primary" },
+};
+
+/**
+ * 读取文章状态展示信息，未命中时返回 null。
+ * @param {string} value 接口返回的文章状态。
+ * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
+ */
+const getArticleStatus = (value) => ARTICLE_STATUS_MAP[value] || null;
 
 const props = defineProps({
   /** 当前查看的文章 ID。 */
@@ -147,7 +260,7 @@ const canDeliver = computed(() => article.value?.status === "审核通过");
  * 依次读取文章详情、引用统计与可选投放平台。
  * @returns {Promise<void>} 无返回值。
  */
-function load() {
+const load = () => {
   requestId += 1;
   const currentRequestId = requestId;
   loading.value = true;
@@ -160,7 +273,9 @@ function load() {
   ])
     .then(([detailRes, citationRes, platformRes]) => {
       if (currentRequestId !== requestId) return;
-      const failed = [detailRes, citationRes, platformRes].find(res => res.code !== 200);
+      const failed = [detailRes, citationRes, platformRes].find(
+        (res) => res.code !== 200,
+      );
       if (failed) throw new Error(failed.message || "文章读取失败，请重试。");
       if (!detailRes.data) throw new Error("未找到该文章，可能已被删除。");
       article.value = detailRes.data;
@@ -168,18 +283,19 @@ function load() {
       platformOptions.value = platformRes.data?.lists || [];
     })
     .catch((cause) => {
-      if (currentRequestId === requestId) error.value = cause.message || "文章读取失败，请重试。";
+      if (currentRequestId === requestId)
+        error.value = cause.message || "文章读取失败，请重试。";
     })
     .finally(() => {
       if (currentRequestId === requestId) loading.value = false;
     });
-}
+};
 
 /**
  * 确认投放，成功后重新拉取引用统计。
  * @returns {Promise<void>} 无返回值。
  */
-function handlePublish() {
+const handlePublish = () => {
   if (saving.value || !platforms.value.length) return;
   const chosen = [...platforms.value];
   const currentRequestId = requestId;
@@ -187,18 +303,28 @@ function handlePublish() {
   return ElMessageBox.confirm(
     `确认将文章投放至${chosen.join("、")}吗？投放后不可撤回。`,
     "确认投放",
-    { confirmButtonText: "确认投放", cancelButtonText: "取消", type: "warning" },
+    {
+      confirmButtonText: "确认投放",
+      cancelButtonText: "取消",
+      type: "warning",
+    },
   )
-    .then(() => publishArticle({ article_id: props.articleId, platforms: chosen }))
+    .then(() =>
+      publishArticle({ article_id: props.articleId, platforms: chosen }),
+    )
     .then((resData) => {
-      if (resData.code !== 200) throw new Error(resData.message || "投放失败，请重试。");
+      if (resData.code !== 200)
+        throw new Error(resData.message || "投放失败，请重试。");
       if (currentRequestId !== requestId) return null;
       article.value = resData.data;
       platforms.value = [];
       ElMessage.success("投放完成，正在统计 AI 引用情况。");
-      return getArticleCitationStats({ article_id: props.articleId }).then((statsRes) => {
-        if (currentRequestId === requestId && statsRes.code === 200) citation.value = statsRes.data;
-      });
+      return getArticleCitationStats({ article_id: props.articleId }).then(
+        (statsRes) => {
+          if (currentRequestId === requestId && statsRes.code === 200)
+            citation.value = statsRes.data;
+        },
+      );
     })
     .catch((cause) => {
       if (cause === "cancel" || cause === "close") return;
@@ -207,15 +333,18 @@ function handlePublish() {
     .finally(() => {
       saving.value = false;
     });
-}
+};
 
 /**
  * 跳转到 AI 内容生产中的文章详情。
  * @returns {void}
  */
-function openArticle() {
-  router.push({ path: "/content-production", query: { article: props.articleId } });
-}
+const openArticle = () => {
+  router.push({
+    path: "/content-production",
+    query: { article: props.articleId },
+  });
+};
 
 watch(() => props.articleId, load, { immediate: true });
 

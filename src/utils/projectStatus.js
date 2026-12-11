@@ -9,7 +9,10 @@ export const PROJECT_STATUS_OPTIONS = [
 
 /** 由选项派生的状态映射，键为接口返回的状态值。 */
 export const PROJECT_STATUS_MAP = Object.fromEntries(
-  PROJECT_STATUS_OPTIONS.map(({ value, text, tagType }) => [value, { text, tagType }]),
+  PROJECT_STATUS_OPTIONS.map(({ value, text, tagType }) => [
+    value,
+    { text, tagType },
+  ]),
 );
 
 /**
@@ -17,6 +20,6 @@ export const PROJECT_STATUS_MAP = Object.fromEntries(
  * @param {string} value 接口返回的状态值。
  * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
  */
-export function getProjectStatus(value) {
+export const getProjectStatus = (value) => {
   return PROJECT_STATUS_MAP[value] || null;
-}
+};

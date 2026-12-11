@@ -2,22 +2,46 @@
   <section class="projects-page">
     <div class="header-container">
       <div class="header-brand">
-        <h1 class="header-title">{{ isDetail ? "项目记录详情" : "品牌项目记录" }}</h1>
+        <h1 class="header-title">
+          {{ isDetail ? "项目记录详情" : "品牌项目记录" }}
+        </h1>
         <p class="header-desc">
-          {{ isDetail ? "按品牌调研、监控配置、监测轮次三个步骤回看项目数据。" : "查看已创建的品牌监控项目，可按项目名称、状态和创建时间筛选。" }}
+          {{
+            isDetail
+              ? "按品牌调研、监控配置、监测轮次三个步骤回看项目数据。"
+              : "查看已创建的品牌监控项目，可按项目名称、状态和创建时间筛选。"
+          }}
         </p>
       </div>
       <div class="header-actions">
-        <ElButton v-if="isDetail" :icon="Back" @click="backToList">返回项目列表</ElButton>
-        <ElButton v-else type="primary" :icon="Plus" @click="goCreate">新建品牌项目</ElButton>
+        <ElButton
+          v-if="isDetail"
+          :icon="Back"
+          @click="backToList"
+          >返回项目列表</ElButton
+        >
+        <ElButton
+          v-else
+          type="primary"
+          :icon="Plus"
+          @click="goCreate"
+          >新建品牌项目</ElButton
+        >
       </div>
     </div>
 
-    <ProjectDetail v-if="isDetail" :project-id="projectId" />
+    <ProjectDetail
+      v-if="isDetail"
+      :project-id="projectId"
+    />
 
     <template v-else>
       <div class="search-container">
-        <ElForm :inline="true" :model="filters" @submit.prevent>
+        <ElForm
+          :inline="true"
+          :model="filters"
+          @submit.prevent
+        >
           <ElFormItem label="项目名称">
             <ElInput
               v-model="filters.keyword"
@@ -55,65 +79,150 @@
             />
           </ElFormItem>
           <ElFormItem>
-            <ElButton type="primary" :loading="listLoading" @click="handleSearch">查询</ElButton>
-            <ElButton :disabled="listLoading" @click="handleReset">重置</ElButton>
+            <ElButton
+              type="primary"
+              :loading="listLoading"
+              @click="handleSearch"
+              >查询</ElButton
+            >
+            <ElButton
+              :disabled="listLoading"
+              @click="handleReset"
+              >重置</ElButton
+            >
           </ElFormItem>
         </ElForm>
       </div>
 
-      <p v-if="listError" class="error-bar" role="alert">
+      <p
+        v-if="listError"
+        class="error-bar"
+        role="alert"
+      >
         <ElIcon>
           <WarningFilled />
         </ElIcon>
         <span>{{ listError }}</span>
-        <ElButton link type="primary" @click="loadProjects">重试</ElButton>
+        <ElButton
+          link
+          type="primary"
+          @click="loadProjects"
+          >重试</ElButton
+        >
       </p>
 
-      <div v-loading="listLoading" class="list-container">
+      <div
+        v-loading="listLoading"
+        class="list-container"
+      >
         <ElTable
           :data="projects"
           row-key="project_id"
           empty-text="没有符合条件的项目记录。"
         >
-          <ElTableColumn label="序号" type="index" width="60" align="center" :index="serialNumber" />
-          <ElTableColumn label="项目名称" min-width="200" show-overflow-tooltip>
+          <ElTableColumn
+            label="序号"
+            type="index"
+            width="60"
+            align="center"
+            :index="serialNumber"
+          />
+          <ElTableColumn
+            label="项目名称"
+            min-width="200"
+            show-overflow-tooltip
+          >
             <template #default="{ row }">
               <strong class="cell-strong">{{ row.project_name }}</strong>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="品牌名称" width="140">
+          <ElTableColumn
+            label="品牌名称"
+            width="140"
+          >
             <template #default="{ row }">{{ row.conv_term || "—" }}</template>
           </ElTableColumn>
-          <ElTableColumn label="核心词" min-width="200">
+          <ElTableColumn
+            label="核心词"
+            min-width="200"
+          >
             <template #default="{ row }">
-              <span v-if="!row.core_terms?.length" class="cell-muted">未设置</span>
-              <span v-for="term in row.core_terms" :key="term.core_term_id" class="term-chip">
+              <span
+                v-if="!row.core_terms?.length"
+                class="cell-muted"
+                >未设置</span
+              >
+              <span
+                v-for="term in row.core_terms"
+                :key="term.core_term_id"
+                class="term-chip"
+              >
                 {{ term.name }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="监控周期" width="200" align="center">
-            <template #default="{ row }">{{ formatDateRange(row.start_date, row.end_date) }}</template>
+          <ElTableColumn
+            label="监控周期"
+            width="200"
+            align="center"
+          >
+            <template #default="{ row }">{{
+              formatDateRange(row.start_date, row.end_date)
+            }}</template>
           </ElTableColumn>
-          <ElTableColumn label="监测轮次" width="100" align="center">
+          <ElTableColumn
+            label="监测轮次"
+            width="100"
+            align="center"
+          >
             <template #default="{ row }">{{ row.round_count }} 轮</template>
           </ElTableColumn>
-          <ElTableColumn label="项目状态" width="110" align="center">
+          <ElTableColumn
+            label="项目状态"
+            width="110"
+            align="center"
+          >
             <template #default="{ row }">
-              <ElTag :type="getProjectStatus(row.project_status)?.tagType || 'info'" size="small" round>
+              <ElTag
+                :type="getProjectStatus(row.project_status)?.tagType || 'info'"
+                size="small"
+                round
+              >
                 {{ getProjectStatus(row.project_status)?.text || "—" }}
               </ElTag>
             </template>
           </ElTableColumn>
-          <ElTableColumn prop="create_user" label="创建人" width="110" align="center" show-overflow-tooltip />
-          <ElTableColumn label="创建时间" width="160" align="center">
+          <ElTableColumn
+            prop="create_user"
+            label="创建人"
+            width="110"
+            align="center"
+            show-overflow-tooltip
+          />
+          <ElTableColumn
+            label="创建时间"
+            width="160"
+            align="center"
+          >
             <template #default="{ row }">
-              <span class="cell-muted">{{ formatDateTime(row.create_at) }}</span>
+              <span class="cell-muted">{{
+                formatDateTime(row.create_at)
+              }}</span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="操作" width="130" align="center" fixed="right">
+          <ElTableColumn
+            label="操作"
+            width="130"
+            align="center"
+            fixed="right"
+          >
             <template #default="{ row }">
-              <ElButton link type="primary" @click="openDetail(row)">回看</ElButton>
+              <ElButton
+                link
+                type="primary"
+                @click="openDetail(row)"
+                >回看</ElButton
+              >
               <ElButton
                 link
                 type="danger"
@@ -144,7 +253,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ElButton,
@@ -165,7 +281,10 @@ import {
 import { Back, Plus, WarningFilled } from "@element-plus/icons-vue";
 import ProjectDetail from "./components/ProjectDetail.vue";
 import { deleteProject, getProjectList } from "../../apis/project.js";
-import { getProjectStatus, PROJECT_STATUS_OPTIONS } from "../../utils/projectStatus.js";
+import {
+  getProjectStatus,
+  PROJECT_STATUS_OPTIONS,
+} from "../../utils/projectStatus.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 
 const route = useRoute();
@@ -188,15 +307,15 @@ const isDetail = computed(() => Boolean(projectId.value));
  * @param {number} index 行下标。
  * @returns {number} 序号。
  */
-function serialNumber(index) {
+const serialNumber = (index) => {
   return (pageInfo.page - 1) * pageInfo.page_size + index + 1;
-}
+};
 
 /**
  * 组装列表查询参数，空筛选项不传给接口。
  * @returns {Object} 查询参数。
  */
-function buildParams() {
+const buildParams = () => {
   const params = { page: pageInfo.page, page_size: pageInfo.page_size };
   const keyword = filters.keyword.trim();
   const [startDate, endDate] = filters.date_range || [];
@@ -205,13 +324,13 @@ function buildParams() {
   if (startDate) params.start_date = startDate;
   if (endDate) params.end_date = endDate;
   return params;
-}
+};
 
 /**
  * 查询品牌项目记录列表。
  * @returns {Promise<void>} 无返回值。
  */
-function loadProjects() {
+const loadProjects = () => {
   requestId += 1;
   const currentRequestId = requestId;
   listLoading.value = true;
@@ -230,70 +349,75 @@ function loadProjects() {
       pageInfo.total = page_info.total ?? 0;
     })
     .catch(() => {
-      if (currentRequestId === requestId) listError.value = "项目记录加载失败，请重试。";
+      if (currentRequestId === requestId)
+        listError.value = "项目记录加载失败，请重试。";
     })
     .finally(() => {
       if (currentRequestId === requestId) listLoading.value = false;
     });
-}
+};
 
 /**
  * 按当前筛选条件重新查询，并回到第一页。
  * @returns {void}
  */
-function handleSearch() {
+const handleSearch = () => {
   pageInfo.page = 1;
   loadProjects();
-}
+};
 
 /**
  * 清空筛选条件后重新查询。
  * @returns {void}
  */
-function handleReset() {
+const handleReset = () => {
   filters.keyword = "";
   filters.project_status = "";
   filters.date_range = [];
   pageInfo.page = 1;
   loadProjects();
-}
+};
 
 /**
  * 打开项目详情，地址中带上项目 ID 便于刷新和分享。
  * @param {Object} row 项目记录。
  * @returns {void}
  */
-function openDetail(row) {
+const openDetail = (row) => {
   router.push({ path: "/projects", query: { project: row.project_id } });
-}
+};
 
 /**
  * 返回项目列表。
  * @returns {void}
  */
-function backToList() {
+const backToList = () => {
   router.push({ path: "/projects" });
-}
+};
 
 /**
  * 前往创建品牌项目页面。
  * @returns {void}
  */
-function goCreate() {
+const goCreate = () => {
   router.push("/brand-research");
-}
+};
 
 /**
  * 删除项目，确认后提交并刷新列表。
  * @param {Object} row 项目记录。
  * @returns {void}
  */
-function handleDelete(row) {
+const handleDelete = (row) => {
   if (deletingId.value) return;
   ElMessageBox.confirm(
     `删除后该项目的调研资料与监测轮次不可恢复，是否删除“${row.project_name}”？`,
     "删除项目",
-    { confirmButtonText: "确认删除", cancelButtonText: "取消", type: "warning" },
+    {
+      confirmButtonText: "确认删除",
+      cancelButtonText: "取消",
+      type: "warning",
+    },
   )
     .then(() => {
       deletingId.value = row.project_id;
@@ -314,7 +438,7 @@ function handleDelete(row) {
         });
     })
     .catch(() => {});
-}
+};
 
 onMounted(() => {
   if (!isDetail.value) loadProjects();

@@ -32,8 +32,15 @@
         </ElIcon>
         产品调研信息
       </h3>
-      <ul v-if="specs.length" class="spec-grid">
-        <li v-for="item in specs" :key="`${item.label}-${item.value}`" class="spec-item">
+      <ul
+        v-if="specs.length"
+        class="spec-grid"
+      >
+        <li
+          v-for="item in specs"
+          :key="`${item.label}-${item.value}`"
+          class="spec-item"
+        >
           <ElIcon class="spec-check">
             <Check />
           </ElIcon>
@@ -42,7 +49,12 @@
           </span>
         </li>
       </ul>
-      <p v-else class="block-text">{{ profile.productResearch || "暂未提供" }}</p>
+      <p
+        v-else
+        class="block-text"
+      >
+        {{ profile.productResearch || "暂未提供" }}
+      </p>
     </section>
 
     <section class="block">
@@ -52,10 +64,22 @@
         </ElIcon>
         行业及竞品信息
       </h3>
-      <p class="block-text">{{ profile.industryAndCompetitors || "暂未提供" }}</p>
-      <ul v-if="competitors.length" class="competitor-grid">
-        <li v-for="item in competitors" :key="item.name" class="competitor-item">
-          <span class="competitor-logo" :style="{ backgroundColor: item.color || '#64748b' }">
+      <p class="block-text">
+        {{ profile.industryAndCompetitors || "暂未提供" }}
+      </p>
+      <ul
+        v-if="competitors.length"
+        class="competitor-grid"
+      >
+        <li
+          v-for="item in competitors"
+          :key="item.name"
+          class="competitor-item"
+        >
+          <span
+            class="competitor-logo"
+            :style="{ backgroundColor: item.color || '#64748b' }"
+          >
             {{ item.name.slice(0, 1) }}
           </span>
           <span class="competitor-info">
@@ -74,22 +98,57 @@
         相关搜索词
       </h3>
       <template v-if="termGroups.length">
-        <div v-for="(group, index) in termGroups" :key="group.label || index" class="term-group">
-          <p v-if="group.label" class="term-label">{{ group.label }}</p>
+        <div
+          v-for="(group, index) in termGroups"
+          :key="group.label || index"
+          class="term-group"
+        >
+          <p
+            v-if="group.label"
+            class="term-label"
+          >
+            {{ group.label }}
+          </p>
           <div class="term-chips">
-            <span v-for="term in group.terms" :key="term" class="term-chip"
-              :class="{ 'term-chip--primary': group.primary }" :style="termStyle(term)">
-              <span v-if="group.primary" class="term-dot" aria-hidden="true"></span>{{ term }}
+            <span
+              v-for="term in group.terms"
+              :key="term"
+              class="term-chip"
+              :class="{ 'term-chip--primary': group.primary }"
+              :style="termStyle(term)"
+            >
+              <span
+                v-if="group.primary"
+                class="term-dot"
+                aria-hidden="true"
+              ></span
+              >{{ term }}
             </span>
           </div>
         </div>
       </template>
-      <p v-else class="block-text">{{ profile.brandTerms || "暂未提供" }}</p>
+      <p
+        v-else
+        class="block-text"
+      >
+        {{ profile.brandTerms || "暂未提供" }}
+      </p>
     </section>
 
-    <footer v-if="showActions" class="research-actions">
-      <ElButton :disabled="busy" @click="emit('edit')">编辑资料</ElButton>
-      <ElButton type="primary" :loading="busy" @click="emit('confirm')">
+    <footer
+      v-if="showActions"
+      class="research-actions"
+    >
+      <ElButton
+        :disabled="busy"
+        @click="emit('edit')"
+        >编辑资料</ElButton
+      >
+      <ElButton
+        type="primary"
+        :loading="busy"
+        @click="emit('confirm')"
+      >
         确认并配置监控
       </ElButton>
     </footer>
@@ -142,14 +201,21 @@ const termGroups = computed(() => {
   return terms.length ? [{ label: "", terms }] : [];
 });
 
-const termPalette = ["#4f6ef7", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899"];
+const termPalette = [
+  "#4f6ef7",
+  "#8b5cf6",
+  "#0ea5e9",
+  "#10b981",
+  "#f59e0b",
+  "#ec4899",
+];
 
 /**
  * 按词生成稳定的浅色标签配色，同一个词每次颜色固定。
  * @param {string} term 搜索词。
  * @returns {{ color: string, backgroundColor: string, borderColor: string }} 内联样式。
  */
-function termStyle(term) {
+const termStyle = (term) => {
   let hash = 0;
   for (let i = 0; i < term.length; i += 1) {
     hash += term.charCodeAt(i);
@@ -160,7 +226,7 @@ function termStyle(term) {
     backgroundColor: `${color}14`,
     borderColor: `${color}3d`,
   };
-}
+};
 </script>
 
 <style scoped>

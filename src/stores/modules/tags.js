@@ -8,22 +8,22 @@ export const multiTags = shallowRef([]);
  * @param {{path: string, title: string}} tag 标签页信息。
  * @returns {void}
  */
-export function addTag(tag) {
+export const addTag = (tag) => {
   if (!tag?.path || !tag.title) return;
   if (multiTags.value.some((item) => item.path === tag.path)) return;
   multiTags.value = [...multiTags.value, tag];
-}
+};
 
 /**
  * 移除指定标签页。
  * @param {string} path 标签页路径。
  * @returns {void}
  */
-export function removeTag(path) {
+export const removeTag = (path) => {
   multiTags.value = multiTags.value.filter((item) => item.path !== path);
-}
+};
 
 /** 退出登录时清空标签页。 */
-export function resetTags() {
+export const resetTags = () => {
   multiTags.value = [];
-}
+};

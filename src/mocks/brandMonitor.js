@@ -4,7 +4,7 @@ import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
 const projectPrefix = "xinxi-geo-projects-v1-";
 
 // 生成监测选项
-export function monitorOptions(profile) {
+export const monitorOptions = (profile) => {
   const end = new Date();
   end.setDate(end.getDate() + 6);
   return {
@@ -18,20 +18,20 @@ export function monitorOptions(profile) {
       ],
     },
   };
-}
+};
 
 // 生成监测计划
-export function monitorPlan(config) {
+export const monitorPlan = (config) => {
   return { ...config, points: config.platforms.length * 10 };
-}
+};
 
 // 写入用户项目记录
-function writeProjects(userId, projects) {
+const writeProjects = (userId, projects) => {
   localStorage.setItem(projectPrefix + userId, JSON.stringify(projects));
-}
+};
 
 // 读取用户项目时结算到期轮次，离开创建页后仍能在记录中取得结果。
-export function readProjects(userId) {
+export const readProjects = (userId) => {
   const projects = JSON.parse(
     localStorage.getItem(projectPrefix + userId) || "[]",
   );
@@ -60,22 +60,22 @@ export function readProjects(userId) {
   }
   if (changed) writeProjects(userId, projects);
   return projects;
-}
+};
 
-export function readProject(userId, projectId) {
+export const readProject = (userId, projectId) => {
   return readProjects(userId).find((item) => item.id === projectId) || null;
-}
+};
 
-export function patchProject(userId, projectId, patch) {
+export const patchProject = (userId, projectId, patch) => {
   const projects = readProjects(userId);
   const project = projects.find((item) => item.id === projectId);
   if (!project) throw new Error("项目不存在，请刷新后重试。");
   Object.assign(project, patch);
   writeProjects(userId, projects);
   return project;
-}
+};
 
-export function startRound(userId, data) {
+export const startRound = (userId, data) => {
   const projects = readProjects(userId);
   let project = projects.find((item) => item.id === data.projectId);
   if (!project) {
@@ -115,11 +115,11 @@ export function startRound(userId, data) {
   project.events = data.events;
   writeProjects(userId, projects);
   return project;
-}
+};
 
 const mockCompetitors = ["华为手环 9", "荣耀手环 9", "Keep 手环 4"];
 
-function runMonitor(config, brand, retest = false) {
+const runMonitor = (config, brand, retest = false) => {
   const results = config.platforms.map((platform, index) => {
     const competitor = mockCompetitors[index % mockCompetitors.length];
     const mentioned = retest || index % 3 !== 2;
@@ -146,7 +146,7 @@ function runMonitor(config, brand, retest = false) {
     results,
     competitors: [...mockCompetitors],
   };
-}
+};
 
 /**
  * 针对某一轮结果分析实际出现的竞品，并给出可发起优化的发现。
@@ -155,7 +155,7 @@ function runMonitor(config, brand, retest = false) {
  * @param {string[]} extraCompetitors 用户补充的比较对象。
  * @returns {Promise<Object>} 竞品分析结果。
  */
-function analyzeCompetitorsByRound(round, brand, extraCompetitors = []) {
+const analyzeCompetitorsByRound = (round, brand, extraCompetitors = []) => {
   const found = [
     ...new Set(round.results.map((item) => item.competitor).filter(Boolean)),
   ];
@@ -193,17 +193,17 @@ function analyzeCompetitorsByRound(round, brand, extraCompetitors = []) {
       ? `本轮有 ${findings.length} 个平台未提及本品牌，建议核对官网资料后决定是否优化。`
       : "本轮各平台均已提及本品牌，暂无明显优化机会。",
   };
-}
+};
 
 // 模拟接口响应延迟，让页面按实际请求时序显示等待状态。
-export function simulateResponse(produce) {
+export const simulateResponse = (produce) => {
   return new Promise((resolve) => setTimeout(resolve, 1200)).then(() => ({
     code: 200,
     data: produce(),
   }));
-}
+};
 
-export function removeStoredProject(userId, id) {
+export const removeStoredProject = (userId, id) => {
   const projects = readProjects(userId);
   if (projects.some((project) => project.id === id)) {
     writeProjects(
@@ -211,4 +211,4 @@ export function removeStoredProject(userId, id) {
       projects.filter((project) => project.id !== id),
     );
   }
-}
+};

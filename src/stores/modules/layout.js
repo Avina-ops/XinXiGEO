@@ -4,6 +4,6 @@ import { shallowRef } from "vue";
 export const sidebarCollapsed = shallowRef(false);
 
 /** 切换侧边栏展开状态。 */
-export function toggleSidebar() {
+export const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value;
-}
+};

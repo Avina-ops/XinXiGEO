@@ -20,15 +20,15 @@ const platformColorMap = new Map(
  * @param {string} name 平台名称。
  * @returns {string} 十六进制颜色。
  */
-export function platformColor(name) {
+export const platformColor = (name) => {
   return platformColorMap.get(name) || "#64748b";
-}
+};
 
 /**
  * 取平台首字作为图标文案。
  * @param {string} name 平台名称。
  * @returns {string} 图标文案。
  */
-export function platformInitial(name) {
+export const platformInitial = (name) => {
   return name ? name.slice(0, 1).toUpperCase() : "?";
-}
+};

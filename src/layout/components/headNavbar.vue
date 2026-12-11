@@ -49,11 +49,11 @@ const avatarText = computed(() => {
   return name.slice(0, 1).toUpperCase();
 });
 
-function handleCommand(command) {
+const handleCommand = (command) => {
   if (command === "logout") logout();
-}
+};
 
-function logout() {
+const logout = () => {
   if (leaving.value) return;
   leaving.value = true;
   return logoutAccount()
@@ -66,7 +66,7 @@ function logout() {
     .finally(() => {
       leaving.value = false;
     });
-}
+};
 </script>
 
 <style scoped>

@@ -1,20 +1,42 @@
 <template>
   <div class="strategy-detail">
-    <p v-if="loading" class="detail-hint">正在加载优化项目…</p>
+    <p
+      v-if="loading"
+      class="detail-hint"
+    >
+      正在加载优化项目…
+    </p>
 
-    <p v-else-if="error" class="error-bar" role="alert">
+    <p
+      v-else-if="error"
+      class="error-bar"
+      role="alert"
+    >
       <span>{{ error }}</span>
-      <ElButton link type="primary" @click="load">重试</ElButton>
+      <ElButton
+        link
+        type="primary"
+        @click="load"
+        >重试</ElButton
+      >
     </p>
 
     <template v-else-if="project">
       <p class="detail-meta">
         <strong>{{ project.project_name }}</strong>
-        <ElTag :type="getProjectStatus(project.project_status)?.tagType || 'info'" size="small" round>
+        <ElTag
+          :type="getProjectStatus(project.project_status)?.tagType || 'info'"
+          size="small"
+          round
+        >
           {{ getProjectStatus(project.project_status)?.text || "—" }}
         </ElTag>
         <span>品牌：{{ project.conv_term || "—" }}</span>
-        <span>项目周期：{{ formatDateRange(project.start_date, project.end_date) }}</span>
+        <span
+          >项目周期：{{
+            formatDateRange(project.start_date, project.end_date)
+          }}</span
+        >
         <span>创建时间：{{ formatDateTime(project.create_at) }}</span>
       </p>
 
@@ -22,7 +44,11 @@
         <header class="panel-head">
           <strong>来源监测结果</strong>
           <span class="panel-status">
-            {{ round ? `第 ${round.round_no} 轮 · ${formatDateTime(round.round_time)}` : "暂无监测轮次" }}
+            {{
+              round
+                ? `第 ${round.round_no} 轮 · ${formatDateTime(round.round_time)}`
+                : "暂无监测轮次"
+            }}
           </span>
         </header>
 
@@ -35,55 +61,106 @@
             <div class="field">
               <span class="field-label">目标平台</span>
               <p class="field-text">
-                <span v-if="targetResult" class="platform-chip"
-                  :style="{ '--platform-color': platformColor(targetResult.platform) }">
-                  <span class="platform-chip__dot"></span>{{ targetResult.platform }}
+                <span
+                  v-if="targetResult"
+                  class="platform-chip"
+                  :style="{
+                    '--platform-color': platformColor(targetResult.platform),
+                  }"
+                >
+                  <span class="platform-chip__dot"></span
+                  >{{ targetResult.platform }}
                 </span>
                 <span v-else>—</span>
               </p>
             </div>
             <div class="field">
               <span class="field-label">引用来源</span>
-              <p class="field-text">{{ targetResult?.source || "暂无引用来源" }}</p>
+              <p class="field-text">
+                {{ targetResult?.source || "暂无引用来源" }}
+              </p>
             </div>
           </div>
           <div class="field">
             <span class="field-label">平台回答</span>
-            <p class="field-text quote">{{ targetResult?.answer || "暂无回答内容" }}</p>
+            <p class="field-text quote">
+              {{ targetResult?.answer || "暂无回答内容" }}
+            </p>
           </div>
-          <div v-if="round.results?.length" class="field">
+          <div
+            v-if="round.results?.length"
+            class="field"
+          >
             <span class="field-label">本轮平台表现</span>
             <ul class="platform-list">
-              <li v-for="item in round.results" :key="item.platform" class="platform-row">
-                <span class="platform-chip" :style="{ '--platform-color': platformColor(item.platform) }">
+              <li
+                v-for="item in round.results"
+                :key="item.platform"
+                class="platform-row"
+              >
+                <span
+                  class="platform-chip"
+                  :style="{ '--platform-color': platformColor(item.platform) }"
+                >
                   <span class="platform-chip__dot"></span>{{ item.platform }}
                 </span>
-                <span class="result-flag" :class="item.mentioned ? 'result-flag--yes' : 'result-flag--no'">
+                <span
+                  class="result-flag"
+                  :class="
+                    item.mentioned ? 'result-flag--yes' : 'result-flag--no'
+                  "
+                >
                   {{ item.mentioned ? "提及品牌" : "未提及品牌" }}
                 </span>
-                <span class="result-flag" :class="item.cited ? 'result-flag--info' : 'result-flag--muted'">
+                <span
+                  class="result-flag"
+                  :class="
+                    item.cited ? 'result-flag--info' : 'result-flag--muted'
+                  "
+                >
                   {{ item.cited ? "引用官网" : "未引用官网" }}
                 </span>
               </li>
             </ul>
           </div>
         </template>
-        <p v-else class="step-hint">该项目还没有监测轮次，请先在品牌项目完成一轮监测。</p>
+        <p
+          v-else
+          class="step-hint"
+        >
+          该项目还没有监测轮次，请先在品牌项目完成一轮监测。
+        </p>
       </article>
 
       <article class="panel-card">
         <header class="panel-head">
           <strong>优化计划</strong>
-          <ElTag v-if="strategyStatus" :type="strategyStatus.tagType" size="small" round>
+          <ElTag
+            v-if="strategyStatus"
+            :type="strategyStatus.tagType"
+            size="small"
+            round
+          >
             {{ strategyStatus.text }}
           </ElTag>
-          <span v-else class="panel-status">{{ draft ? "待确认" : "待生成" }}</span>
+          <span
+            v-else
+            class="panel-status"
+            >{{ draft ? "待确认" : "待生成" }}</span
+          >
         </header>
 
         <section v-if="!strategy && !draft">
-          <p class="step-hint">根据本轮监测结果生成策略草案，确认优化目标与行动后即可执行。</p>
+          <p class="step-hint">
+            根据本轮监测结果生成策略草案，确认优化目标与行动后即可执行。
+          </p>
           <footer class="card-actions">
-            <ElButton type="primary" :loading="generating" :disabled="!canGenerate" @click="handleGenerate">
+            <ElButton
+              type="primary"
+              :loading="generating"
+              :disabled="!canGenerate"
+              @click="handleGenerate"
+            >
               生成策略草案
             </ElButton>
           </footer>
@@ -97,32 +174,67 @@
           <div class="field-grid">
             <label class="field">
               <span class="field-label">优化目标</span>
-              <ElInput v-model="form.goal" type="textarea" :rows="2" placeholder="说明这次希望改善的指标" />
+              <ElInput
+                v-model="form.goal"
+                type="textarea"
+                :rows="2"
+                placeholder="说明这次希望改善的指标"
+              />
             </label>
             <label class="field">
               <span class="field-label">优化行动</span>
-              <ElInput v-model="form.action" type="textarea" :rows="2" placeholder="列出要补充或修改的品牌资料" />
+              <ElInput
+                v-model="form.action"
+                type="textarea"
+                :rows="2"
+                placeholder="列出要补充或修改的品牌资料"
+              />
             </label>
             <label class="field">
               <span class="field-label">复测指标</span>
-              <ElInput v-model="form.retest_metric" placeholder="下一轮监测要验证的指标" />
+              <ElInput
+                v-model="form.retest_metric"
+                placeholder="下一轮监测要验证的指标"
+              />
             </label>
             <label class="field">
               <span class="field-label">核心关键词</span>
-              <ElInput v-model="form.keywords" placeholder="以顿号分隔" />
+              <ElInput
+                v-model="form.keywords"
+                placeholder="以顿号分隔"
+              />
             </label>
             <label class="field field--wide">
               <span class="field-label">优化方向</span>
-              <ElInput v-model="form.direction" type="textarea" :rows="2" placeholder="说明内容调整的整体方向" />
+              <ElInput
+                v-model="form.direction"
+                type="textarea"
+                :rows="2"
+                placeholder="说明内容调整的整体方向"
+              />
             </label>
             <label class="field field--wide">
               <span class="field-label">内容建议</span>
-              <ElInput v-model="form.content_suggestion" type="textarea" :rows="2" placeholder="建议产出的内容主题" />
+              <ElInput
+                v-model="form.content_suggestion"
+                type="textarea"
+                :rows="2"
+                placeholder="建议产出的内容主题"
+              />
             </label>
           </div>
           <footer class="card-actions">
-            <ElButton :disabled="saving || generating" @click="handleGenerate">重新生成</ElButton>
-            <ElButton type="primary" :loading="saving" @click="handleSave">确认优化计划</ElButton>
+            <ElButton
+              :disabled="saving || generating"
+              @click="handleGenerate"
+              >重新生成</ElButton
+            >
+            <ElButton
+              type="primary"
+              :loading="saving"
+              @click="handleSave"
+              >确认优化计划</ElButton
+            >
           </footer>
         </template>
 
@@ -154,30 +266,63 @@
             <p class="field-text">{{ strategy.content_suggestion || "—" }}</p>
           </div>
           <footer class="card-actions">
-            <ElButton :disabled="saving || generating" @click="handleGenerate">重新生成</ElButton>
-            <ElButton v-if="!article" type="primary" :loading="executing" @click="handleExecute">
+            <ElButton
+              :disabled="saving || generating"
+              @click="handleGenerate"
+              >重新生成</ElButton
+            >
+            <ElButton
+              v-if="!article"
+              type="primary"
+              :loading="executing"
+              @click="handleExecute"
+            >
               执行并生成文章
             </ElButton>
-            <span v-else class="panel-status">本次优化已完成，可在下方查看文章。</span>
+            <span
+              v-else
+              class="panel-status"
+              >本次优化已完成，可在下方查看文章。</span
+            >
           </footer>
         </template>
       </article>
 
-      <article v-if="article" class="panel-card">
+      <article
+        v-if="article"
+        class="panel-card"
+      >
         <header class="panel-head">
           <strong>{{ article.title }}</strong>
-          <span class="panel-status">{{ formatDateTime(article.create_at) }}</span>
+          <span class="panel-status">{{
+            formatDateTime(article.create_at)
+          }}</span>
         </header>
         <p class="field-text">{{ article.body }}</p>
-        <ElButton type="primary"
-          @click="router.push({ path: '/content-production', query: { article: article.article_id } })">查看并审核文章
+        <ElButton
+          type="primary"
+          @click="
+            router.push({
+              path: '/content-production',
+              query: { article: article.article_id },
+            })
+          "
+          >查看并审核文章
         </ElButton>
       </article>
 
-      <AgentThinking v-if="polling" :text="taskText" />
+      <AgentThinking
+        v-if="polling"
+        :text="taskText"
+      />
     </template>
 
-    <p v-else class="detail-hint">未找到对应的优化项目，请从优化策略项目列表进入。</p>
+    <p
+      v-else
+      class="detail-hint"
+    >
+      未找到对应的优化项目，请从优化策略项目列表进入。
+    </p>
   </div>
 </template>
 
@@ -188,7 +333,6 @@ import { ElButton, ElInput, ElMessage, ElTag } from "element-plus";
 import AgentThinking from "../BrandResearch/components/AgentThinking.vue";
 import useTaskPolling from "../../hooks/useTaskPolling.js";
 import { getProjectStatus } from "../../utils/projectStatus.js";
-import { getStrategyStatus } from "../../utils/statusTag.js";
 import { platformColor } from "../../utils/platformTheme.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 import {
@@ -197,6 +341,19 @@ import {
   getOptimizeProjectDetail,
   saveOptimizeStrategy,
 } from "../../apis/optimization.js";
+
+/** 策略状态映射：接口返回值 → 文案与标签类型。 */
+const STRATEGY_STATUS_MAP = {
+  planned: { text: "待执行", tagType: "info" },
+  completed: { text: "已完成", tagType: "success" },
+};
+
+/**
+ * 读取策略状态展示信息，未生成策略时返回 null。
+ * @param {string} value 接口返回的策略状态值。
+ * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
+ */
+const getStrategyStatus = (value) => STRATEGY_STATUS_MAP[value] || null;
 
 const props = defineProps({
   /** 优化项目 ID。 */
@@ -218,13 +375,22 @@ const generating = ref(false);
 const saving = ref(false);
 const executing = ref(false);
 const taskText = ref("");
-const form = reactive({ goal: "", action: "", retest_metric: "", direction: "", keywords: "", content_suggestion: "" });
+const form = reactive({
+  goal: "",
+  action: "",
+  retest_metric: "",
+  direction: "",
+  keywords: "",
+  content_suggestion: "",
+});
 const { polling, run: pollTask } = useTaskPolling();
 
 const round = computed(() => project.value?.round || null);
 const strategy = computed(() => project.value?.strategy || null);
 /** 策略状态展示信息，未生成或状态未知时为 null。 */
-const strategyStatus = computed(() => getStrategyStatus(strategy.value?.status));
+const strategyStatus = computed(() =>
+  getStrategyStatus(strategy.value?.status),
+);
 const article = computed(() => strategy.value?.article || null);
 const canGenerate = computed(() => Boolean(round.value?.results?.length));
 
@@ -232,14 +398,16 @@ const canGenerate = computed(() => Boolean(round.value?.results?.length));
 const targetResult = computed(() => {
   const results = round.value?.results || [];
   const platform = props.platform || strategy.value?.platform || "";
-  return results.find((item) => item.platform === platform) || results[0] || null;
+  return (
+    results.find((item) => item.platform === platform) || results[0] || null
+  );
 });
 
 /**
  * 读取优化项目详情，包含来源监测轮次与已保存的策略。
  * @returns {Promise<void>} 无返回值。
  */
-function load() {
+const load = () => {
   if (!props.projectId) return Promise.resolve();
   loading.value = true;
   error.value = "";
@@ -262,27 +430,27 @@ function load() {
     .finally(() => {
       loading.value = false;
     });
-}
+};
 
 /**
  * 用草案内容回填可编辑表单。
  * @param {Object} source 草案数据。
  * @returns {void}
  */
-function fillForm(source) {
+const fillForm = (source) => {
   form.goal = source.goal || "";
   form.action = source.action || "";
   form.retest_metric = source.retest_metric || "";
   form.direction = source.direction || "";
   form.keywords = source.keywords || "";
   form.content_suggestion = source.content_suggestion || "";
-}
+};
 
 /**
  * 生成策略草案：先发起任务，再轮询任务状态直到完成。
  * @returns {Promise<void>} 无返回值。
  */
-function handleGenerate() {
+const handleGenerate = () => {
   if (generating.value || !canGenerate.value) return Promise.resolve();
   generating.value = true;
   taskText.value = "正在分析本轮监测结果…";
@@ -309,13 +477,13 @@ function handleGenerate() {
       generating.value = false;
       taskText.value = "";
     });
-}
+};
 
 /**
  * 保存优化计划，未保存过时创建策略。
  * @returns {Promise<void>} 无返回值。
  */
-function handleSave() {
+const handleSave = () => {
   if (saving.value) return Promise.resolve();
   if (Object.values(form).some((value) => !String(value).trim())) {
     ElMessage.warning("请填写完整的优化计划。");
@@ -341,7 +509,10 @@ function handleSave() {
       draft.value = null;
       const strategyId = resData.data.strategy_id;
       if (String(strategyId) === String(props.strategyId)) return load();
-      return router.replace({ path: "/optimization", query: { project: props.projectId, strategy: strategyId } });
+      return router.replace({
+        path: "/optimization",
+        query: { project: props.projectId, strategy: strategyId },
+      });
     })
     .catch(() => {
       ElMessage.error("保存失败，请重试。");
@@ -349,13 +520,13 @@ function handleSave() {
     .finally(() => {
       saving.value = false;
     });
-}
+};
 
 /**
  * 执行优化计划并生成文章。
  * @returns {Promise<void>} 无返回值。
  */
-function handleExecute() {
+const handleExecute = () => {
   if (executing.value || !strategy.value) return Promise.resolve();
   executing.value = true;
   taskText.value = "正在按优化计划撰写文章…";
@@ -378,9 +549,11 @@ function handleExecute() {
       executing.value = false;
       taskText.value = "";
     });
-}
+};
 
-watch(() => [props.projectId, props.strategyId, props.roundId], load, { immediate: true });
+watch(() => [props.projectId, props.strategyId, props.roundId], load, {
+  immediate: true,
+});
 </script>
 
 <style scoped>

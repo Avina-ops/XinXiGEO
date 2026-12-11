@@ -7,9 +7,9 @@ let removeRoutes = [];
  * @param {Array} menus 当前菜单树。
  * @returns {void}
  */
-export default function resetRouter(router, menus) {
+const resetRouter = (router, menus) => {
   const routes = [];
-  function collect(items) {
+  const collect = (items) => {
     for (const item of items) {
       if (item.permission === "Content" || item.menu_type === "menu") {
         const component = views[`../views/${item.component}/index.vue`];
@@ -23,8 +23,10 @@ export default function resetRouter(router, menus) {
       }
       if (item.children?.length) collect(item.children);
     }
-  }
+  };
   collect(menus);
   removeRoutes.forEach((remove) => remove());
   removeRoutes = routes.map((route) => router.addRoute("index", route));
-}
+};
+
+export default resetRouter;

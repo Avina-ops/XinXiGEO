@@ -600,7 +600,7 @@ let selectedRow;
 let detailRequest = 0;
 let listRequest = 0;
 
-function openDetail(row) {
+const openDetail = (row) => {
   selectedRow = row;
   const id = ++detailRequest;
   drawerVisible.value = true;
@@ -624,9 +624,9 @@ function openDetail(row) {
     .finally(() => {
       if (id === detailRequest) detailLoading.value = false;
     });
-}
+};
 
-function load() {
+const load = () => {
   const id = ++listRequest;
   loading.value = true;
   error.value = "";
@@ -644,7 +644,7 @@ function load() {
     .finally(() => {
       if (id === listRequest) loading.value = false;
     });
-}
+};
 
 onBeforeUnmount(() => {
   listRequest++;
@@ -656,28 +656,28 @@ onBeforeUnmount(() => {
  * @param {Object} row 对比行。
  * @returns {string} 变化文案。
  */
-function deltaText(row) {
+const deltaText = (row) => {
   if (!row.before || !row.after) return "—";
   const value = row.mentionedDelta + row.citedDelta;
   if (value > 0) return `+${value} 项`;
   if (value < 0) return `${value} 项`;
   return "无变化";
-}
+};
 
 /**
  * 格式化趋势增量。
  * @param {number} value 增量值。
  * @returns {string} 展示文案。
  */
-function deltaLabel(value) {
+const deltaLabel = (value) => {
   return value == null ? "—" : value > 0 ? `+${value}` : String(value);
-}
+};
 
 /**
  * 跳转到当前结果对应的优化策略详情。
  * @returns {void}
  */
-function openStrategy() {
+const openStrategy = () => {
   if (!current.value) return;
   drawerVisible.value = false;
   router.push({
@@ -687,20 +687,20 @@ function openStrategy() {
       strategy: current.value.strategyId,
     },
   });
-}
+};
 
 /**
  * 跳转到当前结果对应的项目记录。
  * @returns {void}
  */
-function openProject() {
+const openProject = () => {
   if (!current.value) return;
   drawerVisible.value = false;
   router.push({
     path: "/projects",
     query: { project: current.value.projectId },
   });
-}
+};
 
 onMounted(load);
 </script>
@@ -739,12 +739,6 @@ onMounted(load);
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 14px;
-}
-
-.error-bar .el-button {
-  height: auto;
-  padding: 0;
   font-size: 14px;
 }
 

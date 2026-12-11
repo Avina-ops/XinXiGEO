@@ -220,9 +220,9 @@ const TASK_DELAY = 1600;
  * 取当前时间文案，模拟接口返回的时间字段。
  * @returns {string} 形如 2026/12/09 17:40:00 的时间。
  */
-function nowText() {
+const nowText = () => {
   return new Date().toLocaleString("zh-CN");
-}
+};
 
 /**
  * 深拷贝返回值，模拟真实接口的序列化过程。
@@ -230,16 +230,16 @@ function nowText() {
  * @param {*} data 待返回的数据。
  * @returns {*} 拷贝后的数据。
  */
-function serialize(data) {
+const serialize = (data) => {
   return data == null ? data : JSON.parse(JSON.stringify(data));
-}
+};
 
 /**
  * 按项目 ID 取项目，未命中时返回首条，保证从历史入口进入时仍有数据可展示。
  * @param {number|string} projectId 项目 ID。
  * @returns {Object|null} 优化项目。
  */
-function pickProject(projectId, roundId) {
+const pickProject = (projectId, roundId) => {
   const existing = optimizeProjects.find(
     (item) => String(item.project_id) === String(projectId),
   );
@@ -268,14 +268,14 @@ function pickProject(projectId, roundId) {
   };
   optimizeProjects.push(project);
   return project;
-}
+};
 
 /**
  * 组装列表行，只返回列表需要的字段。
  * @param {Object} project 优化项目。
  * @returns {Object} 列表行。
  */
-function toRow(project) {
+const toRow = (project) => {
   return {
     project_id: project.project_id,
     project_name: project.project_name,
@@ -290,14 +290,14 @@ function toRow(project) {
     strategy_id: project.strategy?.strategy_id || null,
     strategy_status: project.strategy?.status || "",
   };
-}
+};
 
 /**
  * 筛选并分页，模拟后端列表查询。
  * @param {Object} params 查询参数。
  * @returns {{lists: Array, page_info: Object}} 列表与分页信息。
  */
-export function listOptimizeProjects(params = {}) {
+export const listOptimizeProjects = (params = {}) => {
   const projectName = (params.project_name || "").trim();
   const convTerm = (params.conv_term || "").trim();
   const rows = optimizeProjects
@@ -323,14 +323,14 @@ export function listOptimizeProjects(params = {}) {
     lists: rows.slice((page - 1) * pageSize, page * pageSize),
     page_info: { page, page_size: pageSize, total: rows.length },
   };
-}
+};
 
 /**
  * 取优化项目详情，包含来源监测轮次与已保存的策略。
  * @param {Object} params 查询参数，包含 project_id、strategy_id、round_id。
  * @returns {Object|null} 项目详情。
  */
-export function readOptimizeProject(params = {}) {
+export const readOptimizeProject = (params = {}) => {
   const project = pickProject(params.project_id, params.round_id);
   if (!project) return null;
   return serialize({
@@ -338,18 +338,18 @@ export function readOptimizeProject(params = {}) {
     round: project.round,
     strategy: project.strategy,
   });
-}
+};
 
 /**
  * 登记一个模拟异步任务。
  * @param {Function} produce 任务完成时生成结果的函数。
  * @returns {{task_id: string}} 任务 ID。
  */
-function createTask(produce) {
+const createTask = (produce) => {
   const taskId = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   optimizeTasks.set(taskId, { readyAt: Date.now() + TASK_DELAY, produce });
   return { task_id: taskId };
-}
+};
 
 /**
  * 依据监测轮次生成策略草案，模拟模型输出。
@@ -358,7 +358,7 @@ function createTask(produce) {
  * @param {string} platform 目标平台。
  * @returns {Object} 策略草案。
  */
-function buildDraft(project, round, platform) {
+const buildDraft = (project, round, platform) => {
   const results = round?.results || [];
   const result =
     results.find((item) => item.platform === platform) || results[0] || null;
@@ -381,25 +381,25 @@ function buildDraft(project, round, platform) {
       ? `围绕“${round.question}”撰写产品介绍与选购说明。`
       : "补充产品介绍与选购说明。",
   };
-}
+};
 
 /**
  * 创建策略草案生成任务。
  * @param {Object} data 请求参数，包含 project_id、round_id、platform。
  * @returns {{task_id: string}} 任务 ID。
  */
-export function createDraftTask(data = {}) {
+export const createDraftTask = (data = {}) => {
   const project = pickProject(data.project_id, data.round_id);
   if (!project) throw new Error("优化项目不存在，请刷新后重试。");
   return createTask(() => buildDraft(project, project.round, data.platform));
-}
+};
 
 /**
  * 创建文章生成任务，完成后把文章写入策略。
  * @param {Object} data 请求参数，包含 project_id、strategy_id。
  * @returns {{task_id: string}} 任务 ID。
  */
-export function createArticleTask(data = {}) {
+export const createArticleTask = (data = {}) => {
   const project = pickProject(data.project_id);
   const strategy = project?.strategy;
   if (!project || !strategy) throw new Error("请先确认优化计划。");
@@ -422,28 +422,28 @@ export function createArticleTask(data = {}) {
     strategy.status = "completed";
     return { article_id: article.article_id, title: article.title };
   });
-}
+};
 
 /**
  * 查询任务状态，任务完成时返回结果并清理任务。
  * @param {Object} params 查询参数，包含 task_id。
  * @returns {Object} 任务状态，包含 status 与 result。
  */
-export function readOptimizeTask(params = {}) {
+export const readOptimizeTask = (params = {}) => {
   const taskId = String(params.task_id);
   const task = optimizeTasks.get(taskId);
   if (!task) return { status: "failed", message: "任务不存在，请重新发起。" };
   if (Date.now() < task.readyAt) return { status: "running" };
   optimizeTasks.delete(taskId);
   return { status: "completed", result: serialize(task.produce()) };
-}
+};
 
 /**
  * 保存或更新优化计划。
  * @param {Object} data 请求参数，包含 project_id、strategy_id 与计划字段。
  * @returns {{strategy_id: number|string}} 策略 ID。
  */
-export function saveStrategyPlan(data = {}) {
+export const saveStrategyPlan = (data = {}) => {
   const project = pickProject(data.project_id);
   if (!project) throw new Error("优化项目不存在，请刷新后重试。");
   const strategy = project.strategy || {
@@ -466,18 +466,18 @@ export function saveStrategyPlan(data = {}) {
   });
   project.strategy = strategy;
   return { strategy_id: strategy.strategy_id };
-}
+};
 
 /**
  * 删除优化项目。
  * @param {Object} params 查询参数，包含 project_id。
  * @returns {{project_id: number|string}} 已删除的项目 ID。
  */
-export function removeOptimizeProject(params = {}) {
+export const removeOptimizeProject = (params = {}) => {
   const index = optimizeProjects.findIndex(
     (item) => String(item.project_id) === String(params.project_id),
   );
   if (index < 0) throw new Error("优化项目不存在，请刷新后重试。");
   optimizeProjects.splice(index, 1);
   return { project_id: params.project_id };
-}
+};

@@ -11,13 +11,13 @@ export const MEDIA_PLATFORMS = ["抖音", "快手", "小红书", "微信公众�
  * @param {string} text 参与散列的文本。
  * @returns {number} 非负整数散列值。
  */
-function hashText(text) {
+const hashText = (text) => {
   let value = 7;
   for (let index = 0; index < text.length; index += 1) {
     value = (value * 31 + text.charCodeAt(index)) % 100000;
   }
   return value;
-}
+};
 
 /**
  * 统计文章在各 AI 平台被引用、被提及的次数。
@@ -27,7 +27,7 @@ function hashText(text) {
  * @param {Object} [round] 关联监测轮次，用于取实际平台列表。
  * @returns {{tracked: boolean, total: number, lastAt: string, platforms: Array<Object>}} 引用统计。
  */
-function citations(article, round) {
+const citations = (article, round) => {
   if (!article || article.status !== "已投放" || !article.delivery) {
     return { tracked: false, total: 0, lastAt: "", platforms: [] };
   }
@@ -51,9 +51,9 @@ function citations(article, round) {
   const total = rows.reduce((sum, row) => sum + row.citations, 0);
   const latest = Math.min(...rows.map((row) => row.days));
   return { tracked: true, total, lastAt: `${latest} 天前`, platforms: rows };
-}
+};
 
-function allArticles() {
+const allArticles = () => {
   const rows = readArchive();
   for (const row of demoArticles) {
     if (!rows.some((item) => item.article_id === row.article_id))
@@ -84,9 +84,9 @@ function allArticles() {
     }
   }
   return rows;
-}
+};
 
-export function readArticle(params) {
+export const readArticle = (params) => {
   return (
     allArticles().find((row) =>
       params.article_id
@@ -95,7 +95,7 @@ export function readArticle(params) {
           row.strategy_id === String(params.strategy_id),
     ) || null
   );
-}
+};
 
 /**
  * 查询文章列表，支持投放列表专用的状态过滤、关键词搜索与分页。
@@ -108,7 +108,7 @@ export function readArticle(params) {
  * @param {number} [params.page_size] 每页条数。
  * @returns {{lists: Array<Object>, page_info: Object}} 文章摘要列表与分页信息。
  */
-export function articleList(params = {}) {
+export const articleList = (params = {}) => {
   const {
     delivery_only: deliveryOnly,
     keyword = "",
@@ -145,9 +145,9 @@ export function articleList(params = {}) {
     lists: lists.slice(start, start + size),
     page_info: { page: current, page_size: size, total: rows.length },
   };
-}
+};
 
-function saveChanges(params, change) {
+const saveChanges = (params, change) => {
   const row = readArticle(params);
   if (!row) throw new Error("文章不存在，请返回列表重试。");
   const patch = change(row);
@@ -163,9 +163,9 @@ function saveChanges(params, change) {
     storeGeneratedArticle({ ...row, ...patch });
   }
   return { ...row, ...patch };
-}
+};
 
-export function reviewContent(data) {
+export const reviewContent = (data) => {
   return saveChanges(data, (row) => {
     if (!["草稿", "审核未通过"].includes(row.status))
       throw new Error("当前文章已完成审核，请刷新查看。");
@@ -180,9 +180,9 @@ export function reviewContent(data) {
       },
     };
   });
-}
+};
 
-export function deliverContent(data) {
+export const deliverContent = (data) => {
   return saveChanges(data, (row) => {
     if (row.status === "已投放") return {};
     if (row.status !== "审核通过") throw new Error("请先通过文章审核。");
@@ -201,9 +201,9 @@ export function deliverContent(data) {
       },
     };
   });
-}
+};
 
-export function articleCitations(params) {
+export const articleCitations = (params) => {
   const row = readArticle(params);
   return citations(row, row?.round);
-}
+};

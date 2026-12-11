@@ -370,7 +370,7 @@ const mockMonitorRounds = {
 };
 
 /** 未匹配到项目时使用的模拟项目 ID，保证各接口回显同一项目。 */
-function storedRecord(project, user) {
+const storedRecord = (project, user) => {
   const brand = project.brand || {};
   const config = project.monitor || {};
   const rounds = (project.rounds || []).map((round, index) => ({
@@ -424,18 +424,18 @@ function storedRecord(project, user) {
     },
     rounds,
   };
-}
+};
 
-function storedRecords() {
+const storedRecords = () => {
   const user = currentUser.value;
   return user
     ? readProjects(user.id)
         .map((project) => storedRecord(project, user))
         .reverse()
     : [];
-}
+};
 
-export function projectPart(id, part) {
+export const projectPart = (id, part) => {
   const saved = storedRecords().find(
     (record) => String(record.row.project_id) === String(id),
   );
@@ -448,7 +448,7 @@ export function projectPart(id, part) {
   if (part === "profile") return mockBrandProfiles[id] || null;
   if (part === "config") return mockMonitorConfigs[id] || null;
   return mockMonitorRounds[id] || [];
-}
+};
 
 export const filterMockProjects = (params) => {
   const keyword = (params.keyword || "").trim();

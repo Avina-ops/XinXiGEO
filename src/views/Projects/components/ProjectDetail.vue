@@ -1,11 +1,28 @@
 <template>
   <section class="project-detail">
-    <p v-if="detailLoading" class="detail-meta">正在加载项目信息…</p>
-    <p v-else-if="detailError" class="error-bar" role="alert">
-      <span>{{ detailError }}</span>
-      <ElButton link type="primary" @click="loadDetail">重试</ElButton>
+    <p
+      v-if="detailLoading"
+      class="detail-meta"
+    >
+      正在加载项目信息…
     </p>
-    <p v-else-if="detail" class="detail-meta">
+    <p
+      v-else-if="detailError"
+      class="error-bar"
+      role="alert"
+    >
+      <span>{{ detailError }}</span>
+      <ElButton
+        link
+        type="primary"
+        @click="loadDetail"
+        >重试</ElButton
+      >
+    </p>
+    <p
+      v-else-if="detail"
+      class="detail-meta"
+    >
       <strong>{{ detail.project_name }}</strong>
       <ElTag
         :type="getProjectStatus(detail.project_status)?.tagType || 'info'"
@@ -29,9 +46,16 @@
         <span class="history-badge">历史记录</span>
       </div>
 
-      <div ref="chatLog" class="chat-log">
+      <div
+        ref="chatLog"
+        class="chat-log"
+      >
         <div class="msg-row">
-          <span class="msg-avatar" aria-hidden="true">GEO</span>
+          <span
+            class="msg-avatar"
+            aria-hidden="true"
+            >GEO</span
+          >
           <div class="msg-body">
             <div class="bubble">
               你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。
@@ -44,17 +68,37 @@
         </div>
 
         <div class="msg-row">
-          <span class="msg-avatar" aria-hidden="true">GEO</span>
+          <span
+            class="msg-avatar"
+            aria-hidden="true"
+            >GEO</span
+          >
           <div class="msg-body">
             <article class="panel-card">
               <header class="panel-head">
                 <strong>品牌调研资料</strong>
-                <span v-if="profile" class="panel-status">已确认</span>
+                <span
+                  v-if="profile"
+                  class="panel-status"
+                  >已确认</span
+                >
               </header>
-              <p v-if="profileLoading" class="step-hint">正在加载品牌资料…</p>
-              <p v-else-if="profileError" class="error-bar" role="alert">
+              <p
+                v-if="profileLoading"
+                class="step-hint"
+              >
+                正在加载品牌资料…
+              </p>
+              <p
+                v-else-if="profileError"
+                class="error-bar"
+                role="alert"
+              >
                 <span>{{ profileError }}</span>
-                <ElButton link type="primary" @click="loadProfile"
+                <ElButton
+                  link
+                  type="primary"
+                  @click="loadProfile"
                   >重试</ElButton
                 >
               </p>
@@ -83,7 +127,10 @@
                     {{ profile.brand_terms || "暂未提供" }}
                   </p>
                 </div>
-                <div v-if="profile.product_specs?.length" class="field">
+                <div
+                  v-if="profile.product_specs?.length"
+                  class="field"
+                >
                   <span class="field-label">产品参数</span>
                   <p class="field-specs">
                     <span
@@ -94,7 +141,10 @@
                     </span>
                   </p>
                 </div>
-                <p v-if="profile.website" class="field-link">
+                <p
+                  v-if="profile.website"
+                  class="field-link"
+                >
                   官网：<a
                     :href="profile.website"
                     target="_blank"
@@ -112,17 +162,37 @@
         </div>
 
         <div class="msg-row">
-          <span class="msg-avatar" aria-hidden="true">GEO</span>
+          <span
+            class="msg-avatar"
+            aria-hidden="true"
+            >GEO</span
+          >
           <div class="msg-body">
             <article class="panel-card">
               <header class="panel-head">
                 <strong>本轮监控项目计划</strong>
-                <span v-if="config?.question" class="panel-status">已确认</span>
+                <span
+                  v-if="config?.question"
+                  class="panel-status"
+                  >已确认</span
+                >
               </header>
-              <p v-if="configLoading" class="step-hint">正在加载监控配置…</p>
-              <p v-else-if="configError" class="error-bar" role="alert">
+              <p
+                v-if="configLoading"
+                class="step-hint"
+              >
+                正在加载监控配置…
+              </p>
+              <p
+                v-else-if="configError"
+                class="error-bar"
+                role="alert"
+              >
                 <span>{{ configError }}</span>
-                <ElButton link type="primary" @click="loadConfig"
+                <ElButton
+                  link
+                  type="primary"
+                  @click="loadConfig"
                   >重试</ElButton
                 >
               </p>
@@ -135,10 +205,16 @@
                 </div>
                 <div class="field">
                   <span class="field-label">监控平台</span>
-                  <p v-if="!config.platforms?.length" class="field-text">
+                  <p
+                    v-if="!config.platforms?.length"
+                    class="field-text"
+                  >
                     还未选择监控平台
                   </p>
-                  <p v-else class="field-platforms">
+                  <p
+                    v-else
+                    class="field-platforms"
+                  >
                     <span
                       v-for="name in config.platforms"
                       :key="name"
@@ -164,18 +240,42 @@
           <div class="bubble">确认监控配置并执行</div>
         </div>
 
-        <p v-if="roundsLoading" class="detail-hint">正在加载监测轮次…</p>
-        <p v-else-if="roundsError" class="error-bar" role="alert">
-          <span>{{ roundsError }}</span>
-          <ElButton link type="primary" @click="loadRounds">重试</ElButton>
+        <p
+          v-if="roundsLoading"
+          class="detail-hint"
+        >
+          正在加载监测轮次…
         </p>
-        <p v-else-if="!rounds.length" class="detail-hint">
+        <p
+          v-else-if="roundsError"
+          class="error-bar"
+          role="alert"
+        >
+          <span>{{ roundsError }}</span>
+          <ElButton
+            link
+            type="primary"
+            @click="loadRounds"
+            >重试</ElButton
+          >
+        </p>
+        <p
+          v-else-if="!rounds.length"
+          class="detail-hint"
+        >
           该项目暂无监测轮次记录。
         </p>
 
-        <template v-for="round in rounds" :key="round.round_id">
+        <template
+          v-for="round in rounds"
+          :key="round.round_id"
+        >
           <div class="msg-row">
-            <span class="msg-avatar" aria-hidden="true">GEO</span>
+            <span
+              class="msg-avatar"
+              aria-hidden="true"
+              >GEO</span
+            >
             <div class="msg-body">
               <article class="panel-card">
                 <header class="panel-head">
@@ -193,7 +293,10 @@
                     round.question
                   }}
                 </p>
-                <p v-if="round.platforms?.length" class="field-platforms">
+                <p
+                  v-if="round.platforms?.length"
+                  class="field-platforms"
+                >
                   <span
                     v-for="name in round.platforms"
                     :key="name"
@@ -204,10 +307,16 @@
                   </span>
                 </p>
 
-                <p v-if="round.status === 'running'" class="step-hint">
+                <p
+                  v-if="round.status === 'running'"
+                  class="step-hint"
+                >
                   正在监控各平台回答，本轮完成后展示结果。
                 </p>
-                <p v-else-if="round.status === 'pending'" class="step-hint">
+                <p
+                  v-else-if="round.status === 'pending'"
+                  class="step-hint"
+                >
                   开始日期未到，本轮监测待开始。
                 </p>
                 <ElTable
@@ -216,14 +325,22 @@
                   size="small"
                   class="round-table"
                 >
-                  <ElTableColumn prop="platform" label="平台" width="110" />
+                  <ElTableColumn
+                    prop="platform"
+                    label="平台"
+                    width="110"
+                  />
                   <ElTableColumn
                     prop="competitor"
                     label="实际提到的竞品"
                     width="150"
                     show-overflow-tooltip
                   />
-                  <ElTableColumn label="品牌提及" width="100" align="center">
+                  <ElTableColumn
+                    label="品牌提及"
+                    width="100"
+                    align="center"
+                  >
                     <template #default="{ row }">
                       <span
                         class="result-flag"
@@ -235,7 +352,11 @@
                       </span>
                     </template>
                   </ElTableColumn>
-                  <ElTableColumn label="官网引用" width="100" align="center">
+                  <ElTableColumn
+                    label="官网引用"
+                    width="100"
+                    align="center"
+                  >
                     <template #default="{ row }">
                       <span
                         class="result-flag"
@@ -259,7 +380,10 @@
           </div>
         </template>
 
-        <div v-if="rounds.length" class="msg-row msg-row--user">
+        <div
+          v-if="rounds.length"
+          class="msg-row msg-row--user"
+        >
           <div class="bubble">继续监控：{{ rounds.at(-1).question }}</div>
         </div>
       </div>
@@ -307,18 +431,18 @@ const productName = computed(
 );
 
 /** 数据返回后滚动到对话底部，优先展示最新一轮监测。 */
-function scrollToBottom() {
+const scrollToBottom = () => {
   nextTick(() => {
     const log = chatLog.value;
     if (log) log.scrollTop = log.scrollHeight;
   });
-}
+};
 
 /**
  * 加载项目基本信息。
  * @returns {Promise<void>} 无返回值。
  */
-function loadDetail() {
+const loadDetail = () => {
   detailLoading.value = true;
   detailError.value = "";
   return getProjectDetail({ project_id: props.projectId })
@@ -335,13 +459,13 @@ function loadDetail() {
     .finally(() => {
       detailLoading.value = false;
     });
-}
+};
 
 /**
  * 加载品牌调研资料。
  * @returns {Promise<void>} 无返回值。
  */
-function loadProfile() {
+const loadProfile = () => {
   profileLoading.value = true;
   profileError.value = "";
   return getProjectBrandProfile({ project_id: props.projectId })
@@ -359,13 +483,13 @@ function loadProfile() {
     .finally(() => {
       profileLoading.value = false;
     });
-}
+};
 
 /**
  * 加载监控配置。
  * @returns {Promise<void>} 无返回值。
  */
-function loadConfig() {
+const loadConfig = () => {
   configLoading.value = true;
   configError.value = "";
   return getProjectMonitorConfig({ project_id: props.projectId })
@@ -382,13 +506,13 @@ function loadConfig() {
     .finally(() => {
       configLoading.value = false;
     });
-}
+};
 
 /**
  * 加载监测轮次记录。
  * @returns {Promise<void>} 无返回值。
  */
-function loadRounds() {
+const loadRounds = () => {
   roundsLoading.value = true;
   roundsError.value = "";
   return getProjectMonitorRounds({ project_id: props.projectId })
@@ -408,15 +532,15 @@ function loadRounds() {
     .finally(() => {
       roundsLoading.value = false;
     });
-}
+};
 
 /** 三段记录分别对应一次接口请求，各自维护加载与失败状态。 */
-function loadAll() {
+const loadAll = () => {
   loadDetail();
   loadProfile();
   loadConfig();
   loadRounds();
-}
+};
 
 onMounted(loadAll);
 watch(

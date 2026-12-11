@@ -24,7 +24,7 @@ const parseDate = (value) => {
  * @param {string} [template] 输出模板，支持 YYYY、MM、DD、HH、mm、ss。
  * @returns {string} 格式化后的日期文案。
  */
-export function formatDate(value, template = "YYYY/MM/DD") {
+export const formatDate = (value, template = "YYYY/MM/DD") => {
   const date = parseDate(value);
   if (!date) return "—";
   const pad = (num) => String(num).padStart(2, "0");
@@ -37,16 +37,16 @@ export function formatDate(value, template = "YYYY/MM/DD") {
     ss: pad(date.getSeconds()),
   };
   return template.replace(/YYYY|MM|DD|HH|mm|ss/g, (token) => tokens[token]);
-}
+};
 
 /**
  * 格式化日期时间，用于展示创建、监控等带时间的记录。
  * @param {string|number|Date} value 日期值。
  * @returns {string} 形如 2026/11/18 10:24 的文案。
  */
-export function formatDateTime(value) {
+export const formatDateTime = (value) => {
   return formatDate(value, "YYYY/MM/DD HH:mm");
-}
+};
 
 /**
  * 展示监控周期，起止日期缺一时提示未配置。
@@ -54,7 +54,7 @@ export function formatDateTime(value) {
  * @param {string} endDate 结束日期。
  * @returns {string} 周期文案。
  */
-export function formatDateRange(startDate, endDate) {
+export const formatDateRange = (startDate, endDate) => {
   if (!startDate && !endDate) return "未配置周期";
   return `${formatDate(startDate)} 至 ${formatDate(endDate)}`;
-}
+};
