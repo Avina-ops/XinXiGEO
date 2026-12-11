@@ -115,10 +115,6 @@
             <template #default="{ row }">
               <div class="cell-article">
                 <strong>{{ row.title }}</strong>
-                <span
-                  >{{ row.brand_name || "—" }} ·
-                  {{ row.create_at || "暂无生成时间" }}</span
-                >
               </div>
             </template>
           </ElTableColumn>
@@ -413,11 +409,6 @@ onBeforeUnmount(() => {
   color: var(--el-text-color-primary);
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.cell-article span {
-  color: var(--geo-text-sub);
-  font-size: var(--geo-font-size-base);
 }
 
 .cell-strong {

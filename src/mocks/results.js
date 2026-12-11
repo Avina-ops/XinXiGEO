@@ -63,7 +63,7 @@ const displayTime = (value, fallback = "暂无时间") => {
  */
 const splitKeywords = (brand) => {
   const words = String(brand?.brandTerms || "")
-    .split(/[、,，;；\s]+/)
+    .split(/[、,，;；]+/)
     .map((word) => word.trim())
     .filter(Boolean);
   return [...new Set(words)].slice(0, 6);

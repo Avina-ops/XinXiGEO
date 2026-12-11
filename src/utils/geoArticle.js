@@ -92,7 +92,7 @@ export const joinArticleText = (blocks = []) =>
 export const splitKeywords = (value) => {
   const list = Array.isArray(value)
     ? value
-    : String(value || "").split(/[,，、;；\s]+/);
+    : String(value || "").split(/[,，、;；]+/);
   return [
     ...new Set(list.map((item) => String(item || "").trim()).filter(Boolean)),
   ];

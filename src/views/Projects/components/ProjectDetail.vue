@@ -357,9 +357,32 @@
 
         <div
           v-if="rounds.length"
-          class="msg-row msg-row--user"
+          class="detail-actions"
         >
-          <div class="bubble">继续监测：{{ rounds.at(-1).question }}</div>
+          <div class="detail-actions__copy">
+            <p class="detail-actions__title">本轮监测已完成</p>
+            <p class="detail-actions__hint">
+              可基于本轮结果创建优化计划，或继续发起下一轮监测。
+            </p>
+          </div>
+          <div class="detail-actions__buttons">
+            <ElButton
+              :disabled="monitoring"
+              @click="goOptimize"
+            >
+              创建优化计划
+            </ElButton>
+            <ElButton
+              type="primary"
+              plain
+              :loading="monitoring"
+              :disabled="monitoring"
+              @click="continueMonitoring"
+            >
+              继续下一轮监测
+            </ElButton>
+            <ElButton @click="backToList">查看项目记录</ElButton>
+          </div>
         </div>
       </div>
     </div>
@@ -367,8 +390,9 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { ElButton, ElTag } from "element-plus";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { ElButton, ElMessage, ElTag } from "element-plus";
 import { getProjectStatus } from "../../../utils/projectStatus.js";
 import {
   getProjectBrandProfile,
@@ -376,6 +400,11 @@ import {
   getProjectMonitorConfig,
   getProjectMonitorRounds,
 } from "../../../apis/project.js";
+import {
+  getBrandMonitorProject,
+  startBrandMonitorRound,
+} from "../../../apis/brand.js";
+import { currentUser } from "../../../stores/modules/account.js";
 import { platformColor } from "../../../utils/platformTheme.js";
 import { formatDateRange, formatDateTime } from "../../../utils/dateFormat.js";
 import MonitorResultTable from "../../../components/MonitorResultTable.vue";
@@ -385,7 +414,10 @@ const props = defineProps({
   projectId: { type: [String, Number], required: true },
 });
 
+const router = useRouter();
 const chatLog = ref(null);
+const monitoring = ref(false);
+let refreshTimer = null;
 const detail = ref(null);
 const detailLoading = ref(false);
 const detailError = ref("");
@@ -518,7 +550,80 @@ const loadAll = () => {
   loadRounds();
 };
 
+/** 基于当前项目创建优化计划。 */
+const goOptimize = () => {
+  router.push({
+    path: "/optimization",
+    query: { project: props.projectId },
+  });
+};
+
+/** 返回项目列表。 */
+const backToList = () => {
+  router.push("/projects");
+};
+
+/** 轮询单轮监测直到完成，随后刷新轮次列表。 */
+const scheduleRoundRefresh = () => {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    getBrandMonitorProject({
+      userId: currentUser.value?.id,
+      projectId: props.projectId,
+    })
+      .then((resData) => {
+        const pending = (resData.data?.rounds || []).some(
+          (item) => item.status === "monitoring",
+        );
+        loadRounds();
+        if (pending) scheduleRoundRefresh();
+        else {
+          monitoring.value = false;
+          ElMessage.success("新一轮监测已完成。");
+        }
+      })
+      .catch(() => {
+        monitoring.value = false;
+      });
+  }, 1500);
+};
+
+/** 在当前项目直接发起下一轮监测。 */
+const continueMonitoring = () => {
+  if (monitoring.value) return;
+  const userId = currentUser.value?.id;
+  if (!userId) {
+    ElMessage.warning("请先登录后再继续监测。");
+    return;
+  }
+  monitoring.value = true;
+  getBrandMonitorProject({ userId, projectId: props.projectId })
+    .then((resData) => {
+      const project = resData.data;
+      if (!project) throw new Error("项目不存在，请返回列表刷新后重试。");
+      return startBrandMonitorRound({
+        userId,
+        projectId: project.id,
+        roundId: crypto.randomUUID(),
+        config: project.monitor,
+        brand: project.brand,
+        events: project.events || [],
+      });
+    })
+    .then((resData) => {
+      if (resData.code !== 200)
+        throw new Error(resData.message || "发起监测失败，请重试。");
+      loadRounds();
+      scheduleRoundRefresh();
+    })
+    .catch((error) => {
+      monitoring.value = false;
+      ElMessage.error(error?.message || "发起监测失败，请重试。");
+    });
+};
+
 onMounted(loadAll);
+onUnmounted(() => clearTimeout(refreshTimer));
 watch(
   () => props.projectId,
   (value) => {
@@ -674,6 +779,46 @@ watch(
   background: #eaf1ff;
   color: #1e3a8a;
   text-align: right;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0 46px;
+  padding: 12px 14px;
+  border: 1px solid #e3ebff;
+  border-radius: 12px;
+  background: #f7faff;
+}
+
+.detail-actions__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.detail-actions__title {
+  margin: 0;
+  color: #1e293b;
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+}
+
+.detail-actions__hint {
+  margin: 0;
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
+}
+
+.detail-actions__buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .panel-card {
