@@ -5,7 +5,7 @@
   >
     <header class="page-heading">
       <div class="page-heading-copy">
-        <h1>AI 内容生产</h1>
+        <h1>内容生产</h1>
         <p>
           {{
             selected
@@ -460,7 +460,7 @@ const openArticle = (item) => {
 };
 
 /**
- * 跳转回文章对应的优化策略详情。
+ * 跳转回文章对应的优化计划详情。
  * @returns {void}
  */
 const openStrategy = () => {
@@ -493,19 +493,10 @@ const openStrategy = () => {
   min-width: 0;
 }
 
-.page-heading-copy h1 {
-  margin: 0;
-  color: #1e293b;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  line-height: 1.3;
-}
-
 .page-heading-copy p {
   margin: 6px 0 0;
   color: #8a94a6;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -519,7 +510,7 @@ const openStrategy = () => {
   border-radius: 8px;
   background: #fff;
   color: #4b5563;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   box-shadow: 0 1px 2px rgb(15 35 95 / 4%);
 }
 
@@ -573,7 +564,7 @@ const openStrategy = () => {
   align-items: center;
   gap: 8px;
   color: var(--el-text-color-primary);
-  font-size: 17px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-title strong {
@@ -584,7 +575,7 @@ const openStrategy = () => {
 .card-title__icon {
   flex: 0 0 auto;
   color: var(--el-color-primary);
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-state {
@@ -619,7 +610,7 @@ const openStrategy = () => {
 }
 
 .meta-item .el-icon {
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .platform-chip {
@@ -630,7 +621,7 @@ const openStrategy = () => {
   border: 1px solid var(--platform-color);
   border-radius: 10px;
   color: var(--platform-color);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 20px;
 }
@@ -658,14 +649,14 @@ const openStrategy = () => {
   gap: 6px;
   margin: 0 0 8px;
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .article-text {
   margin: 0;
   color: #334155;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.9;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -690,14 +681,14 @@ const openStrategy = () => {
 
 .cite-stat strong {
   color: #1e3a8a;
-  font-size: 20px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .cite-stat span {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .cite-list {
@@ -734,7 +725,7 @@ const openStrategy = () => {
 
 .cite-row__meta {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .cite-bar {
@@ -771,7 +762,7 @@ const openStrategy = () => {
   border-radius: 8px;
   background: var(--el-color-success-light-9);
   color: var(--el-color-success);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 20px;
 }
@@ -822,7 +813,7 @@ const openStrategy = () => {
 }
 
 .card-actions :deep(.el-button) {
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 .empty-state {
@@ -835,11 +826,11 @@ const openStrategy = () => {
   border-radius: 14px;
   background: #fff;
   color: var(--el-text-color-secondary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
 }
 
 .empty-state .el-icon {
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .empty-state p {

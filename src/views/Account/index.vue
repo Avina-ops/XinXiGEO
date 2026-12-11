@@ -102,7 +102,7 @@ const submit = () => {
   background: white;
 }
 .account-form h1 {
-  font-size: 22px;
+  font-size: var(--geo-font-size-base);
   margin: 0 0 12px;
 }
 .account-form p {

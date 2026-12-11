@@ -121,7 +121,7 @@ const logout = () => {
   border-radius: 999px;
   background: #fff8e8;
   color: #d48806;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   white-space: nowrap;
 }
 
@@ -141,7 +141,7 @@ const logout = () => {
   height: 26px;
   border-radius: 50%;
   background: var(--geo-color-primary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .username {

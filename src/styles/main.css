@@ -1,6 +1,7 @@
 :root {
   /* 主色与主题 */
   --geo-font-size-base: 16px;
+  --geo-font-size-title: 24px;
   --geo-color-primary: #2f6bff;
   --geo-theme-color: #000;
   --geo-headline-color: #fff;
@@ -8,8 +9,13 @@
   --geo-text-tag: #94a3b8;
   --geo-page-bg: #f9fafc;
 
-  /* Element Plus 主色与基础字号，与系统主题保持一致 */
+  /* Element Plus 主色与字号，与系统主题保持一致 */
+  --el-font-size-extra-small: var(--geo-font-size-base);
+  --el-font-size-small: var(--geo-font-size-base);
   --el-font-size-base: var(--geo-font-size-base);
+  --el-font-size-medium: var(--geo-font-size-base);
+  --el-font-size-large: var(--geo-font-size-base);
+  --el-font-size-extra-large: var(--geo-font-size-base);
   --el-color-primary: var(--geo-color-primary);
   --el-color-primary-rgb: 47, 107, 255;
 
@@ -97,7 +103,7 @@ body {
   max-width: 100%;
   overflow: hidden;
   color: inherit;
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -189,7 +195,7 @@ body {
   border: 0;
   background: transparent;
   color: var(--geo-menu-text);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   cursor: pointer;
 }
 .collapse-button:hover {
@@ -228,17 +234,18 @@ body {
   gap: 12px;
   margin: 0 8px 10px;
 }
-.header-title {
+.header-title,
+.page-heading-copy h1 {
   margin: 0;
   color: #1e293b;
-  font-size: 26px;
+  font-size: var(--geo-font-size-title);
   font-weight: 600;
   line-height: 1.2;
 }
 .header-desc {
   margin: 0;
   color: var(--geo-text-tag);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   line-height: 2;
 }
 .list-container {
@@ -300,7 +307,7 @@ body {
   font-size: var(--geo-font-size-base);
 }
 
-/* 监控平台标识 */
+/* 监测平台标识 */
 .platform-chip {
   display: inline-flex;
   align-items: center;
@@ -309,7 +316,7 @@ body {
   border: 1px solid var(--platform-color);
   border-radius: 10px;
   color: var(--platform-color);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 18px;
 }

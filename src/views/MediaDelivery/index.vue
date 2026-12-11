@@ -2,7 +2,7 @@
   <section class="delivery-page">
     <div class="header-container">
       <div class="header-brand">
-        <h1 class="header-title">媒体投放</h1>
+        <h1 class="header-title">内容发布</h1>
         <p class="header-desc">
           {{
             isDetail
@@ -16,8 +16,9 @@
           v-if="isDetail"
           :icon="Back"
           @click="backToList"
-          >返回投放列表</ElButton
         >
+          返回投放列表
+        </ElButton>
       </div>
     </div>
 
@@ -98,7 +99,7 @@
         <ElTable
           :data="articles"
           row-key="article_id"
-          empty-text="暂无可投放文章，请先在 AI 内容生产中完成审核。"
+          empty-text="暂无可投放文章，请先在内容生产中完成审核。"
         >
           <ElTableColumn
             label="序号"
@@ -416,7 +417,7 @@ onBeforeUnmount(() => {
 
 .cell-article span {
   color: var(--geo-text-sub);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .cell-strong {

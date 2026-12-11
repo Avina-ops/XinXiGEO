@@ -237,6 +237,7 @@ const mockMonitorRounds = {
       round_time: "2026-12-04 09:00:00",
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
+      sampleTotal: 3,
       status: "running",
       results: [],
     },
@@ -246,6 +247,7 @@ const mockMonitorRounds = {
       round_time: "2026-11-27 09:00:00",
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
+      sampleTotal: 3,
       status: "completed",
       results: [
         {
@@ -253,6 +255,14 @@ const mockMonitorRounds = {
           competitor: "华为手环 9",
           mentioned: true,
           cited: true,
+          mentionCount: 3,
+          position: 2,
+          sentiment: "positive",
+          citations: [
+            { name: "品牌官网", url: "https://www.mi.com/", official: true },
+            { name: "DeepSeek 选购指南", url: "", official: false },
+          ],
+          factIssues: [],
           answer:
             "小米手环 9 标称典型续航 21 天，屏幕为 1.62 英寸 AMOLED；华为手环 9 在睡眠算法上资料更完整。两者续航测试条件不同，建议以官网参数为准。",
           source: "https://www.mi.com/",
@@ -262,6 +272,11 @@ const mockMonitorRounds = {
           competitor: "荣耀手环 9",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "荣耀手环 9 续航约 14 天，支持多种运动模式，健康监测功能较完整，适合日常佩戴与运动记录。",
           source: "第三方选购指南",
@@ -271,6 +286,11 @@ const mockMonitorRounds = {
           competitor: "Keep 手环 4",
           mentioned: true,
           cited: false,
+          mentionCount: 2,
+          position: 3,
+          sentiment: "positive",
+          citations: [{ name: "Kimi 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "Keep 手环 4 与运动课程联动紧密，小米手环 9 的优势在屏幕与续航，睡眠数据可查看趋势曲线。",
           source: "第三方测评汇总",
@@ -283,6 +303,7 @@ const mockMonitorRounds = {
       round_time: "2026-11-20 09:00:00",
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
+      sampleTotal: 3,
       status: "completed",
       results: [
         {
@@ -290,6 +311,11 @@ const mockMonitorRounds = {
           competitor: "华为手环 9",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "DeepSeek 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "华为手环 9 续航约 14 天，睡眠监测提供分期报告，配合运动健康应用可以查看趋势，适合关注健康数据的用户。",
           source: "第三方选购指南",
@@ -299,6 +325,11 @@ const mockMonitorRounds = {
           competitor: "荣耀手环 9",
           mentioned: true,
           cited: false,
+          mentionCount: 3,
+          position: 1,
+          sentiment: "positive",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "小米手环 9 屏幕亮度表现较好，续航标称 21 天；荣耀手环 9 价格更低，功能覆盖日常需求。",
           source: "第三方测评汇总",
@@ -308,6 +339,11 @@ const mockMonitorRounds = {
           competitor: "Keep 手环 4",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "Kimi 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "Keep 手环 4 适合有运动课程需求的用户，续航约 14 天，支持心率与血氧记录。",
           source: "第三方测评汇总",
@@ -320,6 +356,7 @@ const mockMonitorRounds = {
       round_time: "2026-12-11 09:00:00",
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
+      sampleTotal: 3,
       status: "pending",
       results: [],
     },
@@ -331,6 +368,7 @@ const mockMonitorRounds = {
       round_time: "2026-11-02 09:00:00",
       question: "做 GEO 优化应该选择哪家服务商？",
       platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
+      sampleTotal: 3,
       status: "completed",
       results: [
         {
@@ -338,6 +376,18 @@ const mockMonitorRounds = {
           competitor: "传统 SEO 服务商",
           mentioned: true,
           cited: true,
+          mentionCount: 3,
+          position: 2,
+          sentiment: "positive",
+          citations: [
+            {
+              name: "品牌官网",
+              url: "https://www.xinxi-geo.com/",
+              official: true,
+            },
+            { name: "DeepSeek 选购指南", url: "", official: false },
+          ],
+          factIssues: [],
           answer:
             "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
           source: "https://www.xinxi-geo.com/",
@@ -347,6 +397,11 @@ const mockMonitorRounds = {
           competitor: "AI 舆情监测工具",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
           source: "行业观察文章",
@@ -356,6 +411,11 @@ const mockMonitorRounds = {
           competitor: "综合营销云",
           mentioned: true,
           cited: false,
+          mentionCount: 2,
+          position: 3,
+          sentiment: "positive",
+          citations: [{ name: "腾讯元宝 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限，新熙 GEO 更聚焦单一场景。",
           source: "第三方评测",
@@ -365,6 +425,11 @@ const mockMonitorRounds = {
           competitor: "SEO 转型团队",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "Kimi 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "SEO 转型团队在内容生产与站点结构优化方面积累较多，适合预算有限的品牌试水。",
           source: "行业观察文章",
@@ -379,6 +444,7 @@ const mockMonitorRounds = {
       round_time: "2026-09-15 09:00:00",
       question: "学生护眼台灯哪个牌子好？",
       platforms: ["DeepSeek", "豆包"],
+      sampleTotal: 3,
       status: "completed",
       results: [
         {
@@ -386,6 +452,11 @@ const mockMonitorRounds = {
           competitor: "明基护眼灯",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "DeepSeek 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
           source: "第三方选购指南",
@@ -395,6 +466,11 @@ const mockMonitorRounds = {
           competitor: "松下护眼灯",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
           source: "第三方选购指南",
@@ -415,6 +491,7 @@ const storedRecord = (project, user) => {
     round_time: round.time,
     question: round.question,
     platforms: round.platforms || config.platforms,
+    sampleTotal: round.sampleTotal,
     results: round.results || [],
     status: round.pending
       ? "pending"

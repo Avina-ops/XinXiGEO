@@ -5,7 +5,7 @@
         <ElIcon class="card-title__icon">
           <Document />
         </ElIcon>
-        <strong>品牌调研资料</strong>
+        <strong>品牌资料</strong>
       </span>
       <span class="card-state">
         <ElIcon>
@@ -149,7 +149,7 @@
         :loading="busy"
         @click="emit('confirm')"
       >
-        确认并配置监控
+        确认并配置监测
       </ElButton>
     </footer>
   </article>
@@ -253,12 +253,12 @@ const termStyle = (term) => {
   align-items: center;
   gap: 8px;
   color: var(--el-text-color-primary);
-  font-size: 17px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-title__icon {
   color: var(--el-color-primary);
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-state {
@@ -270,7 +270,7 @@ const termStyle = (term) => {
   border-radius: 6px;
   background: var(--el-color-success-light-9);
   color: var(--el-color-success);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   line-height: 22px;
 }
 
@@ -290,19 +290,19 @@ const termStyle = (term) => {
   gap: 6px;
   margin: 0 0 10px;
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .block-title .el-icon {
   color: var(--el-text-color-secondary);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 .block-text {
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
@@ -321,7 +321,7 @@ const termStyle = (term) => {
   align-items: flex-start;
   gap: 6px;
   color: var(--el-text-color-regular);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -330,7 +330,7 @@ const termStyle = (term) => {
   flex: 0 0 auto;
   margin-top: 3px;
   color: var(--el-color-success);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
 }
 
 .spec-item b {
@@ -365,7 +365,7 @@ const termStyle = (term) => {
   place-items: center;
   border-radius: 8px;
   color: #fff;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -378,13 +378,13 @@ const termStyle = (term) => {
 
 .competitor-info strong {
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .competitor-info small {
   color: var(--el-text-color-secondary);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.5;
 }
 
@@ -399,7 +399,7 @@ const termStyle = (term) => {
 .term-label {
   margin: 0 0 6px;
   color: var(--el-text-color-secondary);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 .term-chips {
@@ -415,7 +415,7 @@ const termStyle = (term) => {
   padding: 3px 10px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   line-height: 22px;
   transition: background-color 0.15s ease;
 }
@@ -439,7 +439,7 @@ const termStyle = (term) => {
 }
 
 .research-actions :deep(.el-button) {
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 @media (max-width: 720px) {

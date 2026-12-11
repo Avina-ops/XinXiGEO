@@ -5,7 +5,7 @@
   >
     <header class="page-heading">
       <div class="page-heading-copy">
-        <h1>项目优化结果</h1>
+        <h1>效果复测</h1>
         <p>
           按项目查看优化前后的监测表现、阶段性报告、关键词与引用趋势以及媒体覆盖汇总。
         </p>
@@ -284,7 +284,7 @@
                   v-if="report.question"
                   class="report-question"
                 >
-                  监控问题：{{ report.question }}
+                  监测问题：{{ report.question }}
                 </p>
                 <p
                   v-if="report.platformCount"
@@ -674,7 +674,7 @@ const deltaLabel = (value) => {
 };
 
 /**
- * 跳转到当前结果对应的优化策略详情。
+ * 跳转到当前结果对应的优化计划详情。
  * @returns {void}
  */
 const openStrategy = () => {
@@ -713,19 +713,10 @@ onMounted(load);
   width: 100%;
 }
 
-.page-heading-copy h1 {
-  margin: 0;
-  color: #1e293b;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  line-height: 1.3;
-}
-
 .page-heading-copy p {
   margin: 6px 0 0;
   color: #8a94a6;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
 }
 
@@ -757,7 +748,7 @@ onMounted(load);
 .result-table :deep(.el-table__header th) {
   background: #f7f9ff;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -786,7 +777,7 @@ onMounted(load);
 .cell-project span,
 .cell-muted {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .ratio {
@@ -794,7 +785,7 @@ onMounted(load);
   align-items: center;
   gap: 3px;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .ratio i {
@@ -804,7 +795,7 @@ onMounted(load);
 
 .ratio b {
   color: #1e3a8a;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
 }
 
 .ratio em {
@@ -814,7 +805,7 @@ onMounted(load);
 
 .ratio__arrow {
   color: var(--el-text-color-placeholder);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .ratio--base b {
@@ -829,7 +820,7 @@ onMounted(load);
   border-radius: 6px;
   background: var(--el-color-warning-light-9);
   color: var(--el-color-warning);
-  font-size: 11px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
 
@@ -851,11 +842,11 @@ onMounted(load);
   border-radius: 14px;
   background: #fff;
   color: var(--el-text-color-secondary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
 }
 
 .empty-state .el-icon {
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .empty-state p {
@@ -885,7 +876,7 @@ onMounted(load);
 .drawer-head__copy h2 {
   margin: 0;
   color: #1e293b;
-  font-size: 20px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -894,7 +885,7 @@ onMounted(load);
 .drawer-head__copy p {
   margin: 6px 0 0;
   color: #8a94a6;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
 }
 
@@ -916,12 +907,12 @@ onMounted(load);
 
 .stat-card span {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .stat-card strong {
   color: #1e3a8a;
-  font-size: 20px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -929,7 +920,7 @@ onMounted(load);
 .stat-card i {
   margin-left: 2px;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-style: normal;
   font-weight: 400;
 }
@@ -948,7 +939,7 @@ onMounted(load);
   gap: 6px;
   margin: 0;
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -959,7 +950,7 @@ onMounted(load);
 .section-note {
   margin: 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -970,7 +961,7 @@ onMounted(load);
 
 .report-timeline :deep(.el-timeline-item__timestamp) {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .report-card {
@@ -996,7 +987,7 @@ onMounted(load);
 .report-question {
   margin: 6px 0 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   overflow-wrap: anywhere;
 }
 
@@ -1012,14 +1003,14 @@ onMounted(load);
   border-radius: 8px;
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 20px;
 }
 
 .report-summary {
   margin: 8px 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -1042,7 +1033,7 @@ onMounted(load);
   border: 1px solid var(--platform-color);
   border-radius: 10px;
   color: var(--platform-color);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 20px;
 }
@@ -1058,7 +1049,7 @@ onMounted(load);
   display: inline-block;
   padding: 0 7px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 20px;
 }
 
@@ -1080,13 +1071,13 @@ onMounted(load);
 .arrow {
   margin: 0 4px;
   color: var(--el-text-color-placeholder);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   vertical-align: middle;
 }
 
 .delta {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .delta--up {
@@ -1109,21 +1100,21 @@ onMounted(load);
 
 .answer-label {
   color: var(--el-color-primary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .answer-col p {
   margin: 6px 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
 .answer-source {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   overflow-wrap: anywhere;
 }
 
@@ -1143,7 +1134,7 @@ onMounted(load);
 .trend-card h4 {
   margin: 0 0 8px;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -1160,7 +1151,7 @@ onMounted(load);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .trend-word {
@@ -1180,7 +1171,7 @@ onMounted(load);
   flex: 0 0 34px;
   text-align: right;
   color: var(--el-text-color-placeholder);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .trend-delta.is-up {

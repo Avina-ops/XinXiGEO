@@ -16,8 +16,9 @@
         link
         type="primary"
         @click="loadDetail"
-        >重试</ElButton
       >
+        重试
+      </ElButton>
     </p>
     <p
       v-else-if="detail"
@@ -41,7 +42,7 @@
       <div class="chat-heading">
         <div class="chat-heading-title">
           <strong>品牌分析助手</strong>
-          <span class="chat-heading-sub">GEO 调研 · 监控 · 优化一体化</span>
+          <span class="chat-heading-sub">GEO 调研 · 监测 · 优化一体化</span>
         </div>
         <span class="history-badge">历史记录</span>
       </div>
@@ -54,8 +55,9 @@
           <span
             class="msg-avatar"
             aria-hidden="true"
-            >GEO</span
           >
+            GEO
+          </span>
           <div class="msg-body">
             <div class="bubble">
               你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。
@@ -71,17 +73,19 @@
           <span
             class="msg-avatar"
             aria-hidden="true"
-            >GEO</span
           >
+            GEO
+          </span>
           <div class="msg-body">
             <article class="panel-card">
               <header class="panel-head">
-                <strong>品牌调研资料</strong>
+                <strong>品牌资料</strong>
                 <span
                   v-if="profile"
                   class="panel-status"
-                  >已确认</span
                 >
+                  已确认
+                </span>
               </header>
               <p
                 v-if="profileLoading"
@@ -99,8 +103,9 @@
                   link
                   type="primary"
                   @click="loadProfile"
-                  >重试</ElButton
                 >
+                  重试
+                </ElButton>
               </p>
               <template v-else-if="profile">
                 <div class="field">
@@ -145,12 +150,14 @@
                   v-if="profile.website"
                   class="field-link"
                 >
-                  官网：<a
+                  官网：
+                  <a
                     :href="profile.website"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >{{ profile.website }}</a
                   >
+                    {{ profile.website }}
+                  </a>
                 </p>
               </template>
             </article>
@@ -158,30 +165,32 @@
         </div>
 
         <div class="msg-row msg-row--user">
-          <div class="bubble">确认品牌资料，配置监控</div>
+          <div class="bubble">确认品牌资料，配置监测</div>
         </div>
 
         <div class="msg-row">
           <span
             class="msg-avatar"
             aria-hidden="true"
-            >GEO</span
           >
+            GEO
+          </span>
           <div class="msg-body">
             <article class="panel-card">
               <header class="panel-head">
-                <strong>本轮监控项目计划</strong>
+                <strong>本轮监测项目计划</strong>
                 <span
                   v-if="config?.questions?.length"
                   class="panel-status"
-                  >已确认</span
                 >
+                  已确认
+                </span>
               </header>
               <p
                 v-if="configLoading"
                 class="step-hint"
               >
-                正在加载监控配置…
+                正在加载监测配置…
               </p>
               <p
                 v-else-if="configError"
@@ -193,12 +202,13 @@
                   link
                   type="primary"
                   @click="loadConfig"
-                  >重试</ElButton
                 >
+                  重试
+                </ElButton>
               </p>
               <template v-else-if="config">
                 <div class="field">
-                  <span class="field-label">监控问题</span>
+                  <span class="field-label">监测问题</span>
                   <template v-if="config.questions?.length">
                     <p
                       v-for="question in config.questions"
@@ -212,16 +222,16 @@
                     v-else
                     class="field-text"
                   >
-                    还未配置监控问题
+                    还未配置监测问题
                   </p>
                 </div>
                 <div class="field">
-                  <span class="field-label">监控平台</span>
+                  <span class="field-label">监测平台</span>
                   <p
                     v-if="!config.platforms?.length"
                     class="field-text"
                   >
-                    还未选择监控平台
+                    还未选择监测平台
                   </p>
                   <p
                     v-else
@@ -238,7 +248,7 @@
                   </p>
                 </div>
                 <div class="field">
-                  <span class="field-label">监控周期</span>
+                  <span class="field-label">监测周期</span>
                   <p class="field-text">
                     {{ formatDateRange(config.start_date, config.end_date) }}
                   </p>
@@ -249,7 +259,7 @@
         </div>
 
         <div class="msg-row msg-row--user">
-          <div class="bubble">确认监控配置并执行</div>
+          <div class="bubble">确认监测配置并执行</div>
         </div>
 
         <p
@@ -268,8 +278,9 @@
             link
             type="primary"
             @click="loadRounds"
-            >重试</ElButton
           >
+            重试
+          </ElButton>
         </p>
         <p
           v-else-if="!rounds.length"
@@ -286,8 +297,9 @@
             <span
               class="msg-avatar"
               aria-hidden="true"
-              >GEO</span
             >
+              GEO
+            </span>
             <div class="msg-body">
               <article class="panel-card">
                 <header class="panel-head">
@@ -301,7 +313,7 @@
                   </ElTag>
                 </header>
                 <p class="field-text">
-                  {{ formatDateTime(round.round_time) }} · 监控问题：{{
+                  {{ formatDateTime(round.round_time) }} · 监测问题：{{
                     round.question
                   }}
                 </p>
@@ -323,7 +335,7 @@
                   v-if="round.status === 'running'"
                   class="step-hint"
                 >
-                  正在监控各平台回答，本轮完成后展示结果。
+                  正在监测各平台回答，本轮完成后展示结果。
                 </p>
                 <p
                   v-else-if="round.status === 'pending'"
@@ -331,62 +343,12 @@
                 >
                   开始日期未到，本轮监测待开始。
                 </p>
-                <ElTable
+                <MonitorResultTable
                   v-else
-                  :data="round.results || []"
-                  size="small"
                   class="round-table"
-                >
-                  <ElTableColumn
-                    prop="platform"
-                    label="平台"
-                    width="110"
-                  />
-                  <ElTableColumn
-                    prop="competitor"
-                    label="实际提到的竞品"
-                    width="150"
-                    show-overflow-tooltip
-                  />
-                  <ElTableColumn
-                    label="品牌提及"
-                    width="100"
-                    align="center"
-                  >
-                    <template #default="{ row }">
-                      <span
-                        class="result-flag"
-                        :class="
-                          row.mentioned ? 'result-flag--yes' : 'result-flag--no'
-                        "
-                      >
-                        {{ row.mentioned ? "提及" : "未提及" }}
-                      </span>
-                    </template>
-                  </ElTableColumn>
-                  <ElTableColumn
-                    label="官网引用"
-                    width="100"
-                    align="center"
-                  >
-                    <template #default="{ row }">
-                      <span
-                        class="result-flag"
-                        :class="
-                          row.cited ? 'result-flag--yes' : 'result-flag--no'
-                        "
-                      >
-                        {{ row.cited ? "已引用" : "未引用" }}
-                      </span>
-                    </template>
-                  </ElTableColumn>
-                  <ElTableColumn
-                    prop="answer"
-                    label="回答原文"
-                    min-width="240"
-                    show-overflow-tooltip
-                  />
-                </ElTable>
+                  :rows="round.results || []"
+                  :sample-total="round.sampleTotal"
+                />
               </article>
             </div>
           </div>
@@ -396,7 +358,7 @@
           v-if="rounds.length"
           class="msg-row msg-row--user"
         >
-          <div class="bubble">继续监控：{{ rounds.at(-1).question }}</div>
+          <div class="bubble">继续监测：{{ rounds.at(-1).question }}</div>
         </div>
       </div>
     </div>
@@ -405,7 +367,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { ElButton, ElTable, ElTableColumn, ElTag } from "element-plus";
+import { ElButton, ElTag } from "element-plus";
 import { getProjectStatus } from "../../../utils/projectStatus.js";
 import {
   getProjectBrandProfile,
@@ -415,6 +377,7 @@ import {
 } from "../../../apis/project.js";
 import { platformColor } from "../../../utils/platformTheme.js";
 import { formatDateRange, formatDateTime } from "../../../utils/dateFormat.js";
+import MonitorResultTable from "../../../components/MonitorResultTable.vue";
 
 const props = defineProps({
   /** 当前回看的项目 ID。 */
@@ -442,7 +405,7 @@ const productName = computed(
   () => profile.value?.product_name || detail.value?.conv_term || "未命名项目",
 );
 
-/** 数据返回后滚动到对话底部，优先展示最新一轮监测。 */
+/** 滚动到底部 */
 const scrollToBottom = () => {
   nextTick(() => {
     const log = chatLog.value;
@@ -474,7 +437,7 @@ const loadDetail = () => {
 };
 
 /**
- * 加载品牌调研资料。
+ * 加载品牌资料。
  * @returns {Promise<void>} 无返回值。
  */
 const loadProfile = () => {
@@ -498,7 +461,7 @@ const loadProfile = () => {
 };
 
 /**
- * 加载监控配置。
+ * 加载监测配置。
  * @returns {Promise<void>} 无返回值。
  */
 const loadConfig = () => {
@@ -507,13 +470,13 @@ const loadConfig = () => {
   return getProjectMonitorConfig({ project_id: props.projectId })
     .then((resData) => {
       if (resData.code !== 200) {
-        configError.value = resData.message || "监控配置加载失败，请重试。";
+        configError.value = resData.message || "监测配置加载失败，请重试。";
         return;
       }
       config.value = resData.data || null;
     })
     .catch(() => {
-      configError.value = "监控配置加载失败，请重试。";
+      configError.value = "监测配置加载失败，请重试。";
     })
     .finally(() => {
       configLoading.value = false;
@@ -534,7 +497,7 @@ const loadRounds = () => {
         return;
       }
       const lists = resData.data?.lists || [];
-      // 轮次按时间正序展示，保证“继续监控”气泡和滚动到底部的最新轮次顺序正确。
+      // 按轮次正序展示
       rounds.value = [...lists].sort((a, b) => a.round_no - b.round_no);
       scrollToBottom();
     })
@@ -546,7 +509,7 @@ const loadRounds = () => {
     });
 };
 
-/** 三段记录分别对应一次接口请求，各自维护加载与失败状态。 */
+/** 分别加载三段记录 */
 const loadAll = () => {
   loadDetail();
   loadProfile();
@@ -578,12 +541,12 @@ watch(
   gap: 6px 12px;
   margin: 0;
   color: var(--geo-text-sub);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .detail-meta strong {
   color: #1e293b;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -593,7 +556,7 @@ watch(
   border: 1px dashed var(--el-border-color);
   border-radius: 10px;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .chat-panel {
@@ -626,13 +589,13 @@ watch(
 
 .chat-heading-title strong {
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .chat-heading-sub {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .history-badge {
@@ -641,7 +604,7 @@ watch(
   border-radius: 999px;
   background: #eef4ff;
   color: #2f6bff;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -676,7 +639,7 @@ watch(
   background: linear-gradient(135deg, #4c8dff, #2f6bff);
   box-shadow: 0 4px 10px rgb(47 107 255 / 22%);
   color: #fff;
-  font-size: 10px;
+  font-size: var(--geo-font-size-base);
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -731,13 +694,13 @@ watch(
 
 .panel-head strong {
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .panel-status {
   color: var(--el-color-success);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .field {
@@ -753,14 +716,14 @@ watch(
 
 .field-label {
   color: var(--geo-text-sub);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .field-text {
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
   white-space: pre-line;
 }
@@ -771,13 +734,13 @@ watch(
   gap: 6px 16px;
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .field-link {
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   overflow-wrap: anywhere;
 }
 
@@ -800,34 +763,10 @@ watch(
   border-radius: 8px;
   background: var(--el-fill-color-lighter);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .round-table {
   margin-top: 10px;
-}
-
-.round-table :deep(th.el-table__cell) {
-  background: #f7f9ff;
-  color: var(--geo-text-sub);
-  font-weight: 600;
-}
-
-.result-flag {
-  display: inline-block;
-  padding: 0 7px;
-  border-radius: 8px;
-  font-size: 11px;
-  line-height: 18px;
-}
-
-.result-flag--yes {
-  background: var(--el-color-success-light-9);
-  color: var(--el-color-success);
-}
-
-.result-flag--no {
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-secondary);
 }
 </style>

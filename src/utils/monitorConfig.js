@@ -26,6 +26,13 @@ export const SCHEDULE_TYPE_OPTIONS = [
 /** 单题、单平台、单次采样消耗的积分。 */
 export const POINTS_PER_SAMPLE = 10;
 
+/** 情感倾向文案。 */
+export const SENTIMENT_LABELS = {
+  positive: "正向",
+  neutral: "中性",
+  negative: "负向",
+};
+
 /**
  * 归一化问题簇，补齐稳定 ID 与默认意图。
  * @param {Array<{id?: string, text: string, intent?: string}>} questions 问题列表。

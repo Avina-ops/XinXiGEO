@@ -5,7 +5,7 @@
     align-center
     :close-on-click-modal="false"
     :close-on-press-escape="false"
-    title="配置监控"
+    title="配置监测"
   >
     <ElForm
       ref="formRef"
@@ -20,7 +20,7 @@
         />
       </ElFormItem>
       <ElFormItem
-        label="监控问题"
+        label="监测问题"
         prop="questions"
       >
         <div class="question-editor">
@@ -43,7 +43,7 @@
             </ElSelect>
             <ElInput
               v-model="question.text"
-              placeholder="请输入监控问题"
+              placeholder="请输入监测问题"
               maxlength="120"
             />
             <ElButton
@@ -71,7 +71,7 @@
       </ElFormItem>
       <div class="form-grid">
         <ElFormItem
-          label="监控平台"
+          label="监测平台"
           prop="platforms"
         >
           <ElCheckboxGroup v-model="form.platforms">
@@ -113,7 +113,7 @@
           </ElSelect>
         </ElFormItem>
         <ElFormItem
-          label="监控周期"
+          label="监测周期"
           prop="scheduleType"
         >
           <ElRadioGroup v-model="form.scheduleType">
@@ -159,7 +159,7 @@
           :disabled="!canConfirm"
           @click="submit"
         >
-          生成监控计划
+          生成监测计划
         </ElButton>
       </div>
     </template>
@@ -216,11 +216,11 @@ const form = reactive({
 
 const validateQuestions = (rule, value, callback) => {
   if (!value.length) {
-    callback(new Error("请至少添加一个监控问题"));
+    callback(new Error("请至少添加一个监测问题"));
     return;
   }
   if (value.some((item) => !item.text.trim())) {
-    callback(new Error("请补全监控问题"));
+    callback(new Error("请补全监测问题"));
     return;
   }
   callback();
@@ -244,7 +244,7 @@ const rules = {
     { required: true, message: "请选择采集模式", trigger: "change" },
   ],
   scheduleType: [
-    { required: true, message: "请选择监控周期", trigger: "change" },
+    { required: true, message: "请选择监测周期", trigger: "change" },
   ],
   dates: [
     {
@@ -383,7 +383,7 @@ watch(localVisible, (visible) => {
 .field-tip {
   margin: 4px 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .dialog-footer {
@@ -400,6 +400,6 @@ watch(localVisible, (visible) => {
 
 .points-preview strong {
   color: var(--el-color-primary);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 </style>

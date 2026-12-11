@@ -336,7 +336,7 @@ const handlePublish = () => {
 };
 
 /**
- * 跳转到 AI 内容生产中的文章详情。
+ * 跳转到内容生产中的文章详情。
  * @returns {void}
  */
 const openArticle = () => {
@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   color: var(--el-text-color-primary);
-  font-size: 17px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-title strong {
@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
 .card-title__icon {
   flex: 0 0 auto;
   color: var(--el-color-primary);
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .detail-grid {
@@ -421,13 +421,13 @@ onBeforeUnmount(() => {
 
 .detail-item__label {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
 
 .detail-item__value {
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 20px;
   overflow-wrap: anywhere;
 }
@@ -452,7 +452,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   margin: 0 0 10px;
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
 .block-hint {
   margin: 8px 0 0;
   color: var(--geo-text-sub);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .platform-checks {
@@ -486,7 +486,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--platform-color);
   border-radius: 10px;
   color: var(--platform-color);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 20px;
 }
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
 
 .cite-strong {
   color: #1e3a8a;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 

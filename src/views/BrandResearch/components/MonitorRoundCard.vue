@@ -5,25 +5,51 @@
         <strong>第 {{ index }} 轮监测</strong>
         <span>{{ round.time }}</span>
       </div>
-      <span class="round-status" :class="statusClass">{{ statusText }}</span>
+      <span
+        class="round-status"
+        :class="statusClass"
+      >
+        {{ statusText }}
+      </span>
     </header>
-    <p class="round-question">监控问题：{{ round.question }}</p>
+    <p class="round-question">监测问题：{{ round.question }}</p>
     <div class="round-platforms">
-      <span class="platforms-label">监控平台：</span>
-      <span v-for="name in platforms" :key="name" class="platform-chip"
-        :style="{ '--platform-color': platformColor(name) }">
+      <span class="platforms-label">监测平台：</span>
+      <span
+        v-for="name in platforms"
+        :key="name"
+        class="platform-chip"
+        :style="{ '--platform-color': platformColor(name) }"
+      >
         <span class="platform-chip__dot"></span>
         {{ name }}
       </span>
+      <span class="platforms-note">每平台采样 {{ round.sampleTotal }} 次</span>
     </div>
 
-    <div v-if="round.pending" class="pending">开始日期未到，本轮监测待开始。</div>
-    <div v-else-if="round.status === 'monitoring'" class="monitoring" role="status">
-      <span class="spinner" aria-hidden="true"></span>
-      <span>新熙GEO 正在监控各平台回答中…</span>
+    <div
+      v-if="round.pending"
+      class="pending"
+    >
+      开始日期未到，本轮监测待开始。
     </div>
-    <CompetitorPanel v-else-if="round.analysis" :analysis="round.analysis" inline
-      @create-strategy="emit('create-strategy', $event)" @add-competitor="emit('add-competitor', $event)" />
+    <div
+      v-else-if="round.status === 'monitoring'"
+      class="monitoring"
+      role="status"
+    >
+      <span
+        class="spinner"
+        aria-hidden="true"
+      >
+      </span>
+      <span>新熙GEO 正在监测各平台回答中…</span>
+    </div>
+    <CompetitorPanel
+      v-else-if="round.analysis"
+      :analysis="round.analysis"
+      @create-strategy="emit('create-strategy', $event)"
+    />
   </article>
 </template>
 
@@ -36,27 +62,30 @@ const props = defineProps({
   round: { type: Object, required: true },
   index: { type: Number, default: 1 },
 });
-const emit = defineEmits(["create-strategy", "add-competitor"]);
+const emit = defineEmits(["create-strategy"]);
 
 const platforms = computed(() => {
   if (props.round.platforms?.length) return props.round.platforms;
-  return (props.round.results || []).map((item) => item.platform).filter(Boolean);
+  return (props.round.results || [])
+    .map((item) => item.platform)
+    .filter(Boolean);
 });
 const statusText = computed(() => {
   if (props.round.pending) return "待开始";
-  return props.round.status === "monitoring" ? "监控中" : "监控完成";
+  return props.round.status === "monitoring" ? "监测中" : "监测完成";
 });
 const statusClass = computed(() => ({
   "round-status--pending": !!props.round.pending,
-  "round-status--monitoring": props.round.status === "monitoring" && !props.round.pending,
-  "round-status--done": !props.round.pending && props.round.status !== "monitoring",
+  "round-status--monitoring":
+    props.round.status === "monitoring" && !props.round.pending,
+  "round-status--done":
+    !props.round.pending && props.round.status !== "monitoring",
 }));
 </script>
 
 <style scoped>
 .round-card {
   width: 100%;
-  max-width: 860px;
   padding: 16px;
   border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
@@ -77,13 +106,13 @@ const statusClass = computed(() => ({
 
 .round-title span {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .round-status {
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   white-space: nowrap;
 }
 
@@ -112,11 +141,16 @@ const statusClass = computed(() => ({
   align-items: center;
   gap: 6px;
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .platforms-label {
   color: var(--el-text-color-secondary);
+}
+
+.platforms-note {
+  color: var(--el-text-color-secondary);
+  font-size: var(--geo-font-size-base);
 }
 
 .platform-chip {
@@ -127,7 +161,7 @@ const statusClass = computed(() => ({
   border: 1px solid var(--platform-color);
   border-radius: 10px;
   color: var(--platform-color);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 18px;
 }

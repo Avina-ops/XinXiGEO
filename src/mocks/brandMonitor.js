@@ -53,7 +53,7 @@ const writeProjects = (userId, projects) => {
   localStorage.setItem(projectPrefix + userId, JSON.stringify(projects));
 };
 
-// 读取用户项目时结算到期轮次，离开创建页后仍能在记录中取得结果。
+// 结算到期轮次
 export const readProjects = (userId) => {
   const projects = JSON.parse(
     localStorage.getItem(projectPrefix + userId) || "[]",
@@ -67,7 +67,7 @@ export const readProjects = (userId) => {
       const result = runMonitor(project.monitor, project.brand, round.retest);
       Object.assign(round, result, { pending: false, status: "done" });
       delete round.readyAt;
-      round.analysis = analyzeCompetitorsByRound(round, project.brand);
+      round.analysis = analyzeCompetitorsByRound(round);
       (project.analyses ||= []).push(round.analysis);
       (project.events ||= []).push({
         id: round.id,
@@ -129,6 +129,7 @@ export const startRound = (userId, data) => {
     recordedAt: new Date().toISOString(),
     question,
     platforms: config.platforms,
+    sampleTotal: config.sampleCount || 1,
     points: monitorPlan(config).points,
     status: pending ? "scheduled" : "monitoring",
     results: [],
@@ -143,84 +144,108 @@ export const startRound = (userId, data) => {
 
 const mockCompetitors = ["华为手环 9", "荣耀手环 9", "Keep 手环 4"];
 
+/** 生成平台采样结果 */
+const buildResult = (config, brand, platform, index, retest) => {
+  const sampleTotal = config.sampleCount || 1;
+  const mentioned = retest || index % 3 !== 2;
+  const mentionCount = mentioned ? Math.max(1, sampleTotal - (index % 2)) : 0;
+  const officialCited =
+    Boolean(brand.website) && (retest ? index === 0 : index % 4 === 0);
+  const competitor = mockCompetitors[index % mockCompetitors.length];
+  const spec = (brand.productSpecs || []).find((item) =>
+    item.label.includes("续航"),
+  );
+  const factIssues =
+    spec && index === 1
+      ? [{ label: spec.label, expected: spec.value, actual: "约 14 天" }]
+      : [];
+  return {
+    platform,
+    competitor,
+    mentioned,
+    cited: officialCited,
+    mentionCount,
+    position: mentioned ? (index % 3) + 1 : 0,
+    sentiment: factIssues.length
+      ? "negative"
+      : mentioned
+        ? "positive"
+        : "neutral",
+    citations: [
+      ...(officialCited
+        ? [{ name: "品牌官网", url: brand.website, official: true }]
+        : []),
+      { name: `${platform} 选购指南`, url: "", official: false },
+    ],
+    factIssues,
+    answer:
+      (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
+      `${competitor}被提及，理由是续航测试条件更清楚，可比较功能与售后。`,
+    source: officialCited
+      ? brand.website
+      : `第三方选购指南（模拟）· ${platform}`,
+  };
+};
+
 const runMonitor = (config, brand, retest = false) => {
   const question = toQuestions(config.questions)[0]?.text || "";
-  const results = config.platforms.map((platform, index) => {
-    const competitor = mockCompetitors[index % mockCompetitors.length];
-    const mentioned = retest || index % 3 !== 2;
-    const cited = retest
-      ? Boolean(brand.website && index === 0)
-      : index % 4 === 0;
-    return {
-      platform,
-      mentioned,
-      cited,
-      competitor,
-      answer:
-        (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
-        `${competitor}被提及，理由是续航测试条件更清楚，可比较功能与售后。`,
-      source:
-        retest && brand.website && index === 0
-          ? brand.website
-          : `第三方选购指南（模拟）· ${platform}`,
-    };
-  });
+  const results = config.platforms.map((platform, index) =>
+    buildResult(config, brand, platform, index, retest),
+  );
   return {
     time: new Date().toLocaleString("zh-CN"),
     question,
+    sampleTotal: config.sampleCount || 1,
     results,
     competitors: [...mockCompetitors],
   };
 };
 
-/**
- * 针对某一轮结果分析实际出现的竞品，并给出可发起优化的发现。
- * @param {Object} round 监测轮次。
- * @param {Object} brand 品牌资料。
- * @param {string[]} extraCompetitors 用户补充的比较对象。
- * @returns {Promise<Object>} 竞品分析结果。
- */
-const analyzeCompetitorsByRound = (round, brand, extraCompetitors = []) => {
-  const found = [
+/** 分析本轮竞品与优化发现 */
+const analyzeCompetitorsByRound = (round) => {
+  const competitors = [
     ...new Set(round.results.map((item) => item.competitor).filter(Boolean)),
   ];
-  const competitors = [
-    ...found,
-    ...extraCompetitors.filter((item) => item && !found.includes(item)),
-  ];
-  const rows = round.results.map((result) => ({
-    platform: result.platform,
-    competitor: result.competitor,
-    mentioned: result.mentioned,
-    reason: result.mentioned
-      ? "提及本品牌，竞品同时被比较"
-      : "未提及本品牌，竞品被提及",
-    cited: result.cited,
-    answer: result.answer,
-    source: result.source,
-  }));
+  // 直接复用轮次结果
+  const rows = round.results;
   const findings = rows
-    .filter((row) => !row.answer.includes(brand.brandName || "本品牌"))
-    .map((row) => ({
-      id: `${round.id}-${row.platform}`,
-      platform: row.platform,
-      competitor: row.competitor,
-      text: `${row.platform} 提到了${row.competitor}的续航，却未说明本品牌的续航测试条件。`,
-    }));
+    .map((row) => {
+      const base = {
+        id: `${round.id}-${row.platform}`,
+        platform: row.platform,
+        competitor: row.competitor,
+      };
+      if (row.factIssues.length) {
+        const issue = row.factIssues[0];
+        return {
+          ...base,
+          text: `${row.platform} 回答中「${issue.label}」写为${issue.actual}，与官网${issue.expected}不一致。`,
+        };
+      }
+      if (!row.mentionCount) {
+        return {
+          ...base,
+          text: `${row.platform} 回答了${row.competitor}，但未提及本品牌。`,
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     time: new Date().toLocaleString("zh-CN"),
     roundId: round.id,
+    sampleTotal: round.sampleTotal,
     competitors,
     rows,
     findings,
     overview: findings.length
-      ? `本轮有 ${findings.length} 个平台未提及本品牌，建议核对官网资料后决定是否优化。`
+      ? `本轮有 ${findings.length} 个问题可优化，建议优先处理参数偏差与未提及平台。`
       : "本轮各平台均已提及本品牌，暂无明显优化机会。",
   };
 };
 
-// 模拟接口响应延迟，让页面按实际请求时序显示等待状态。
+// 模拟响应延迟
 export const simulateResponse = (produce) => {
   return new Promise((resolve) => setTimeout(resolve, 1200)).then(() => ({
     code: 200,

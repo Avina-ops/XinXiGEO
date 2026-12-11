@@ -6,9 +6,9 @@
     class="research-steps"
   >
     <ElStep title="输入产品名称" />
-    <ElStep title="确认调研资料" />
-    <ElStep title="配置监控任务" />
-    <ElStep title="查看监测结果" />
+    <ElStep title="确认品牌资料" />
+    <ElStep title="监测配置" />
+    <ElStep title="查看基线诊断" />
   </ElSteps>
 </template>
 

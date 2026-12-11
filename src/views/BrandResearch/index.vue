@@ -2,8 +2,8 @@
   <section class="brand-page">
     <header class="page-heading">
       <div class="page-heading-copy">
-        <h1>创建品牌调研项目</h1>
-        <p>输入产品名称，确认调研资料，配置监控并在对话中完成后续分析。</p>
+        <h1>新建品牌项目</h1>
+        <p>输入产品名称，确认品牌资料，配置监测并在对话中完成后续分析。</p>
       </div>
       <ElButton
         class="restart-btn"
@@ -21,7 +21,7 @@
       <div class="chat-heading">
         <div class="chat-heading-title">
           <strong>品牌分析助手</strong>
-          <span class="chat-heading-sub">GEO 调研 · 监控 · 优化一体化</span>
+          <span class="chat-heading-sub">GEO 调研 · 监测 · 优化一体化</span>
         </div>
         <span class="demo-badge">
           <ElIcon>
@@ -58,7 +58,7 @@
             <ElIcon>
               <InfoFilled />
             </ElIcon>
-            <strong>四步完成品牌 GEO 监控</strong>
+            <strong>四步完成品牌 GEO 监测</strong>
             <span>全程在对话中完成，无需切换页面</span>
           </div>
           <div class="guide-steps">
@@ -88,7 +88,7 @@
                 </ElIcon>
               </span>
               <span class="guide-copy">
-                <strong>确认调研资料</strong>
+                <strong>确认品牌资料</strong>
                 <small>品牌、产品、竞品、搜索词</small>
               </span>
             </div>
@@ -107,8 +107,8 @@
                 </ElIcon>
               </span>
               <span class="guide-copy">
-                <strong>配置监控任务</strong>
-                <small>设置问题与监控周期</small>
+                <strong>监测配置</strong>
+                <small>设置问题与监测周期</small>
               </span>
             </div>
             <span
@@ -126,7 +126,7 @@
                 </ElIcon>
               </span>
               <span class="guide-copy">
-                <strong>查看监测结果</strong>
+                <strong>查看基线诊断</strong>
                 <small>获得 AI 优化建议</small>
               </span>
             </div>
@@ -196,7 +196,7 @@
                     :disabled="loading"
                     @click="startMonitoring(turn, message.data, message)"
                   >
-                    确认监控配置并执行
+                    确认监测配置并执行
                   </ElButton>
                 </div>
               </div>
@@ -206,6 +206,7 @@
           <AgentThinking
             v-if="turn.pending"
             :text="turn.pending"
+            :emphasis="!turn.profile"
           />
 
           <div
@@ -224,8 +225,8 @@
             >
               {{
                 turn.project.rounds.at(-1)?.pending
-                  ? "本轮监控待开始，到开始时间后自动执行并展示结果。"
-                  : "本轮监控正在进行中，完成后自动展示监测结果。"
+                  ? "本轮监测待开始，到开始时间后自动执行并展示结果。"
+                  : "本轮监测正在进行中，完成后自动展示监测结果。"
               }}
             </p>
             <div class="turn-action-row">
@@ -246,16 +247,18 @@
             v-else-if="turn.project"
             class="turn-foot turn-foot--actions"
           >
-            <p class="turn-hint">本轮监控已完成，可以选择下一步操作。</p>
-            <p class="turn-points">
-              继续下一轮监控预计消耗
-              <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
-            </p>
+            <div class="turn-foot-copy">
+              <p class="turn-hint">本轮监测已完成</p>
+              <p class="turn-points">
+                继续下一轮监测预计消耗
+                <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
+              </p>
+            </div>
             <div class="turn-action-row">
               <ElButton
                 :disabled="loading"
                 @click="optimizeLatest(turn)"
-                >创建优化策略</ElButton
+                >创建优化计划</ElButton
               >
               <ElButton
                 type="primary"
@@ -263,7 +266,7 @@
                 :disabled="loading"
                 @click="startMonitoring(turn, turn.project.monitor)"
               >
-                继续下一轮监控
+                继续下一轮监测
               </ElButton>
               <ElButton
                 type="primary"
@@ -392,7 +395,7 @@ import ResearchSteps from "./components/ResearchSteps.vue";
 import AgentThinking from "./components/AgentThinking.vue";
 
 const chatLog = ref(null);
-// 调研流程的页面状态集中管理，便于“重新开始”与草稿恢复统一重置。
+// 页面状态
 const state = reactive({
   draftProduct: "",
   turns: [],
@@ -404,7 +407,7 @@ const state = reactive({
 const { draftProduct, turns, loading, editVisible, configVisible, options } =
   toRefs(state);
 const activeTurn = computed(() => turns.value[0]);
-// 四步进度：0 输入产品 → 1 确认调研资料 → 2 配置监控任务 → 3 查看监测结果。
+// 四步进度
 const currentStep = computed(() => {
   const turn = activeTurn.value;
   if (!turn) return 0;
@@ -414,6 +417,8 @@ const currentStep = computed(() => {
   return 0;
 });
 const router = useRouter();
+const BRAND_RESEARCH_DELAY = 3000;
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let disposed = false;
 let refreshTimer;
 
@@ -430,7 +435,7 @@ const restoreDraft = () => {
   if (!draft) return;
   draftProduct.value =
     typeof draft.draftProduct === "string" ? draft.draftProduct : "";
-  // 只恢复已拿到调研资料的会话，避免刷新后停在无法继续的空对话。
+  // 仅恢复已拿到资料的会话
   turns.value = (draft.turns || [])
     .filter((turn) => turn?.profile && Array.isArray(turn.messages))
     .map((turn) => ({
@@ -521,14 +526,20 @@ const submitProduct = () => {
   exchange(
     turn,
     productName,
-    "正在调研品牌资料…",
-    () => analyzeBrand({ productName }),
+    "正在全面进行品牌信息的调研中...",
+    async () => {
+      const [profile] = await Promise.all([
+        analyzeBrand({ productName }),
+        delay(BRAND_RESEARCH_DELAY),
+      ]);
+      return profile;
+    },
     (profile) => showProfile(turn, profile),
   );
 };
 
 const showProfile = (turn, profile) => {
-  const entry = message("品牌调研资料", profile.brandIntroduction, {
+  const entry = message("品牌资料", profile.brandIntroduction, {
     kind: "profile",
     data: profile,
   });
@@ -552,8 +563,8 @@ const saveProfile = (profile) => {
 const openConfig = (turn) => {
   exchange(
     turn,
-    "确认品牌资料，配置监控",
-    "正在获取监控配置…",
+    "",
+    "正在获取监测配置…",
     () =>
       getBrandMonitorOptions({
         productName: turn.profile.productName,
@@ -570,13 +581,13 @@ const confirmMonitor = (config) => {
   const turn = activeTurn.value;
   exchange(
     turn,
-    `配置监控：${config.questions.length} 个问题，${config.platforms.join("、")}，${config.startDate} 至 ${config.endDate}`,
-    "正在生成监控计划…",
+    "确认品牌资料，配置监测",
+    "正在生成监测计划…",
     () => previewBrandMonitorPlan(config),
     (plan) => {
       turn.editableProfileId = null;
       turn.messages.push(
-        message("本轮监控项目计划", plan.questions[0]?.text || "", {
+        message("本轮监测项目计划", plan.questions[0]?.text || "", {
           kind: "plan",
           data: plan,
         }),
@@ -588,11 +599,11 @@ const confirmMonitor = (config) => {
 
 const startMonitoring = (turn, config, planMessage) => {
   const roundId = crypto.randomUUID();
-  const text = planMessage ? "确认监控配置并执行" : "继续下一轮监控";
+  const text = planMessage ? "确认监测配置并执行" : "继续下一轮监测";
   exchange(
     turn,
     text,
-    "正在启动监控…",
+    "正在启动监测…",
     () =>
       startBrandMonitorRound({
         userId: currentUser.value.id,
@@ -612,7 +623,7 @@ const startMonitoring = (turn, config, planMessage) => {
       turn.project = project;
       if (planMessage) planMessage.executed = true;
       const round = project.rounds.at(-1);
-      // 轮询会直接更新 entry.data，保持 reactive 以便结果卡片跟随刷新。
+      // 保持响应式，轮询时直接更新 entry.data
       const entry = reactive(
         message("监测结果", round.question, {
           kind: "round",
@@ -680,19 +691,10 @@ const openStrategy = (turn, round, result) => {
   gap: 16px;
 }
 
-.page-heading-copy h1 {
-  margin: 0;
-  color: #1e293b;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  line-height: 1.3;
-}
-
 .page-heading-copy p {
   margin: 6px 0 16px;
   color: #8a94a6;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.6;
 }
 
@@ -705,7 +707,7 @@ const openStrategy = (turn, round, result) => {
   border-radius: 8px;
   background: #fff;
   color: #4b5563;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   box-shadow: 0 1px 2px rgb(15 35 95 / 4%);
 }
 
@@ -716,7 +718,7 @@ const openStrategy = (turn, round, result) => {
 }
 
 .restart-btn .el-icon {
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .restart-btn :deep(.el-button__text) {
@@ -762,13 +764,13 @@ const openStrategy = (turn, round, result) => {
 
 .chat-heading-title strong {
   color: #1e293b;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .chat-heading-sub {
   color: #98a2b3;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .demo-badge {
@@ -781,13 +783,13 @@ const openStrategy = (turn, round, result) => {
   border-radius: 999px;
   background: #fff8e8;
   color: #d48806;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.5;
   white-space: nowrap;
 }
 
 .demo-badge .el-icon {
-  font-size: 11px;
+  font-size: var(--geo-font-size-base);
 }
 
 .chat-log {
@@ -832,7 +834,7 @@ const openStrategy = (turn, round, result) => {
   background: linear-gradient(135deg, #4c8dff, #2f6bff);
   box-shadow: 0 4px 10px rgb(47 107 255 / 22%);
   color: #fff;
-  font-size: 10px;
+  font-size: var(--geo-font-size-base);
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -853,7 +855,7 @@ const openStrategy = (turn, round, result) => {
   border-radius: 10px;
   background: #f5f7fa;
   color: #374151;
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
   white-space: pre-line;
 }
 
@@ -888,18 +890,18 @@ const openStrategy = (turn, round, result) => {
 
 .guide-head .el-icon {
   flex: 0 0 auto;
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .guide-head strong {
   color: #1e3a8a;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .guide-head span {
   color: #8a94a6;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .guide-steps {
@@ -931,7 +933,7 @@ const openStrategy = (turn, round, result) => {
 }
 
 .guide-icon .el-icon {
-  font-size: 18px;
+  font-size: var(--geo-font-size-base);
 }
 
 .guide-copy {
@@ -943,7 +945,7 @@ const openStrategy = (turn, round, result) => {
 
 .guide-copy strong {
   color: #334155;
-  font-size: 12.5px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -951,7 +953,7 @@ const openStrategy = (turn, round, result) => {
 .guide-copy small {
   overflow: hidden;
   color: #98a2b3;
-  font-size: 11.5px;
+  font-size: var(--geo-font-size-base);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -964,15 +966,14 @@ const openStrategy = (turn, round, result) => {
 }
 
 .guide-arrow .el-icon {
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
+/* 卡片撑满消息区域 */
 .msg-body :deep(.research-card),
 .msg-body :deep(.plan-card),
 .msg-body :deep(.round-card),
 .msg-body :deep(.competitor-card) {
-  width: 100%;
-  max-width: none;
   box-sizing: border-box;
 }
 
@@ -981,6 +982,11 @@ const openStrategy = (turn, round, result) => {
 }
 
 .turn-foot--actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 12px 0 0 46px;
   padding: 12px 14px;
   border: 1px solid #e3ebff;
@@ -988,21 +994,29 @@ const openStrategy = (turn, round, result) => {
   background: #f7faff;
 }
 
+.turn-foot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .turn-hint {
-  margin: 0 0 10px;
-  color: #64748b;
-  font-size: 13px;
+  margin: 0;
+  color: #1e293b;
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
 }
 
 .turn-points {
-  margin: 0 0 10px;
-  color: #64748b;
-  font-size: 13px;
+  margin: 0;
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
 }
 
 .turn-points strong {
   color: #2f6bff;
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 .turn-points .el-button {
@@ -1013,6 +1027,7 @@ const openStrategy = (turn, round, result) => {
 
 .turn-action-row {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
@@ -1039,7 +1054,7 @@ const openStrategy = (turn, round, result) => {
   background: none;
   color: #98a2b3;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -1061,7 +1076,7 @@ const openStrategy = (turn, round, result) => {
   align-items: center;
   gap: 6px;
   color: #374151;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 500;
 }
 
@@ -1070,14 +1085,14 @@ const openStrategy = (turn, round, result) => {
   border-radius: 4px;
   background: #fff1f0;
   color: #ff4d4f;
-  font-size: 11px;
+  font-size: var(--geo-font-size-base);
   font-weight: 400;
   line-height: 1.5;
 }
 
 .composer-hint {
   color: #a0aab8;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .composer-controls {
@@ -1107,12 +1122,12 @@ const openStrategy = (turn, round, result) => {
 
 .composer-controls :deep(.el-input__inner) {
   color: #1f2937;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .composer-controls :deep(.el-input__prefix) {
   color: #a0aab8;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
 }
 
 .composer-controls .el-button {
@@ -1123,7 +1138,7 @@ const openStrategy = (turn, round, result) => {
   border-radius: 9px;
   background: linear-gradient(135deg, #3f7bff, #2f63f2);
   box-shadow: 0 6px 14px rgb(47 107 255 / 24%);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   font-weight: 500;
 }
 
@@ -1143,13 +1158,13 @@ const openStrategy = (turn, round, result) => {
 }
 
 .composer-controls .el-button .el-icon {
-  font-size: 14px;
+  font-size: var(--geo-font-size-base);
 }
 
 .composer-note {
   margin: 10px 0 0;
   color: #a0aab8;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.5;
 }
 </style>

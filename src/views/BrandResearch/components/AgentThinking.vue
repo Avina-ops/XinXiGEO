@@ -1,13 +1,28 @@
 <template>
-  <article class="agent-thinking" role="status" aria-live="polite">
-    <span class="agent-avatar" aria-hidden="true">GEO</span>
+  <article
+    class="agent-thinking"
+    :class="{ 'agent-thinking--emphasis': emphasis }"
+    role="status"
+    aria-live="polite"
+  >
+    <span
+      class="agent-avatar"
+      aria-hidden="true"
+      >GEO</span
+    >
     <div class="thinking-bubble">
-      <span class="spinner" aria-hidden="true"></span>
+      <span
+        class="spinner"
+        aria-hidden="true"
+      ></span>
       <span class="thinking-copy">
         <strong>新熙GEO 正在执行指令</strong>
         <span class="thinking-text">{{ text }}</span>
       </span>
-      <span class="dots" aria-hidden="true">
+      <span
+        class="dots"
+        aria-hidden="true"
+      >
         <i></i><i></i><i></i>
       </span>
     </div>
@@ -17,6 +32,7 @@
 <script setup>
 defineProps({
   text: { type: String, default: "正在处理，请稍候" },
+  emphasis: { type: Boolean, default: false },
 });
 </script>
 
@@ -38,7 +54,7 @@ defineProps({
   border-radius: 10px;
   background: var(--el-color-primary);
   color: #fff;
-  font-size: 11px;
+  font-size: var(--geo-font-size-base);
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -72,12 +88,12 @@ defineProps({
 }
 
 .thinking-copy strong {
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   color: var(--el-text-color-primary);
 }
 
 .thinking-text {
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
 }
@@ -104,6 +120,28 @@ defineProps({
   animation-delay: -0.16s;
 }
 
+.agent-thinking--emphasis {
+  margin: 16px 0;
+}
+
+.agent-thinking--emphasis .thinking-bubble {
+  gap: 14px;
+  padding: 16px 20px;
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+}
+
+.agent-thinking--emphasis .spinner {
+  width: 26px;
+  height: 26px;
+  border-width: 3px;
+}
+
+.agent-thinking--emphasis .dots i {
+  width: 6px;
+  height: 6px;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -111,7 +149,6 @@ defineProps({
 }
 
 @keyframes dot-bounce {
-
   0%,
   80%,
   100% {

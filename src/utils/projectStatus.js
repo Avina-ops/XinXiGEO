@@ -2,7 +2,7 @@
 export const PROJECT_STATUS_OPTIONS = [
   { value: "draft", text: "草稿", tagType: "info" },
   { value: "pending", text: "待开始", tagType: "warning" },
-  { value: "running", text: "监控中", tagType: "primary" },
+  { value: "running", text: "监测中", tagType: "primary" },
   { value: "paused", text: "已暂停", tagType: "warning" },
   { value: "completed", text: "已完成", tagType: "success" },
 ];

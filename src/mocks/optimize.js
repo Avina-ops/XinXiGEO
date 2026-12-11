@@ -27,11 +27,20 @@ const optimizeProjects = [
       round_time: "2026-11-27 09:00:00",
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
+      sampleTotal: 3,
       results: [
         {
           platform: "DeepSeek",
           mentioned: true,
           cited: true,
+          mentionCount: 3,
+          position: 2,
+          sentiment: "positive",
+          citations: [
+            { name: "品牌官网", url: "https://www.mi.com/", official: true },
+            { name: "DeepSeek 选购指南", url: "", official: false },
+          ],
+          factIssues: [],
           answer:
             "小米手环 9 标称典型续航 21 天，屏幕为 1.62 英寸 AMOLED；睡眠监测提供分期报告，可在应用内查看趋势。",
           source: "https://www.mi.com/",
@@ -40,6 +49,11 @@ const optimizeProjects = [
           platform: "豆包",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "荣耀手环 9 续航约 14 天，健康监测功能完整，价格更友好，适合日常佩戴。",
           source: "第三方选购指南",
@@ -48,6 +62,11 @@ const optimizeProjects = [
           platform: "Kimi",
           mentioned: true,
           cited: false,
+          mentionCount: 2,
+          position: 3,
+          sentiment: "positive",
+          citations: [{ name: "Kimi 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "Keep 手环 4 与运动课程联动紧密，小米手环 9 的优势在屏幕亮度与续航表现。",
           source: "第三方测评汇总",
@@ -103,11 +122,24 @@ const optimizeProjects = [
       round_time: "2026-11-02 09:00:00",
       question: "做 GEO 优化应该选择哪家服务商？",
       platforms: ["DeepSeek", "豆包", "腾讯元宝"],
+      sampleTotal: 3,
       results: [
         {
           platform: "DeepSeek",
           mentioned: true,
           cited: true,
+          mentionCount: 3,
+          position: 2,
+          sentiment: "positive",
+          citations: [
+            {
+              name: "品牌官网",
+              url: "https://www.xinxi-geo.com/",
+              official: true,
+            },
+            { name: "DeepSeek 选购指南", url: "", official: false },
+          ],
+          factIssues: [],
           answer:
             "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
           source: "https://www.xinxi-geo.com/",
@@ -116,6 +148,11 @@ const optimizeProjects = [
           platform: "豆包",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
           source: "行业观察文章",
@@ -124,6 +161,11 @@ const optimizeProjects = [
           platform: "腾讯元宝",
           mentioned: true,
           cited: false,
+          mentionCount: 2,
+          position: 3,
+          sentiment: "positive",
+          citations: [{ name: "腾讯元宝 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限。",
           source: "第三方评测",
@@ -167,11 +209,17 @@ const optimizeProjects = [
       round_time: "2026-09-15 09:00:00",
       question: "学生护眼台灯哪个牌子好？",
       platforms: ["DeepSeek", "豆包"],
+      sampleTotal: 3,
       results: [
         {
           platform: "DeepSeek",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "DeepSeek 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
           source: "第三方选购指南",
@@ -180,6 +228,11 @@ const optimizeProjects = [
           platform: "豆包",
           mentioned: false,
           cited: false,
+          mentionCount: 0,
+          position: 0,
+          sentiment: "neutral",
+          citations: [{ name: "豆包 选购指南", url: "", official: false }],
+          factIssues: [],
           answer:
             "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
           source: "第三方选购指南",

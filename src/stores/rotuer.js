@@ -24,7 +24,7 @@ export default {
           {
             menu_id: 101,
             parent_id: 100,
-            menu_name: "创建品牌项目",
+            menu_name: "新建品牌项目",
             menu_code: "brandResearch",
             menu_type: "menu",
             path: "/brand-research",
@@ -36,7 +36,7 @@ export default {
           {
             menu_id: 102,
             parent_id: 100,
-            menu_name: "品牌项目记录",
+            menu_name: "品牌项目",
             menu_code: "projects",
             menu_type: "menu",
             path: "/projects",
@@ -48,7 +48,7 @@ export default {
           {
             menu_id: 103,
             parent_id: 100,
-            menu_name: "优化策略项目",
+            menu_name: "优化计划",
             menu_code: "optimization",
             menu_type: "menu",
             path: "/optimization",
@@ -60,7 +60,7 @@ export default {
           {
             menu_id: 104,
             parent_id: 100,
-            menu_name: "AI 内容生产",
+            menu_name: "内容生产",
             menu_code: "contentProduction",
             menu_type: "menu",
             path: "/content-production",
@@ -72,7 +72,7 @@ export default {
           {
             menu_id: 105,
             parent_id: 100,
-            menu_name: "媒体投放",
+            menu_name: "内容发布",
             menu_code: "mediaDelivery",
             menu_type: "menu",
             path: "/media-delivery",
@@ -84,7 +84,7 @@ export default {
           {
             menu_id: 106,
             parent_id: 100,
-            menu_name: "项目优化结果",
+            menu_name: "效果复测",
             menu_code: "optimizationResults",
             menu_type: "menu",
             path: "/optimization-results",

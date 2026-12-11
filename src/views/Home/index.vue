@@ -34,10 +34,10 @@
     <!-- 4个 KPI 卡片 -->
     <template v-else>
       <div class="kpi-grid">
-        <!-- 监控中项目 -->
+        <!-- 监测中项目 -->
         <article class="kpi-card">
           <div class="kpi-head">
-            <span class="kpi-label">监控中项目</span>
+            <span class="kpi-label">监测中项目</span>
             <ElIcon class="kpi-icon kpi-icon--blue">
               <Monitor />
             </ElIcon>
@@ -102,6 +102,30 @@
         </article>
       </div>
 
+      <section class="list-container workflow-panel">
+        <header class="workflow-header">
+          <h2 class="panel-title">GEO 六步专业闭环</h2>
+          <span class="workflow-legend">
+            <span class="workflow-legend__dot workflow-legend__dot--start" />
+            启动
+            <span class="workflow-legend__dot workflow-legend__dot--execute" />
+            执行
+          </span>
+        </header>
+        <div class="workflow-track">
+          <div
+            v-for="(step, index) in workflowSteps"
+            :key="step.title"
+            class="workflow-step"
+            :class="`workflow-step--${step.tone}`"
+          >
+            <span class="workflow-step__number">{{ index + 1 }}</span>
+            <strong class="workflow-step__title">{{ step.title }}</strong>
+            <span class="workflow-step__subtitle">{{ step.subtitle }}</span>
+          </div>
+        </div>
+      </section>
+
       <section
         v-if="!projects.length"
         class="list-container guide-panel"
@@ -128,7 +152,7 @@
           <ElIcon class="btn-icon">
             <Plus />
           </ElIcon>
-          创建品牌项目
+          新建品牌项目
         </ElButton>
       </section>
 
@@ -169,7 +193,7 @@
                   type="primary"
                   @click="continueMonitor(project)"
                 >
-                  继续监控
+                  继续监测
                 </ElButton>
                 <ElButton
                   link
@@ -332,9 +356,19 @@ let requestId = 0;
 
 const guideSteps = [
   { text: "品牌信息调研", icon: Search },
-  { text: "配置监控问题与平台", icon: Monitor },
+  { text: "配置监测问题与平台", icon: Monitor },
   { text: "执行监测轮次", icon: DataAnalysis },
   { text: "生成优化策略", icon: MagicStick },
+];
+
+// 六步闭环流程，tone 对应启动/执行两阶段的配色。
+const workflowSteps = [
+  { title: "品牌资料", subtitle: "品牌、产品与竞品", tone: "start" },
+  { title: "监测配置", subtitle: "问题、平台与周期", tone: "start" },
+  { title: "基线诊断", subtitle: "首轮监测与问题分析", tone: "start" },
+  { title: "优化计划", subtitle: "目标与行动", tone: "execute" },
+  { title: "内容发布", subtitle: "内容生产与媒体投放", tone: "execute" },
+  { title: "效果复测", subtitle: "对比基线与持续优化", tone: "execute" },
 ];
 
 // 加载工作台数据
@@ -528,13 +562,13 @@ onMounted(loadDashboard);
 
 .kpi-label {
   color: var(--geo-text-sub);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .kpi-icon {
   padding: 7px;
   border-radius: 9px;
-  font-size: 17px;
+  font-size: var(--geo-font-size-base);
 }
 
 .kpi-icon--blue {
@@ -565,14 +599,123 @@ onMounted(loadDashboard);
 
 .kpi-value strong {
   color: #1e293b;
-  font-size: 30px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 1;
 }
 
 .kpi-unit {
   color: var(--geo-text-tag);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
+}
+
+.workflow-panel {
+  padding-bottom: 16px;
+}
+
+.workflow-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workflow-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--geo-text-tag);
+  font-size: var(--geo-font-size-base);
+}
+
+.workflow-legend__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.workflow-legend__dot--start {
+  background: #7c9cf7;
+}
+
+.workflow-legend__dot--execute {
+  background: #4fb99a;
+}
+
+.workflow-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.workflow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 16px;
+}
+
+.workflow-step::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  content: "";
+}
+
+.workflow-step--start::before {
+  background: linear-gradient(90deg, #7c9cf7, #b6c9fb);
+}
+
+.workflow-step--execute::before {
+  background: linear-gradient(90deg, #7fd0b7, #4fb99a);
+}
+
+.workflow-step::after {
+  position: absolute;
+  top: 37px;
+  right: -10px;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid var(--el-border-color);
+  border-right: 1px solid var(--el-border-color);
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.workflow-step:last-child::after {
+  display: none;
+}
+
+.workflow-step__number {
+  color: var(--geo-text-tag);
+  font-size: var(--geo-font-size-base);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.workflow-step__title {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-step__subtitle {
+  overflow: hidden;
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
 }
 
 .guide-panel {
@@ -585,7 +728,7 @@ onMounted(loadDashboard);
 .panel-title {
   margin: 0;
   color: #1e293b;
-  font-size: 17px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -620,13 +763,13 @@ onMounted(loadDashboard);
   border-radius: 50%;
   background: var(--geo-color-primary);
   color: #fff;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .guide-icon {
   color: var(--geo-color-primary);
-  font-size: 16px;
+  font-size: var(--geo-font-size-base);
 }
 
 .btn-icon {
@@ -686,7 +829,7 @@ onMounted(loadDashboard);
   align-items: center;
   gap: 10px;
   color: var(--geo-text-tag);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .project-actions {
@@ -719,7 +862,7 @@ onMounted(loadDashboard);
   border-radius: 8px;
   background: #eef4ff;
   color: var(--geo-color-primary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .todo-item {
@@ -732,7 +875,7 @@ onMounted(loadDashboard);
   border: 0;
   background: transparent;
   color: #334155;
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   text-align: left;
   cursor: pointer;
 }
@@ -750,7 +893,7 @@ onMounted(loadDashboard);
 .todo-empty {
   padding: 7px 4px;
   color: var(--geo-text-tag);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 @media (max-width: 1200px) {
@@ -760,6 +903,16 @@ onMounted(loadDashboard);
 
   .work-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .workflow-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workflow-step:nth-child(3)::after {
+    display: none;
   }
 }
 </style>

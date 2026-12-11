@@ -25,22 +25,19 @@
       <p class="detail-meta">
         <strong>{{ project.project_name }}</strong>
         <ElTag
-          :type="getProjectStatus(project.project_status)?.tagType || 'info'"
+          :type="projectStatusInfo?.tagType || 'info'"
           size="small"
           round
         >
-          {{ getProjectStatus(project.project_status)?.text || "—" }}
+          {{ projectStatusInfo?.text || "—" }}
         </ElTag>
-        <span>品牌：{{ project.conv_term || "—" }}</span>
-        <span
-          >项目周期：{{
-            formatDateRange(project.start_date, project.end_date)
-          }}</span
-        >
+        <span>
+          项目周期：{{ formatDateRange(project.start_date, project.end_date) }}
+        </span>
         <span>创建时间：{{ formatDateTime(project.create_at) }}</span>
       </p>
 
-      <article class="panel-card">
+      <article class="panel-card source-panel">
         <header class="panel-head">
           <strong>来源监测结果</strong>
           <span class="panel-status">
@@ -54,12 +51,22 @@
 
         <template v-if="round">
           <div class="field">
-            <span class="field-label">监控问题</span>
+            <span class="field-label">
+              <ElIcon>
+                <QuestionFilled />
+              </ElIcon>
+              监测问题
+            </span>
             <p class="field-text">{{ round.question || "—" }}</p>
           </div>
           <div class="field-grid">
             <div class="field">
-              <span class="field-label">目标平台</span>
+              <span class="field-label">
+                <ElIcon>
+                  <Monitor />
+                </ElIcon>
+                目标平台
+              </span>
               <p class="field-text">
                 <span
                   v-if="targetResult"
@@ -68,21 +75,31 @@
                     '--platform-color': platformColor(targetResult.platform),
                   }"
                 >
-                  <span class="platform-chip__dot"></span
-                  >{{ targetResult.platform }}
+                  <span class="platform-chip__dot"></span>
+                  {{ targetResult.platform }}
                 </span>
                 <span v-else>—</span>
               </p>
             </div>
             <div class="field">
-              <span class="field-label">引用来源</span>
+              <span class="field-label">
+                <ElIcon>
+                  <Link />
+                </ElIcon>
+                引用来源
+              </span>
               <p class="field-text">
                 {{ targetResult?.source || "暂无引用来源" }}
               </p>
             </div>
           </div>
           <div class="field">
-            <span class="field-label">平台回答</span>
+            <span class="field-label">
+              <ElIcon>
+                <ChatDotRound />
+              </ElIcon>
+              平台回答
+            </span>
             <p class="field-text quote">
               {{ targetResult?.answer || "暂无回答内容" }}
             </p>
@@ -91,7 +108,12 @@
             v-if="round.results?.length"
             class="field"
           >
-            <span class="field-label">本轮平台表现</span>
+            <span class="field-label">
+              <ElIcon>
+                <DataAnalysis />
+              </ElIcon>
+              本轮平台表现
+            </span>
             <ul class="platform-list">
               <li
                 v-for="item in round.results"
@@ -107,18 +129,19 @@
                 <span
                   class="result-flag"
                   :class="
-                    item.mentioned ? 'result-flag--yes' : 'result-flag--no'
+                    item.mentionCount ? 'result-flag--yes' : 'result-flag--no'
                   "
                 >
-                  {{ item.mentioned ? "提及品牌" : "未提及品牌" }}
+                  提及 {{ item.mentionCount }}/{{ round.sampleTotal }}
+                </span>
+                <span :class="{ 'text-muted': !item.position }">
+                  {{ item.position ? `第 ${item.position} 位` : "未上榜" }}
                 </span>
                 <span
                   class="result-flag"
-                  :class="
-                    item.cited ? 'result-flag--info' : 'result-flag--muted'
-                  "
+                  :class="`result-flag--${item.sentiment}`"
                 >
-                  {{ item.cited ? "引用官网" : "未引用官网" }}
+                  {{ SENTIMENT_LABELS[item.sentiment] }}
                 </span>
               </li>
             </ul>
@@ -146,8 +169,9 @@
           <span
             v-else
             class="panel-status"
-            >{{ draft ? "待确认" : "待生成" }}</span
           >
+            {{ draft ? "待确认" : "待生成" }}
+          </span>
         </header>
 
         <section v-if="!strategy && !draft">
@@ -321,7 +345,7 @@
       v-else
       class="detail-hint"
     >
-      未找到对应的优化项目，请从优化策略项目列表进入。
+      未找到对应的优化项目，请从优化计划列表进入。
     </p>
   </div>
 </template>
@@ -329,11 +353,19 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ElButton, ElInput, ElMessage, ElTag } from "element-plus";
+import { ElButton, ElIcon, ElInput, ElMessage, ElTag } from "element-plus";
+import {
+  ChatDotRound,
+  DataAnalysis,
+  Link,
+  Monitor,
+  QuestionFilled,
+} from "@element-plus/icons-vue";
 import AgentThinking from "../BrandResearch/components/AgentThinking.vue";
 import useTaskPolling from "../../hooks/useTaskPolling.js";
 import { getProjectStatus } from "../../utils/projectStatus.js";
 import { platformColor } from "../../utils/platformTheme.js";
+import { SENTIMENT_LABELS } from "../../utils/monitorConfig.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 import {
   executeOptimizeStrategy,
@@ -384,6 +416,16 @@ const form = reactive({
   content_suggestion: "",
 });
 const { polling, run: pollTask } = useTaskPolling();
+
+/** 项目状态（completed 显示监测完成） */
+const projectStatusInfo = computed(() => {
+  const info = getProjectStatus(project.value?.project_status);
+  if (!info) return null;
+  if (project.value.project_status === "completed") {
+    return { ...info, text: "监测完成" };
+  }
+  return info;
+});
 
 const round = computed(() => project.value?.round || null);
 const strategy = computed(() => project.value?.strategy || null);
@@ -571,12 +613,12 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   gap: 6px 12px;
   margin: 0;
   color: var(--geo-text-sub);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .detail-meta strong {
   color: #1e293b;
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
@@ -587,7 +629,7 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   border-radius: 10px;
   background: #fff;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
 }
 
 .panel-card {
@@ -595,6 +637,29 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 12px;
   background: #fff;
+}
+
+.source-panel .field {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f9fe;
+}
+
+.source-panel .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.source-panel .field-label .el-icon {
+  color: var(--geo-color-primary);
+  font-size: var(--geo-font-size-base);
+}
+
+.source-panel .field-text.quote {
+  background: #eef3ff;
 }
 
 .panel-head {
@@ -609,7 +674,7 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
 
 .panel-head strong {
   color: var(--el-text-color-primary);
-  font-size: 15px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -617,7 +682,7 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
 .panel-status {
   flex: 0 0 auto;
   color: var(--el-color-success);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .field-grid {
@@ -639,14 +704,14 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
 
 .field-label {
   color: var(--geo-text-sub);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   font-weight: 600;
 }
 
 .field-text {
   margin: 0;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--geo-font-size-base);
   line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -680,27 +745,28 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
 .result-flag {
   padding: 0 7px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
 
-.result-flag--yes {
+.result-flag--yes,
+.result-flag--positive {
   background: var(--el-color-success-light-9);
   color: var(--el-color-success);
 }
 
-.result-flag--no {
+.result-flag--no,
+.result-flag--negative {
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
 }
 
-.result-flag--info {
-  background: #eef4ff;
-  color: #2f6bff;
+.result-flag--neutral {
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
 }
 
-.result-flag--muted {
-  background: var(--el-fill-color-light);
+.text-muted {
   color: var(--el-text-color-secondary);
 }
 
@@ -710,7 +776,7 @@ watch(() => [props.projectId, props.strategyId, props.roundId], load, {
   border-radius: 8px;
   background: var(--el-fill-color-lighter);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .card-actions {

@@ -3,13 +3,13 @@
     <div class="header-container">
       <div class="header-brand">
         <h1 class="header-title">
-          {{ isDetail ? "优化策略详情" : "优化策略项目" }}
+          {{ isDetail ? "优化计划详情" : "优化计划" }}
         </h1>
         <p class="header-desc">
           {{
             isDetail
               ? "按来源监测结果生成策略草案，确认计划后执行并生成内容。"
-              : "查看已创建的优化项目，可按项目名称、品牌、状态和创建时间筛选。"
+              : "查看已创建的优化计划，可按项目名称、品牌、状态和创建时间筛选。"
           }}
         </p>
       </div>
@@ -24,7 +24,7 @@
           v-else
           :icon="Tickets"
           @click="openProjects"
-          >品牌项目记录</ElButton
+          >品牌项目</ElButton
         >
       </div>
     </div>
@@ -129,7 +129,7 @@
         <ElTable
           :data="projects"
           row-key="project_id"
-          empty-text="没有符合条件的优化项目。"
+          empty-text="没有符合条件的优化计划。"
         >
           <ElTableColumn
             label="序号"
@@ -380,7 +380,7 @@ const buildParams = () => {
 };
 
 /**
- * 查询优化策略项目列表。
+ * 查询优化计划列表。
  * @returns {Promise<void>} 无返回值。
  */
 const loadProjects = () => {
@@ -392,7 +392,7 @@ const loadProjects = () => {
     .then((resData) => {
       if (currentRequestId !== requestId) return;
       if (resData.code !== 200) {
-        listError.value = resData.message || "优化项目加载失败，请重试。";
+        listError.value = resData.message || "优化计划加载失败，请重试。";
         return;
       }
       const { lists = [], page_info = {} } = resData.data || {};
@@ -403,7 +403,7 @@ const loadProjects = () => {
     })
     .catch(() => {
       if (currentRequestId === requestId)
-        listError.value = "优化项目加载失败，请重试。";
+        listError.value = "优化计划加载失败，请重试。";
     })
     .finally(() => {
       if (currentRequestId === requestId) listLoading.value = false;
@@ -433,8 +433,8 @@ const handleReset = () => {
 };
 
 /**
- * 进入优化策略详情，未生成策略时进入创建流程。
- * @param {Object} row 优化项目。
+ * 进入优化计划详情，未生成策略时进入创建流程。
+ * @param {Object} row 优化计划。
  * @returns {void}
  */
 const openStrategy = (row) => {
@@ -444,8 +444,8 @@ const openStrategy = (row) => {
 };
 
 /**
- * 打开来源品牌项目记录。
- * @param {Object} row 优化项目。
+ * 打开来源品牌项目。
+ * @param {Object} row 优化计划。
  * @returns {void}
  */
 const openProject = (row) => {
@@ -453,7 +453,7 @@ const openProject = (row) => {
 };
 
 /**
- * 返回优化项目列表。
+ * 返回优化计划列表。
  * @returns {void}
  */
 const backToList = () => {
@@ -461,7 +461,7 @@ const backToList = () => {
 };
 
 /**
- * 打开品牌项目记录列表。
+ * 打开品牌项目列表。
  * @returns {void}
  */
 const openProjects = () => {
@@ -469,15 +469,15 @@ const openProjects = () => {
 };
 
 /**
- * 删除优化项目，确认后提交并刷新列表。
- * @param {Object} row 优化项目。
+ * 删除优化计划，确认后提交并刷新列表。
+ * @param {Object} row 优化计划。
  * @returns {void}
  */
 const handleDelete = (row) => {
   if (deletingId.value) return;
   ElMessageBox.confirm(
     `删除后该项目的优化计划与生成内容不可恢复，是否删除“${row.project_name}”？`,
-    "删除优化项目",
+    "删除优化计划",
     {
       confirmButtonText: "确认删除",
       cancelButtonText: "取消",
@@ -492,7 +492,7 @@ const handleDelete = (row) => {
             ElMessage.error(resData.message || "删除失败，请重试。");
             return null;
           }
-          ElMessage.success("优化项目已删除。");
+          ElMessage.success("优化计划已删除。");
           if (projects.value.length === 1 && pageInfo.page > 1)
             pageInfo.page -= 1;
           return loadProjects();
@@ -556,7 +556,7 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   background: #eef4ff;
   color: #2f6bff;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
 </style>

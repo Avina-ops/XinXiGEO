@@ -3,13 +3,13 @@
     <div class="header-container">
       <div class="header-brand">
         <h1 class="header-title">
-          {{ isDetail ? "项目记录详情" : "品牌项目记录" }}
+          {{ isDetail ? "品牌项目详情" : "品牌项目" }}
         </h1>
         <p class="header-desc">
           {{
             isDetail
-              ? "按品牌调研、监控配置、监测轮次三个步骤回看项目数据。"
-              : "查看已创建的品牌监控项目，可按项目名称、状态和创建时间筛选。"
+              ? "按品牌调研、监测配置、监测轮次三个步骤回看项目数据。"
+              : "查看已创建的品牌监测项目，可按项目名称、状态和创建时间筛选。"
           }}
         </p>
       </div>
@@ -18,8 +18,9 @@
           v-if="isDetail"
           :icon="Back"
           @click="backToList"
-          >返回项目列表</ElButton
         >
+          返回项目列表
+        </ElButton>
         <ElButton
           v-else
           type="primary"
@@ -162,7 +163,7 @@
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="监控周期"
+            label="监测周期"
             width="200"
             align="center"
           >
@@ -327,7 +328,7 @@ const buildParams = () => {
 };
 
 /**
- * 查询品牌项目记录列表。
+ * 查询品牌项目列表。
  * @returns {Promise<void>} 无返回值。
  */
 const loadProjects = () => {
@@ -396,7 +397,7 @@ const backToList = () => {
 };
 
 /**
- * 前往创建品牌项目页面。
+ * 前往新建品牌项目页面。
  * @returns {void}
  */
 const goCreate = () => {
@@ -489,7 +490,7 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   background: #eef4ff;
   color: #2f6bff;
-  font-size: 12px;
+  font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
 </style>
