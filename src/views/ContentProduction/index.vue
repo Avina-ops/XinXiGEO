@@ -1,11 +1,24 @@
 <template>
-  <section class="article-page" v-loading="loading">
+  <section
+    class="article-page"
+    v-loading="loading"
+  >
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>AI 内容生产</h1>
-        <p>{{ selected ? "优化计划执行后生成的文章草稿，可预览内容并回溯来源策略。" : "查看优化项目执行计划后生成的文章草稿。" }}</p>
+        <p>
+          {{
+            selected
+              ? "优化计划执行后生成的文章草稿，可预览内容并回溯来源策略。"
+              : "查看优化项目执行计划后生成的文章草稿。"
+          }}
+        </p>
       </div>
-      <ElButton v-if="detailRequested" class="ghost-btn" @click="router.push('/content-production')">
+      <ElButton
+        v-if="detailRequested"
+        class="ghost-btn"
+        @click="router.push('/content-production')"
+      >
         <ElIcon>
           <Back />
         </ElIcon>
@@ -13,15 +26,28 @@
       </ElButton>
     </header>
 
-    <p v-if="error" class="error-bar" role="alert">
+    <p
+      v-if="error"
+      class="error-bar"
+      role="alert"
+    >
       <ElIcon>
         <WarningFilled />
       </ElIcon>
       <span>{{ error }}</span>
-      <ElButton link type="primary" @click="load">重试</ElButton>
+      <ElButton
+        link
+        type="primary"
+        @click="load"
+      >
+        重试
+      </ElButton>
     </p>
 
-    <article v-if="selected" class="panel-card">
+    <article
+      v-if="selected"
+      class="panel-card"
+    >
       <header class="card-head">
         <span class="card-title">
           <ElIcon class="card-title__icon">
@@ -50,36 +76,80 @@
           </ElIcon>
           {{ selected.create_at || "暂无生成时间" }}
         </span>
-        <span v-if="selected.platform" class="platform-chip"
-          :style="{ '--platform-color': platformColor(selected.platform) }">
+        <span
+          v-if="selected.platform"
+          class="platform-chip"
+          :style="{ '--platform-color': platformColor(selected.platform) }"
+        >
           <span class="platform-chip__dot"></span>{{ selected.platform }}
         </span>
       </div>
 
-      <section v-for="(block, index) in articleBlocks" :key="index" class="block">
-        <h3 v-if="block.title" class="block-title">{{ block.title }}</h3>
+      <section
+        v-for="(block, index) in articleBlocks"
+        :key="index"
+        class="block"
+      >
+        <h3
+          v-if="block.title"
+          class="block-title"
+        >
+          {{ block.title }}
+        </h3>
         <p class="article-text">{{ block.text }}</p>
       </section>
 
       <section class="block">
         <h3 class="block-title">文章审核</h3>
-        <p v-if="selected.review">{{ selected.status }} · {{
-          selected.review.time }} {{ selected.review.comment }}</p>
-        <template v-if="selected.status !== '审核通过' && selected.status !== '已投放'">
-          <ElInput v-model="reviewComment" type="textarea" :rows="2" placeholder="填写审核意见（选填）" />
+        <p v-if="selected.review">
+          {{ selected.status }} · {{ selected.review.time }}
+          {{ selected.review.comment }}
+        </p>
+        <template
+          v-if="selected.status !== '审核通过' && selected.status !== '已投放'"
+        >
+          <ElInput
+            v-model="reviewComment"
+            type="textarea"
+            :rows="2"
+            placeholder="填写审核意见（选填）"
+          />
           <div class="review-actions">
-            <ElButton :disabled="saving" @click="review('rejected')">审核不通过</ElButton>
-            <ElButton type="primary" :loading="saving" @click="review('approved')">审核通过</ElButton>
+            <ElButton
+              :disabled="saving"
+              @click="review('rejected')"
+              >审核不通过</ElButton
+            >
+            <ElButton
+              type="primary"
+              :loading="saving"
+              @click="review('approved')"
+              >审核通过</ElButton
+            >
           </div>
         </template>
       </section>
-      <section v-if="selected.status === '审核通过'" class="block">
+      <section
+        v-if="selected.status === '审核通过'"
+        class="block"
+      >
         <h3 class="block-title">媒体投放</h3>
-        <ElButton type="primary"
-          @click="router.push({ path: '/media-delivery', query: { article: selected.article_id } })">
-          选择投放媒体</ElButton>
+        <ElButton
+          type="primary"
+          @click="
+            router.push({
+              path: '/media-delivery',
+              query: { article: selected.article_id },
+            })
+          "
+        >
+          选择投放媒体</ElButton
+        >
       </section>
-      <section v-if="selected.delivery" class="block">
+      <section
+        v-if="selected.delivery"
+        class="block"
+      >
         <h3 class="block-title">投放记录</h3>
         <p>{{ selected.delivery.status }} · {{ selected.delivery.time }}</p>
         <p>投放平台：{{ selected.delivery.platforms.join("、") }}</p>
@@ -110,13 +180,22 @@
           </div>
 
           <ul class="cite-list">
-            <li v-for="row in citation.platforms" :key="row.platform" class="cite-row">
+            <li
+              v-for="row in citation.platforms"
+              :key="row.platform"
+              class="cite-row"
+            >
               <div class="cite-row__head">
-                <span class="platform-chip" :style="{ '--platform-color': platformColor(row.platform) }">
+                <span
+                  class="platform-chip"
+                  :style="{ '--platform-color': platformColor(row.platform) }"
+                >
                   <span class="platform-chip__dot"></span>{{ row.platform }}
                 </span>
                 <span class="cite-row__count">{{ row.citations }} 次引用</span>
-                <span class="cite-row__meta">提及 {{ row.mentions }} 次 · 最近 {{ row.lastAt }}</span>
+                <span class="cite-row__meta"
+                  >提及 {{ row.mentions }} 次 · 最近 {{ row.lastAt }}</span
+                >
               </div>
               <span class="cite-bar">
                 <i :style="{ width: citeWidth(row.citations) }"></i>
@@ -125,19 +204,33 @@
           </ul>
         </template>
 
-        <p v-else-if="citation" class="cite-empty">
+        <p
+          v-else-if="citation"
+          class="cite-empty"
+        >
           文章完成媒体投放后，才会开始统计各 AI 平台对本文的引用次数。
         </p>
       </section>
 
       <footer class="card-actions">
-        <ElButton type="primary" @click="openStrategy">查看来源策略</ElButton>
+        <ElButton
+          type="primary"
+          @click="openStrategy"
+          >查看来源策略</ElButton
+        >
       </footer>
     </article>
 
     <template v-else>
-      <div v-if="articles.length" class="article-list">
-        <article v-for="item in articles" :key="item.article_id" class="panel-card article-item">
+      <div
+        v-if="articles.length"
+        class="article-list"
+      >
+        <article
+          v-for="item in articles"
+          :key="item.article_id"
+          class="panel-card article-item"
+        >
           <header class="card-head">
             <span class="card-title">
               <ElIcon class="card-title__icon">
@@ -166,7 +259,10 @@
               </ElIcon>
               {{ item.create_at || "暂无生成时间" }}
             </span>
-            <span v-if="item.citation.tracked" class="cite-badge">
+            <span
+              v-if="item.citation.tracked"
+              class="cite-badge"
+            >
               <ElIcon>
                 <TrendCharts />
               </ElIcon>
@@ -177,16 +273,29 @@
           <p class="item-excerpt">{{ item.excerpt || "暂无正文。" }}</p>
 
           <footer class="card-actions">
-            <ElButton type="primary" @click="openArticle(item)">查看详情</ElButton>
+            <ElButton
+              type="primary"
+              @click="openArticle(item)"
+              >查看详情</ElButton
+            >
           </footer>
         </article>
       </div>
 
-      <div v-else-if="!loading && !error" class="empty-state">
+      <div
+        v-else-if="!loading && !error"
+        class="empty-state"
+      >
         <ElIcon>
           <Files />
         </ElIcon>
-        <p>{{ detailRequested ? "未找到文章，可能尚未生成完成。" : "暂无文章，请先在优化策略中执行计划并生成文章。" }}</p>
+        <p>
+          {{
+            detailRequested
+              ? "未找到文章，可能尚未生成完成。"
+              : "暂无文章，请先在优化策略中执行计划并生成文章。"
+          }}
+        </p>
       </div>
     </template>
   </section>
@@ -206,7 +315,12 @@ import {
   TrendCharts,
   WarningFilled,
 } from "@element-plus/icons-vue";
-import { getArticleList, getArticleDetail, getArticleCitationStats, reviewArticle } from "../../apis/content.js";
+import {
+  getArticleList,
+  getArticleDetail,
+  getArticleCitationStats,
+  reviewArticle,
+} from "../../apis/content.js";
 import { platformColor } from "../../utils/platformTheme.js";
 
 /** 文章正文中可识别的小标题，用于把纯文本拆成分区。 */
@@ -222,11 +336,14 @@ const error = ref("");
 const saving = ref(false);
 const reviewComment = ref("");
 const articleBlocks = computed(() => parseArticle(selected.value?.body));
-const detailRequested = computed(() => Boolean(route.query.article || route.query.strategy));
+const detailRequested = computed(() =>
+  Boolean(route.query.article || route.query.strategy),
+);
 let requestId = 0;
 
 function dataOf(response) {
-  if (response.code !== 200) throw new Error(response.message || "请求失败，请重试。");
+  if (response.code !== 200)
+    throw new Error(response.message || "请求失败，请重试。");
   return response.data;
 }
 
@@ -237,45 +354,75 @@ function load() {
   selected.value = null;
   citation.value = null;
   articles.value = [];
-  const params = { article_id: route.query.article, project_id: route.query.project, strategy_id: route.query.strategy };
-  const request = detailRequested.value ? getArticleDetail(params) : getArticleList();
-  return request.then(dataOf).then(data => {
-    if (id !== requestId) return;
-    if (!detailRequested.value) {
-      articles.value = data.lists;
-      return;
-    }
-    selected.value = data;
-    if (data) return getArticleCitationStats({ article_id: data.article_id }).then(dataOf).then(stats => {
-      if (id === requestId) citation.value = stats;
+  const params = {
+    article_id: route.query.article,
+    project_id: route.query.project,
+    strategy_id: route.query.strategy,
+  };
+  const request = detailRequested.value
+    ? getArticleDetail(params)
+    : getArticleList();
+  return request
+    .then(dataOf)
+    .then((data) => {
+      if (id !== requestId) return;
+      if (!detailRequested.value) {
+        articles.value = data.lists;
+        return;
+      }
+      selected.value = data;
+      if (data)
+        return getArticleCitationStats({ article_id: data.article_id })
+          .then(dataOf)
+          .then((stats) => {
+            if (id === requestId) citation.value = stats;
+          });
+    })
+    .catch((cause) => {
+      if (id === requestId)
+        error.value = cause.message || "文章读取失败，请重试。";
+    })
+    .finally(() => {
+      if (id === requestId) loading.value = false;
     });
-  }).catch(cause => {
-    if (id === requestId) error.value = cause.message || "文章读取失败，请重试。";
-  }).finally(() => {
-    if (id === requestId) loading.value = false;
-  });
 }
 
 function review(decision) {
   if (saving.value || !selected.value) return;
   const id = requestId;
   saving.value = true;
-  return reviewArticle({ article_id: selected.value.article_id, decision, comment: reviewComment.value })
-    .then(dataOf).then(article => {
+  return reviewArticle({
+    article_id: selected.value.article_id,
+    decision,
+    comment: reviewComment.value,
+  })
+    .then(dataOf)
+    .then((article) => {
       if (id !== requestId) return;
       selected.value = article;
       reviewComment.value = "";
       ElMessage.success(article.status);
-    }).catch(cause => {
-      if (id === requestId) ElMessage.error(cause.message || "审核失败，请重试。");
-    }).finally(() => { saving.value = false; });
+    })
+    .catch((cause) => {
+      if (id === requestId)
+        ElMessage.error(cause.message || "审核失败，请重试。");
+    })
+    .finally(() => {
+      saving.value = false;
+    });
 }
 
-watch(() => route.fullPath, () => {
-  reviewComment.value = "";
-  load();
-}, { immediate: true });
-onBeforeUnmount(() => { requestId++; });
+watch(
+  () => route.fullPath,
+  () => {
+    reviewComment.value = "";
+    load();
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  requestId++;
+});
 
 /**
  * 计算引用条形图宽度，按当前最高引用次数等比缩放。
@@ -284,7 +431,7 @@ onBeforeUnmount(() => { requestId++; });
  */
 function citeWidth(citations) {
   const rows = citation.value?.platforms || [];
-  const max = Math.max(1, ...rows.map(row => row.citations));
+  const max = Math.max(1, ...rows.map((row) => row.citations));
   return `${Math.max(8, Math.round((citations / max) * 100))}%`;
 }
 /**
@@ -306,7 +453,10 @@ function parseArticle(body) {
 }
 
 function openArticle(item) {
-  router.push({ path: "/content-production", query: { article: item.article_id } });
+  router.push({
+    path: "/content-production",
+    query: { article: item.article_id },
+  });
 }
 
 /**
@@ -316,22 +466,16 @@ function openArticle(item) {
 function openStrategy() {
   router.push({
     path: "/optimization",
-    query: { project: selected.value.project_id, strategy: selected.value.strategy_id },
+    query: {
+      project: selected.value.project_id,
+      strategy: selected.value.strategy_id,
+    },
   });
 }
-
-
 </script>
 
 <style scoped>
 .article-page {
-  --el-color-primary: #2f6bff;
-  --el-color-primary-light-3: #6f97ff;
-  --el-color-primary-light-5: #97b4ff;
-  --el-color-primary-light-7: #bfd0ff;
-  --el-color-primary-light-8: #d6e2ff;
-  --el-color-primary-light-9: #eef4ff;
-  --el-color-primary-dark-2: #2456cc;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -415,7 +559,9 @@ function openStrategy() {
   border-radius: 14px;
   background: #fff;
   box-sizing: border-box;
-  box-shadow: 0 8px 28px rgb(23 43 99 / 4%), 0 1px 3px rgb(23 43 99 / 3%);
+  box-shadow:
+    0 8px 28px rgb(23 43 99 / 4%),
+    0 1px 3px rgb(23 43 99 / 3%);
 }
 
 .card-head {

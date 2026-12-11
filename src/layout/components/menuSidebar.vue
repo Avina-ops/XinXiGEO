@@ -1,6 +1,9 @@
 <template>
-  <div :class="['sidebar-container', isCollapse ? 'no-logo' : 'has-logo']">
-    <ElScrollbar wrap-class="scrollbar-wrapper" class="pc">
+  <div class="sidebar-container">
+    <ElScrollbar
+      wrap-class="scrollbar-wrapper"
+      class="pc"
+    >
       <ElMenu
         unique-opened
         router
@@ -11,7 +14,10 @@
         popper-effect="light"
         class="outer-most select-none"
       >
-        <template v-for="item in menuLists" :key="item.menu_id">
+        <template
+          v-for="item in menuLists"
+          :key="item.menu_id"
+        >
           <ElMenuItem
             v-if="!item.children?.length && item.is_visible"
             :index="item.path"
@@ -63,13 +69,20 @@ import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ElScrollbar, ElMenu, ElMenuItem, ElSubMenu } from "element-plus";
 import { menuLists } from "../../stores/modules/menu.js";
-import { sidebarCollapsed, toggleSidebar } from "../../stores/modules/layout.js";
+import {
+  sidebarCollapsed,
+  toggleSidebar,
+} from "../../stores/modules/layout.js";
 
 const route = useRoute();
 const isCollapse = computed(() => sidebarCollapsed.value);
 const defaultActive = ref(route.path);
 
-watch(() => route.path, (path) => {
-  defaultActive.value = path;
-}, { immediate: true });
+watch(
+  () => route.path,
+  (path) => {
+    defaultActive.value = path;
+  },
+  { immediate: true },
+);
 </script>

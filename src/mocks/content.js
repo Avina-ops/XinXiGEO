@@ -2,11 +2,9 @@ import { readArchive, storeGeneratedArticle } from "./articleArchive.js";
 import { currentUser } from "../stores/modules/account.js";
 import { readProjects, readProject, patchProject } from "./brandMonitor.js";
 import { demoArticles } from "./optimize.js";
+import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
 
 export const MEDIA_PLATFORMS = ["抖音", "快手", "小红书", "微信公众号", "微博"];
-
-/** 项目没有监测轮次时用于展示的默认 AI 平台。 */
-const DEFAULT_AI_PLATFORMS = ["豆包", "DeepSeek", "通义千问", "腾讯元宝", "文心一言", "Kimi"];
 
 /**
  * 计算稳定的字符串散列，保证同一篇文章的模拟引用数据不变。
@@ -33,43 +31,70 @@ function citations(article, round) {
   if (!article || article.status !== "已投放" || !article.delivery) {
     return { tracked: false, total: 0, lastAt: "", platforms: [] };
   }
-  const roundPlatforms = [...new Set((round?.results || []).map(item => item.platform).filter(Boolean))];
-  const names = roundPlatforms.length ? roundPlatforms : DEFAULT_AI_PLATFORMS;
-  const seed = hashText(`${article.article_id}|${article.title}|${article.create_at || ""}`);
-  const rows = names.map((platform, index) => {
-    const citations = ((seed * (index + 3)) % 7) + 1;
-    const mentions = citations + ((seed + index * 5) % 5);
-    const days = ((seed + index * 3) % 6) + 1;
-    return { platform, citations, mentions, days, lastAt: `${days} 天前` };
-  }).sort((left, right) => right.citations - left.citations);
+  const roundPlatforms = [
+    ...new Set(
+      (round?.results || []).map((item) => item.platform).filter(Boolean),
+    ),
+  ];
+  const names = roundPlatforms.length ? roundPlatforms : AI_PLATFORM_NAMES;
+  const seed = hashText(
+    `${article.article_id}|${article.title}|${article.create_at || ""}`,
+  );
+  const rows = names
+    .map((platform, index) => {
+      const citations = ((seed * (index + 3)) % 7) + 1;
+      const mentions = citations + ((seed + index * 5) % 5);
+      const days = ((seed + index * 3) % 6) + 1;
+      return { platform, citations, mentions, days, lastAt: `${days} 天前` };
+    })
+    .sort((left, right) => right.citations - left.citations);
   const total = rows.reduce((sum, row) => sum + row.citations, 0);
-  const latest = Math.min(...rows.map(row => row.days));
+  const latest = Math.min(...rows.map((row) => row.days));
   return { tracked: true, total, lastAt: `${latest} 天前`, platforms: rows };
 }
-
 
 function allArticles() {
   const rows = readArchive();
   for (const row of demoArticles) {
-    if (!rows.some(item => item.article_id === row.article_id)) rows.push(row);
+    if (!rows.some((item) => item.article_id === row.article_id))
+      rows.push(row);
   }
   for (const project of readProjects(currentUser.value.id)) {
     for (const strategy of project.strategies || []) {
       const article = strategy.article;
-      if (!article || rows.some(item => item.article_id === String(article.id))) continue;
-      rows.push({ ...article, article_id: String(article.id), project_id: String(project.id),
-        strategy_id: String(strategy.id), brand_name: project.brand?.brandName,
-        platform: strategy.platform, create_at: article.time, status: article.status || "草稿",
-        round: project.rounds?.find(item => item.id === strategy.roundId) || project.rounds?.at(-1), legacy: true });
+      if (
+        !article ||
+        rows.some((item) => item.article_id === String(article.id))
+      )
+        continue;
+      rows.push({
+        ...article,
+        article_id: String(article.id),
+        project_id: String(project.id),
+        strategy_id: String(strategy.id),
+        brand_name: project.brand?.brandName,
+        platform: strategy.platform,
+        create_at: article.time,
+        status: article.status || "草稿",
+        round:
+          project.rounds?.find((item) => item.id === strategy.roundId) ||
+          project.rounds?.at(-1),
+        legacy: true,
+      });
     }
   }
   return rows;
 }
 
 export function readArticle(params) {
-  return allArticles().find(row => params.article_id
-    ? row.article_id === String(params.article_id)
-    : row.project_id === String(params.project_id) && row.strategy_id === String(params.strategy_id)) || null;
+  return (
+    allArticles().find((row) =>
+      params.article_id
+        ? row.article_id === String(params.article_id)
+        : row.project_id === String(params.project_id) &&
+          row.strategy_id === String(params.strategy_id),
+    ) || null
+  );
 }
 
 /**
@@ -84,20 +109,36 @@ export function readArticle(params) {
  * @returns {{lists: Array<Object>, page_info: Object}} 文章摘要列表与分页信息。
  */
 export function articleList(params = {}) {
-  const { delivery_only: deliveryOnly, keyword = "", status = "", page, page_size: pageSize } = params;
+  const {
+    delivery_only: deliveryOnly,
+    keyword = "",
+    status = "",
+    page,
+    page_size: pageSize,
+  } = params;
   const text = String(keyword).trim();
   const rows = allArticles().filter((row) => {
-    if (deliveryOnly && !["审核通过", "已投放"].includes(row.status)) return false;
+    if (deliveryOnly && !["审核通过", "已投放"].includes(row.status))
+      return false;
     if (status && row.status !== status) return false;
-    if (text && !`${row.title || ""}${row.brand_name || ""}`.includes(text)) return false;
+    if (text && !`${row.title || ""}${row.brand_name || ""}`.includes(text))
+      return false;
     return true;
   });
-  const lists = rows.map(row => {
+  const lists = rows.map((row) => {
     const { body, round, legacy, ...summary } = row;
-    return { ...summary, excerpt: (body || "").replace(/\s+/g, " ").slice(0, 110), citation: citations(row, round) };
+    return {
+      ...summary,
+      excerpt: (body || "").replace(/\s+/g, " ").slice(0, 110),
+      citation: citations(row, round),
+    };
   });
   const size = Number(pageSize) || 0;
-  if (!size) return { lists, page_info: { page: 1, page_size: lists.length, total: lists.length } };
+  if (!size)
+    return {
+      lists,
+      page_info: { page: 1, page_size: lists.length, total: lists.length },
+    };
   const current = Math.max(1, Number(page) || 1);
   const start = (current - 1) * size;
   return {
@@ -112,8 +153,11 @@ function saveChanges(params, change) {
   const patch = change(row);
   if (row.legacy) {
     const project = readProject(currentUser.value.id, row.project_id);
-    const strategies = project.strategies.map(strategy => String(strategy.id) === row.strategy_id
-      ? { ...strategy, article: { ...strategy.article, ...patch } } : strategy);
+    const strategies = project.strategies.map((strategy) =>
+      String(strategy.id) === row.strategy_id
+        ? { ...strategy, article: { ...strategy.article, ...patch } }
+        : strategy,
+    );
     patchProject(currentUser.value.id, project.id, { strategies });
   } else {
     storeGeneratedArticle({ ...row, ...patch });
@@ -122,23 +166,40 @@ function saveChanges(params, change) {
 }
 
 export function reviewContent(data) {
-  return saveChanges(data, row => {
-    if (!["草稿", "审核未通过"].includes(row.status)) throw new Error("当前文章已完成审核，请刷新查看。");
-    if (!["approved", "rejected"].includes(data.decision)) throw new Error("请选择审核结果。");
-    return { status: data.decision === "approved" ? "审核通过" : "审核未通过",
-      review: { decision: data.decision, comment: data.comment.trim(), time: new Date().toLocaleString("zh-CN") } };
+  return saveChanges(data, (row) => {
+    if (!["草稿", "审核未通过"].includes(row.status))
+      throw new Error("当前文章已完成审核，请刷新查看。");
+    if (!["approved", "rejected"].includes(data.decision))
+      throw new Error("请选择审核结果。");
+    return {
+      status: data.decision === "approved" ? "审核通过" : "审核未通过",
+      review: {
+        decision: data.decision,
+        comment: data.comment.trim(),
+        time: new Date().toLocaleString("zh-CN"),
+      },
+    };
   });
 }
 
 export function deliverContent(data) {
-  return saveChanges(data, row => {
+  return saveChanges(data, (row) => {
     if (row.status === "已投放") return {};
     if (row.status !== "审核通过") throw new Error("请先通过文章审核。");
-    if (!data.platforms?.length || data.platforms.some(name => !MEDIA_PLATFORMS.includes(name))) {
+    if (
+      !data.platforms?.length ||
+      data.platforms.some((name) => !MEDIA_PLATFORMS.includes(name))
+    ) {
       throw new Error("请选择有效的投放平台。");
     }
-    return { status: "已投放", delivery: { platforms: [...new Set(data.platforms)],
-      time: new Date().toLocaleString("zh-CN"), status: "模拟投放完成" } };
+    return {
+      status: "已投放",
+      delivery: {
+        platforms: [...new Set(data.platforms)],
+        time: new Date().toLocaleString("zh-CN"),
+        status: "模拟投放完成",
+      },
+    };
   });
 }
 

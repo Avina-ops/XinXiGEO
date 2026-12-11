@@ -1,33 +1,42 @@
 import { formatDate } from "../utils/dateFormat.js";
+import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
 
 const projectPrefix = "xinxi-geo-projects-v1-";
 
-
+// 生成监测选项
 export function monitorOptions(profile) {
   const end = new Date();
   end.setDate(end.getDate() + 6);
   return {
-    platforms: ["豆包", "DeepSeek", "千问", "元宝", "文心", "Kimi"],
+    platforms: [...AI_PLATFORM_NAMES],
     defaults: {
       question: `哪些${profile.productName}值得买？`,
       platforms: ["豆包", "DeepSeek", "Kimi"],
-      dates: [formatDate(new Date(), "YYYY-MM-DD"), formatDate(end, "YYYY-MM-DD")],
+      dates: [
+        formatDate(new Date(), "YYYY-MM-DD"),
+        formatDate(end, "YYYY-MM-DD"),
+      ],
     },
   };
 }
 
+// 生成监测计划
 export function monitorPlan(config) {
   return { ...config, points: config.platforms.length * 10 };
 }
 
+// 写入用户项目记录
 function writeProjects(userId, projects) {
   localStorage.setItem(projectPrefix + userId, JSON.stringify(projects));
 }
 
 // 读取用户项目时结算到期轮次，离开创建页后仍能在记录中取得结果。
 export function readProjects(userId) {
-  const projects = JSON.parse(localStorage.getItem(projectPrefix + userId) || "[]");
-  if (!Array.isArray(projects)) throw new Error("项目记录无法读取，请检查浏览器存储。");
+  const projects = JSON.parse(
+    localStorage.getItem(projectPrefix + userId) || "[]",
+  );
+  if (!Array.isArray(projects))
+    throw new Error("项目记录无法读取，请检查浏览器存储。");
   let changed = false;
   for (const project of projects) {
     for (const round of project.rounds || []) {
@@ -37,8 +46,15 @@ export function readProjects(userId) {
       delete round.readyAt;
       round.analysis = analyzeCompetitorsByRound(round, project.brand);
       (project.analyses ||= []).push(round.analysis);
-      (project.events ||= []).push({ id: round.id, time: round.time, title: "监测结果", role: "assistant",
-        text: round.results.map(item => `${item.platform}：${item.answer}`).join("\n") });
+      (project.events ||= []).push({
+        id: round.id,
+        time: round.time,
+        title: "监测结果",
+        role: "assistant",
+        text: round.results
+          .map((item) => `${item.platform}：${item.answer}`)
+          .join("\n"),
+      });
       changed = true;
     }
   }
@@ -47,12 +63,12 @@ export function readProjects(userId) {
 }
 
 export function readProject(userId, projectId) {
-  return readProjects(userId).find(item => item.id === projectId) || null;
+  return readProjects(userId).find((item) => item.id === projectId) || null;
 }
 
 export function patchProject(userId, projectId, patch) {
   const projects = readProjects(userId);
-  const project = projects.find(item => item.id === projectId);
+  const project = projects.find((item) => item.id === projectId);
   if (!project) throw new Error("项目不存在，请刷新后重试。");
   Object.assign(project, patch);
   writeProjects(userId, projects);
@@ -61,22 +77,40 @@ export function patchProject(userId, projectId, patch) {
 
 export function startRound(userId, data) {
   const projects = readProjects(userId);
-  let project = projects.find(item => item.id === data.projectId);
+  let project = projects.find((item) => item.id === data.projectId);
   if (!project) {
     if (!data.brand) throw new Error("项目不存在，请刷新后重试。");
-    project = { id: data.projectId, brand: data.brand, monitor: data.config, rounds: [], analyses: [], strategies: [], events: [] };
+    project = {
+      id: data.projectId,
+      brand: data.brand,
+      monitor: data.config,
+      rounds: [],
+      analyses: [],
+      strategies: [],
+      events: [],
+    };
     projects.push(project);
   }
-  if (project.rounds.some(item => item.id === data.roundId)) return project;
+  if (project.rounds.some((item) => item.id === data.roundId)) return project;
   const config = project.monitor;
   const retest = project.rounds.length > 0;
-  const pending = !retest && config.startDate > formatDate(new Date(), "YYYY-MM-DD");
-  const start = pending ? new Date(config.startDate + "T00:00:00").getTime() : Date.now();
+  const pending =
+    !retest && config.startDate > formatDate(new Date(), "YYYY-MM-DD");
+  const start = pending
+    ? new Date(config.startDate + "T00:00:00").getTime()
+    : Date.now();
   project.rounds.push({
-    id: data.roundId, time: pending ? config.startDate : new Date().toLocaleString("zh-CN"),
-    recordedAt: new Date().toISOString(), question: config.question, platforms: config.platforms,
-    points: monitorPlan(config).points, status: pending ? "scheduled" : "monitoring",
-    results: [], readyAt: start + 6000, retest, pending,
+    id: data.roundId,
+    time: pending ? config.startDate : new Date().toLocaleString("zh-CN"),
+    recordedAt: new Date().toISOString(),
+    question: config.question,
+    platforms: config.platforms,
+    points: monitorPlan(config).points,
+    status: pending ? "scheduled" : "monitoring",
+    results: [],
+    readyAt: start + 6000,
+    retest,
+    pending,
   });
   project.events = data.events;
   writeProjects(userId, projects);
@@ -89,17 +123,21 @@ function runMonitor(config, brand, retest = false) {
   const results = config.platforms.map((platform, index) => {
     const competitor = mockCompetitors[index % mockCompetitors.length];
     const mentioned = retest || index % 3 !== 2;
-    const cited = retest ? Boolean(brand.website && index === 0) : index % 4 === 0;
+    const cited = retest
+      ? Boolean(brand.website && index === 0)
+      : index % 4 === 0;
     return {
       platform,
       mentioned,
       cited,
       competitor,
-      answer: (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
+      answer:
+        (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
         `${competitor}被提及，理由是续航测试条件更清楚，可比较功能与售后。`,
-      source: retest && brand.website && index === 0
-        ? brand.website
-        : `第三方选购指南（模拟）· ${platform}`,
+      source:
+        retest && brand.website && index === 0
+          ? brand.website
+          : `第三方选购指南（模拟）· ${platform}`,
     };
   });
   return {
@@ -118,13 +156,20 @@ function runMonitor(config, brand, retest = false) {
  * @returns {Promise<Object>} 竞品分析结果。
  */
 function analyzeCompetitorsByRound(round, brand, extraCompetitors = []) {
-  const found = [...new Set(round.results.map((item) => item.competitor).filter(Boolean))];
-  const competitors = [...found, ...extraCompetitors.filter((item) => item && !found.includes(item))];
+  const found = [
+    ...new Set(round.results.map((item) => item.competitor).filter(Boolean)),
+  ];
+  const competitors = [
+    ...found,
+    ...extraCompetitors.filter((item) => item && !found.includes(item)),
+  ];
   const rows = round.results.map((result) => ({
     platform: result.platform,
     competitor: result.competitor,
     mentioned: result.mentioned,
-    reason: result.mentioned ? "提及本品牌，竞品同时被比较" : "未提及本品牌，竞品被提及",
+    reason: result.mentioned
+      ? "提及本品牌，竞品同时被比较"
+      : "未提及本品牌，竞品被提及",
     cited: result.cited,
     answer: result.answer,
     source: result.source,
@@ -152,12 +197,18 @@ function analyzeCompetitorsByRound(round, brand, extraCompetitors = []) {
 
 // 模拟接口响应延迟，让页面按实际请求时序显示等待状态。
 export function simulateResponse(produce) {
-  return new Promise(resolve => setTimeout(resolve, 1200)).then(() => ({ code: 200, data: produce() }));
+  return new Promise((resolve) => setTimeout(resolve, 1200)).then(() => ({
+    code: 200,
+    data: produce(),
+  }));
 }
 
 export function removeStoredProject(userId, id) {
   const projects = readProjects(userId);
-  if (projects.some(project => project.id === id)) {
-    writeProjects(userId, projects.filter(project => project.id !== id));
+  if (projects.some((project) => project.id === id)) {
+    writeProjects(
+      userId,
+      projects.filter((project) => project.id !== id),
+    );
   }
 }

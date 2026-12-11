@@ -1,7 +1,7 @@
 <template>
   <div class="layout-container">
     <HeadNavbar />
-    <div :class="['layout-content', isCollapse ? 'hideSidebar' : 'openSidebar']">
+    <div :class="['layout-content', { hideSidebar: isCollapse }]">
       <MenuSidebar />
       <div class="main-container">
         <TagsNavbar />
@@ -29,16 +29,23 @@ import HeadNavbar from "./components/headNavbar.vue";
 import MenuSidebar from "./components/menuSidebar.vue";
 import TagsNavbar from "./components/tagsNavbar.vue";
 import { sidebarCollapsed } from "../stores/modules/layout.js";
+import { useResponsiveSidebar } from "../hooks/useResponsiveSidebar.js";
 
 const route = useRoute();
 const scrollbarRef = ref(null);
 const isCollapse = computed(() => sidebarCollapsed.value);
 
-watch(() => route.fullPath, async () => {
-  await nextTick();
-  const wrap = scrollbarRef.value?.wrapRef;
-  if (wrap) wrap.scrollTop = 0;
-}, { immediate: true });
+useResponsiveSidebar();
+
+watch(
+  () => route.fullPath,
+  async () => {
+    await nextTick();
+    const wrap = scrollbarRef.value?.wrapRef;
+    if (wrap) wrap.scrollTop = 0;
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
@@ -47,18 +54,21 @@ watch(() => route.fullPath, async () => {
   flex-direction: column;
   width: 100%;
   height: 100vh;
-  min-width: 1440px;
 }
+
 .layout-content {
   width: 100%;
   height: calc(100vh - 48px);
 }
+
 .layout-main {
   height: calc(100vh - 82px);
 }
+
 .main-content {
   margin: var(--geo-page-margin);
 }
+
 :deep(.el-scrollbar) {
   height: 100%;
 }

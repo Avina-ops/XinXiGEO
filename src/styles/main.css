@@ -1,27 +1,30 @@
 :root {
+  /* 主色与主题 */
+  --geo-color-primary: #2f6bff;
+  --geo-theme-color: #000;
+  --geo-headline-color: #fff;
+  --geo-text-sub: #64748b;
+  --geo-text-tag: #94a3b8;
+  --geo-page-bg: #f9fafc;
+
+  /* Element Plus 主色，与系统主色保持一致 */
+  --el-color-primary: var(--geo-color-primary);
+  --el-color-primary-rgb: 47, 107, 255;
+
   /* 菜单 */
-  --geo-sub-menu-active-text: #2190ff;
   --geo-menu-bg: #fff;
   --geo-menu-hover: #eef4ff;
   --geo-menu-text: rgb(0 0 0 / 60%);
-  --geo-menu-title-hover: #2190ff;
-
-  /* 系统主题色 */
-  --geo-theme-color: #000;
-  --geo-theme-txt-color: #333;
-  --geo-text-sub: #64748b;
-  --geo-text-tag: #94a3b8;
-  --geo-headline-color: #fff;
-  --geo-color-primary: #409eff;
-  --geo-page-bg: #f9fafc;
+  --geo-sub-menu-active-text: var(--geo-color-primary);
+  --geo-menu-title-hover: var(--geo-color-primary);
 
   /* 布局 */
   --pure-transition-duration: 0.3s;
   --geo-sidebar-width: 210px;
   --geo-sidebar-collapsed-width: 54px;
   --pure-border-color: rgba(5, 5, 5, 0.06);
-  --geo-border-color: #e2e8f0;
   --geo-card-radius: 12px;
+  --geo-shadow-card: 0 2px 4px rgb(34 34 34 / 10%);
   --geo-padding: 16px;
   --geo-page-margin: 10px;
 }
@@ -47,9 +50,6 @@ body {
 /* 头部导航栏 */
 .layout-header {
   width: 100%;
-}
-.hideSidebar .sidebar-logo-container {
-  min-width: var(--geo-sidebar-collapsed-width);
 }
 
 /* 左侧菜单 */
@@ -220,7 +220,7 @@ body {
   overflow: hidden;
   border-radius: var(--geo-card-radius);
   background: #fff;
-  box-shadow: rgba(34, 34, 34, 0.1) 0 2px 4px 0;
+  box-shadow: var(--geo-shadow-card);
 }
 .list-container .el-table th.el-table__cell {
   background: #f7f9ff;
@@ -234,7 +234,7 @@ body {
   margin-bottom: 10px;
   border-radius: var(--geo-card-radius);
   background: #fff;
-  box-shadow: rgba(34, 34, 34, 0.1) 0 2px 4px 0;
+  box-shadow: var(--geo-shadow-card);
 }
 .search-container .el-form-item {
   margin-right: 16px;

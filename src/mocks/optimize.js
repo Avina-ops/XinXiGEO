@@ -1,4 +1,7 @@
-import { formatGeneratedArticle, storeGeneratedArticle } from "./articleArchive.js";
+import {
+  formatGeneratedArticle,
+  storeGeneratedArticle,
+} from "./articleArchive.js";
 import { projectPart } from "./projectRecords.js";
 
 /** 优化策略项目模拟数据，字段与后端列表、详情接口保持一致。 */
@@ -29,21 +32,24 @@ const optimizeProjects = [
           platform: "DeepSeek",
           mentioned: true,
           cited: true,
-          answer: "小米手环 9 标称典型续航 21 天，屏幕为 1.62 英寸 AMOLED；睡眠监测提供分期报告，可在应用内查看趋势。",
+          answer:
+            "小米手环 9 标称典型续航 21 天，屏幕为 1.62 英寸 AMOLED；睡眠监测提供分期报告，可在应用内查看趋势。",
           source: "https://www.mi.com/",
         },
         {
           platform: "豆包",
           mentioned: false,
           cited: false,
-          answer: "荣耀手环 9 续航约 14 天，健康监测功能完整，价格更友好，适合日常佩戴。",
+          answer:
+            "荣耀手环 9 续航约 14 天，健康监测功能完整，价格更友好，适合日常佩戴。",
           source: "第三方选购指南",
         },
         {
           platform: "Kimi",
           mentioned: true,
           cited: false,
-          answer: "Keep 手环 4 与运动课程联动紧密，小米手环 9 的优势在屏幕亮度与续航表现。",
+          answer:
+            "Keep 手环 4 与运动课程联动紧密，小米手环 9 的优势在屏幕亮度与续航表现。",
           source: "第三方测评汇总",
         },
       ],
@@ -52,14 +58,18 @@ const optimizeProjects = [
       strategy_id: 3041,
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platform: "豆包",
-      answer: "荣耀手环 9 续航约 14 天，健康监测功能完整，价格更友好，适合日常佩戴。",
+      answer:
+        "荣耀手环 9 续航约 14 天，健康监测功能完整，价格更友好，适合日常佩戴。",
       source: "第三方选购指南",
       goal: "让豆包在续航类提问中优先引用官网参数",
-      action: "在官网补齐续航测试条件、屏幕参数与睡眠算法说明，并同步更新电商详情页。",
+      action:
+        "在官网补齐续航测试条件、屏幕参数与睡眠算法说明，并同步更新电商详情页。",
       retest_metric: "豆包回答中提及品牌与引用官网的比例",
-      direction: "围绕用户真实提问完善官网资料，补齐可核实的产品参数与测试条件。",
+      direction:
+        "围绕用户真实提问完善官网资料，补齐可核实的产品参数与测试条件。",
       keywords: "小米手环 9、手环续航、睡眠监测手环",
-      content_suggestion: "围绕“小米手环 9 续航与睡眠监测”撰写产品说明与选购指南。",
+      content_suggestion:
+        "围绕“小米手环 9 续航与睡眠监测”撰写产品说明与选购指南。",
       status: "completed",
       create_at: "2026-12-01 14:12:00",
       article: {
@@ -92,27 +102,30 @@ const optimizeProjects = [
       round_no: 2,
       round_time: "2026-11-02 09:00:00",
       question: "做 GEO 优化应该选择哪家服务商？",
-      platforms: ["DeepSeek", "豆包", "元宝"],
+      platforms: ["DeepSeek", "豆包", "腾讯元宝"],
       results: [
         {
           platform: "DeepSeek",
           mentioned: true,
           cited: true,
-          answer: "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
+          answer:
+            "GEO 服务商可分为 SEO 转型团队与原生 GEO 平台两类。新熙 GEO 提供调研到复测的闭环，传统 SEO 团队在官网优化上经验更足。",
           source: "https://www.xinxi-geo.com/",
         },
         {
           platform: "豆包",
           mentioned: false,
           cited: false,
-          answer: "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
+          answer:
+            "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
           source: "行业观察文章",
         },
         {
-          platform: "元宝",
+          platform: "腾讯元宝",
           mentioned: true,
           cited: false,
-          answer: "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限。",
+          answer:
+            "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限。",
           source: "第三方评测",
         },
       ],
@@ -121,14 +134,17 @@ const optimizeProjects = [
       strategy_id: 3033,
       question: "做 GEO 优化应该选择哪家服务商？",
       platform: "豆包",
-      answer: "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
+      answer:
+        "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
       source: "行业观察文章",
       goal: "提升豆包对服务商选型问题的品牌提及",
-      action: "补充服务流程、交付物与复测方式的说明，并在行业媒体发布可引用的案例文章。",
+      action:
+        "补充服务流程、交付物与复测方式的说明，并在行业媒体发布可引用的案例文章。",
       retest_metric: "豆包回答中提及品牌的次数",
       direction: "用可验证的交付流程与案例，替换泛泛的服务介绍。",
       keywords: "新熙 GEO、生成式引擎优化",
-      content_suggestion: "围绕“GEO 服务商怎么选”输出对比型内容，明确交付节点与验收标准。",
+      content_suggestion:
+        "围绕“GEO 服务商怎么选”输出对比型内容，明确交付节点与验收标准。",
       status: "planned",
       create_at: "2026-11-05 16:05:00",
       article: null,
@@ -156,14 +172,16 @@ const optimizeProjects = [
           platform: "DeepSeek",
           mentioned: false,
           cited: false,
-          answer: "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
+          answer:
+            "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
           source: "第三方选购指南",
         },
         {
           platform: "豆包",
           mentioned: false,
           cited: false,
-          answer: "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
+          answer:
+            "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
           source: "第三方选购指南",
         },
       ],
@@ -186,9 +204,11 @@ const optimizeProjects = [
   },
 ];
 
-export const demoArticles = optimizeProjects.filter(project => project.strategy?.article)
-  .map(project => formatGeneratedArticle(project, project.strategy, project.strategy.article));
-
+export const demoArticles = optimizeProjects
+  .filter((project) => project.strategy?.article)
+  .map((project) =>
+    formatGeneratedArticle(project, project.strategy, project.strategy.article),
+  );
 
 /** 异步任务模拟数据，键为任务 ID，值为任务完成时间与结果生成函数。 */
 const optimizeTasks = new Map();
@@ -220,18 +240,32 @@ function serialize(data) {
  * @returns {Object|null} 优化项目。
  */
 function pickProject(projectId, roundId) {
-  const existing = optimizeProjects.find(item => String(item.project_id) === String(projectId));
-  if (existing && (!roundId || String(existing.round?.round_id) === String(roundId))) return existing;
+  const existing = optimizeProjects.find(
+    (item) => String(item.project_id) === String(projectId),
+  );
+  if (
+    existing &&
+    (!roundId || String(existing.round?.round_id) === String(roundId))
+  )
+    return existing;
   const source = projectPart(projectId, "row");
   if (!source) return null;
   const rounds = projectPart(projectId, "rounds");
-  const round = roundId ? rounds.find(item => String(item.round_id) === String(roundId)) : rounds.at(-1);
+  const round = roundId
+    ? rounds.find((item) => String(item.round_id) === String(roundId))
+    : rounds.at(-1);
   if (!round) return null;
   if (existing) {
     existing.round = round;
     return existing;
   }
-  const project = { ...source, project_type: "intel_optim", project_name: source.conv_term + " GEO 优化项目", round, strategy: null };
+  const project = {
+    ...source,
+    project_type: "intel_optim",
+    project_name: source.conv_term + " GEO 优化项目",
+    round,
+    strategy: null,
+  };
   optimizeProjects.push(project);
   return project;
 }
@@ -269,10 +303,19 @@ export function listOptimizeProjects(params = {}) {
   const rows = optimizeProjects
     .filter((item) => !projectName || item.project_name.includes(projectName))
     .filter((item) => !convTerm || item.conv_term.includes(convTerm))
-    .filter((item) => !params.project_status || item.project_status === params.project_status)
-    .filter((item) => !params.start_date || item.create_at.slice(0, 10) >= params.start_date)
-    .filter((item) => !params.end_date || item.create_at.slice(0, 10) <= params.end_date)
-    .map(project => serialize(toRow(project)))
+    .filter(
+      (item) =>
+        !params.project_status || item.project_status === params.project_status,
+    )
+    .filter(
+      (item) =>
+        !params.start_date || item.create_at.slice(0, 10) >= params.start_date,
+    )
+    .filter(
+      (item) =>
+        !params.end_date || item.create_at.slice(0, 10) <= params.end_date,
+    )
+    .map((project) => serialize(toRow(project)))
     .sort((prev, next) => next.create_at.localeCompare(prev.create_at));
   const page = Number(params.page) || 1;
   const pageSize = Number(params.page_size) || 10;
@@ -317,19 +360,26 @@ function createTask(produce) {
  */
 function buildDraft(project, round, platform) {
   const results = round?.results || [];
-  const result = results.find((item) => item.platform === platform) || results[0] || null;
+  const result =
+    results.find((item) => item.platform === platform) || results[0] || null;
   const target = result?.platform || "";
   const mentioned = results.filter((item) => item.mentioned).length;
   const cited = results.filter((item) => item.cited).length;
   return {
     conclusion: `本轮 ${results.length} 个平台中，${mentioned} 个提及品牌，${cited} 个引用官网。`,
     platform: target,
-    goal: target ? `提升${target}对本品牌资料的引用` : "提升品牌在各平台的资料引用",
+    goal: target
+      ? `提升${target}对本品牌资料的引用`
+      : "提升品牌在各平台的资料引用",
     action: "核对官网资料，补充可被引用的产品参数与测试条件说明。",
-    retest_metric: target ? `${target}对本品牌的提及与引用情况` : "各平台对本品牌的提及与引用情况",
+    retest_metric: target
+      ? `${target}对本品牌的提及与引用情况`
+      : "各平台对本品牌的提及与引用情况",
     direction: "围绕用户真实提问完善品牌资料，补齐可核实的产品信息。",
     keywords: (project.core_terms || []).map((item) => item.name).join("、"),
-    content_suggestion: round?.question ? `围绕“${round.question}”撰写产品介绍与选购说明。` : "补充产品介绍与选购说明。",
+    content_suggestion: round?.question
+      ? `围绕“${round.question}”撰写产品介绍与选购说明。`
+      : "补充产品介绍与选购说明。",
   };
 }
 
@@ -424,7 +474,9 @@ export function saveStrategyPlan(data = {}) {
  * @returns {{project_id: number|string}} 已删除的项目 ID。
  */
 export function removeOptimizeProject(params = {}) {
-  const index = optimizeProjects.findIndex((item) => String(item.project_id) === String(params.project_id));
+  const index = optimizeProjects.findIndex(
+    (item) => String(item.project_id) === String(params.project_id),
+  );
   if (index < 0) throw new Error("优化项目不存在，请刷新后重试。");
   optimizeProjects.splice(index, 1);
   return { project_id: params.project_id };

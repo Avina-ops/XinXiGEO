@@ -7,10 +7,15 @@
         </div>
       </div>
       <div class="vertical-header-right">
-        <ElDropdown trigger="click" @command="handleCommand">
+        <ElDropdown
+          trigger="click"
+          @command="handleCommand"
+        >
           <span class="el-dropdown-link">
             <span class="user-avatar">{{ avatarText }}</span>
-            <span class="username">{{ currentUser?.username || "未登录" }}</span>
+            <span class="username">{{
+              currentUser.value?.username || "未登录"
+            }}</span>
           </span>
           <template #dropdown>
             <ElDropdownMenu>
@@ -26,7 +31,12 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElMessage } from "element-plus";
+import {
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElMessage,
+} from "element-plus";
 import { currentUser } from "../../stores/modules/account.js";
 import { resetTags } from "../../stores/modules/tags.js";
 import { logoutAccount } from "../../apis/account.js";
@@ -45,12 +55,16 @@ function handleCommand(command) {
 function logout() {
   if (leaving.value) return;
   leaving.value = true;
-  return logoutAccount().then(() => {
-    currentUser.value = null;
-    resetTags();
-    return router.replace({ name: "login" });
-  }).catch(() => ElMessage.error("退出失败，请重试"))
-    .finally(() => { leaving.value = false; });
+  return logoutAccount()
+    .then(() => {
+      currentUser.value = null;
+      resetTags();
+      return router.replace({ name: "login" });
+    })
+    .catch(() => ElMessage.error("退出失败，请重试"))
+    .finally(() => {
+      leaving.value = false;
+    });
 }
 </script>
 
@@ -59,6 +73,7 @@ function logout() {
   position: relative;
   z-index: 88;
 }
+
 .navbar {
   display: flex;
   align-items: center;
@@ -67,6 +82,7 @@ function logout() {
   overflow: visible;
   background: var(--geo-theme-color);
 }
+
 .sidebar-logo-container {
   float: left;
   min-width: var(--geo-sidebar-width);
@@ -74,9 +90,7 @@ function logout() {
   background: var(--geo-theme-color);
   transition: min-width var(--pure-transition-duration);
 }
-:global(.hideSidebar) .sidebar-logo-container {
-  min-width: var(--geo-sidebar-collapsed-width);
-}
+
 .sidebar-logo-link {
   display: flex;
   align-items: center;
@@ -85,25 +99,20 @@ function logout() {
   gap: 8px;
   color: var(--geo-headline-color);
 }
-.brand-icon {
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: var(--geo-color-primary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
+
 .brand-name {
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
 }
+
 .vertical-header-right {
   display: flex;
   align-items: center;
   margin-left: auto;
   padding-right: 16px;
 }
+
 .el-dropdown-link {
   display: flex;
   align-items: center;
@@ -112,6 +121,7 @@ function logout() {
   color: var(--geo-headline-color);
   cursor: pointer;
 }
+
 .user-avatar {
   display: grid;
   place-items: center;
@@ -121,6 +131,7 @@ function logout() {
   background: var(--geo-color-primary);
   font-size: 13px;
 }
+
 .username {
   font-size: 13px;
 }

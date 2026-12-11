@@ -116,7 +116,8 @@ const mockBrandProfiles = {
       "小米手环 9 采用 1.62 英寸 AMOLED 屏幕，支持 150 余种运动模式、全天心率与血氧监测，标称典型续航 21 天。官方商城提供标准版与 NFC 版，配件包含不同材质腕带，支持 5ATM 防水。",
     industry_and_competitors:
       "智能手环市场的主要竞争集中在续航、健康监测精度与生态联动三方面。华为手环、荣耀手环以健康算法和生态协同见长，Keep 手环主打运动内容联动，价格带集中在 200 至 400 元。用户选购时更关注实际续航表现与睡眠数据准确性。",
-    brand_terms: "小米手环 9、手环续航、运动手环推荐、睡眠监测手环、AMOLED 手环",
+    brand_terms:
+      "小米手环 9、手环续航、运动手环推荐、睡眠监测手环、AMOLED 手环",
     product_specs: [
       { label: "屏幕", value: "1.62 英寸 AMOLED" },
       { label: "续航", value: "标称典型 21 天" },
@@ -133,7 +134,8 @@ const mockBrandProfiles = {
       "新熙 GEO 平台提供品牌信息调研、多平台监测、竞品对比、优化策略生成与效果复测能力，把诊断、执行与复盘放在同一工作台中，帮助市场团队降低跨工具协作成本。",
     industry_and_competitors:
       "GEO 服务市场仍处于快速发展阶段，参与者包括传统 SEO 服务商、AI 舆情监测工具与综合营销云。差异点在于能否形成从调研到复测的闭环，以及监测数据的颗粒度。",
-    brand_terms: "新熙 GEO、生成式引擎优化、AI 搜索优化、品牌可见度、AI 回答提及率",
+    brand_terms:
+      "新熙 GEO、生成式引擎优化、AI 搜索优化、品牌可见度、AI 回答提及率",
     product_specs: [
       { label: "监测平台", value: "主流 AI 搜索与问答平台" },
       { label: "复测方式", value: "按监控轮次持续复测" },
@@ -150,7 +152,10 @@ const mockBrandProfiles = {
     industry_and_competitors:
       "护眼台灯市场品牌集中度较低，竞争点集中在照度认证、频闪控制与外观设计。用户在 AI 平台提问时更关注认证资质与实际使用体验。",
     brand_terms: "护眼台灯、全光谱台灯、学生台灯推荐、无频闪台灯",
-    product_specs: [{ label: "显色指数", value: "Ra95" }, { label: "照度等级", value: "国家 AA 级" }],
+    product_specs: [
+      { label: "显色指数", value: "Ra95" },
+      { label: "照度等级", value: "国家 AA 级" },
+    ],
   },
   1031: {
     brand_name: "云杉",
@@ -174,7 +179,7 @@ const mockMonitorConfigs = {
   },
   1016: {
     question: "做 GEO 优化应该选择哪家服务商？",
-    platforms: ["DeepSeek", "豆包", "元宝", "Kimi"],
+    platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
     start_date: "2026-10-08",
     end_date: "2026-11-08",
   },
@@ -267,7 +272,8 @@ const mockMonitorRounds = {
           competitor: "Keep 手环 4",
           mentioned: false,
           cited: false,
-          answer: "Keep 手环 4 适合有运动课程需求的用户，续航约 14 天，支持心率与血氧记录。",
+          answer:
+            "Keep 手环 4 适合有运动课程需求的用户，续航约 14 天，支持心率与血氧记录。",
           source: "第三方测评汇总",
         },
       ],
@@ -288,7 +294,7 @@ const mockMonitorRounds = {
       round_no: 2,
       round_time: "2026-11-02 09:00:00",
       question: "做 GEO 优化应该选择哪家服务商？",
-      platforms: ["DeepSeek", "豆包", "元宝", "Kimi"],
+      platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
       status: "completed",
       results: [
         {
@@ -305,15 +311,17 @@ const mockMonitorRounds = {
           competitor: "AI 舆情监测工具",
           mentioned: false,
           cited: false,
-          answer: "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
+          answer:
+            "AI 舆情监测工具擅长声量采集与趋势分析，但从诊断到执行仍需其他团队配合。",
           source: "行业观察文章",
         },
         {
-          platform: "元宝",
+          platform: "腾讯元宝",
           competitor: "综合营销云",
           mentioned: true,
           cited: false,
-          answer: "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限，新熙 GEO 更聚焦单一场景。",
+          answer:
+            "综合营销云资源整合能力强，GEO 场景的颗粒度与迭代速度相对有限，新熙 GEO 更聚焦单一场景。",
           source: "第三方评测",
         },
         {
@@ -321,7 +329,8 @@ const mockMonitorRounds = {
           competitor: "SEO 转型团队",
           mentioned: false,
           cited: false,
-          answer: "SEO 转型团队在内容生产与站点结构优化方面积累较多，适合预算有限的品牌试水。",
+          answer:
+            "SEO 转型团队在内容生产与站点结构优化方面积累较多，适合预算有限的品牌试水。",
           source: "行业观察文章",
         },
       ],
@@ -341,7 +350,8 @@ const mockMonitorRounds = {
           competitor: "明基护眼灯",
           mentioned: false,
           cited: false,
-          answer: "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
+          answer:
+            "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
           source: "第三方选购指南",
         },
         {
@@ -349,7 +359,8 @@ const mockMonitorRounds = {
           competitor: "松下护眼灯",
           mentioned: false,
           cited: false,
-          answer: "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
+          answer:
+            "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
           source: "第三方选购指南",
         },
       ],
@@ -363,38 +374,77 @@ function storedRecord(project, user) {
   const brand = project.brand || {};
   const config = project.monitor || {};
   const rounds = (project.rounds || []).map((round, index) => ({
-    round_id: round.id, round_no: index + 1, round_time: round.time, question: round.question,
-    platforms: round.platforms || config.platforms, results: round.results || [],
-    status: round.pending ? "pending" : round.status === "monitoring" ? "running" : "completed",
+    round_id: round.id,
+    round_no: index + 1,
+    round_time: round.time,
+    question: round.question,
+    platforms: round.platforms || config.platforms,
+    results: round.results || [],
+    status: round.pending
+      ? "pending"
+      : round.status === "monitoring"
+        ? "running"
+        : "completed",
   }));
   const product = brand.productName || brand.brandName || "品牌项目";
   return {
     row: {
-      project_id: project.id, project_name: product + "监控", conv_term: product,
-      project_type: "data_monitor", project_status: rounds.at(-1)?.status || "draft",
-      start_date: config.startDate, end_date: config.endDate, round_count: rounds.length,
-      core_terms: String(brand.brandTerms || "").split(/[、，,]/).filter(Boolean).map(name => ({ core_term_id: name, name })),
-      create_at: (project.rounds?.[0]?.recordedAt || "").replace("T", " ").slice(0, 19),
+      project_id: project.id,
+      project_name: product + "监控",
+      conv_term: product,
+      project_type: "data_monitor",
+      project_status: rounds.at(-1)?.status || "draft",
+      start_date: config.startDate,
+      end_date: config.endDate,
+      round_count: rounds.length,
+      core_terms: String(brand.brandTerms || "")
+        .split(/[、，,]/)
+        .filter(Boolean)
+        .map((name) => ({ core_term_id: name, name })),
+      create_at: (project.rounds?.[0]?.recordedAt || "")
+        .replace("T", " ")
+        .slice(0, 19),
       create_user: user?.phone || user?.username || "",
     },
-    profile: { brand_name: brand.brandName, product_name: product, website: brand.website,
-      brand_introduction: brand.brandIntroduction, product_research: brand.productResearch,
-      industry_and_competitors: brand.industryAndCompetitors, brand_terms: brand.brandTerms,
-      product_specs: brand.productSpecs || [] },
-    config: { question: config.question, platforms: config.platforms, start_date: config.startDate, end_date: config.endDate },
+    profile: {
+      brand_name: brand.brandName,
+      product_name: product,
+      website: brand.website,
+      brand_introduction: brand.brandIntroduction,
+      product_research: brand.productResearch,
+      industry_and_competitors: brand.industryAndCompetitors,
+      brand_terms: brand.brandTerms,
+      product_specs: brand.productSpecs || [],
+    },
+    config: {
+      question: config.question,
+      platforms: config.platforms,
+      start_date: config.startDate,
+      end_date: config.endDate,
+    },
     rounds,
   };
 }
 
 function storedRecords() {
   const user = currentUser.value;
-  return user ? readProjects(user.id).map(project => storedRecord(project, user)).reverse() : [];
+  return user
+    ? readProjects(user.id)
+        .map((project) => storedRecord(project, user))
+        .reverse()
+    : [];
 }
 
 export function projectPart(id, part) {
-  const saved = storedRecords().find(record => String(record.row.project_id) === String(id));
+  const saved = storedRecords().find(
+    (record) => String(record.row.project_id) === String(id),
+  );
   if (saved) return saved[part];
-  if (part === "row") return mockProjectDetails.find(row => String(row.project_id) === String(id)) || null;
+  if (part === "row")
+    return (
+      mockProjectDetails.find((row) => String(row.project_id) === String(id)) ||
+      null
+    );
   if (part === "profile") return mockBrandProfiles[id] || null;
   if (part === "config") return mockMonitorConfigs[id] || null;
   return mockMonitorRounds[id] || [];
@@ -402,11 +452,16 @@ export function projectPart(id, part) {
 
 export const filterMockProjects = (params) => {
   const keyword = (params.keyword || "").trim();
-  return [...storedRecords().map(record => record.row), ...mockProjectRows].filter((item) => {
-    const keywordMatched = !keyword
-      || item.project_name.includes(keyword)
-      || item.conv_term.includes(keyword);
-    const statusMatched = !params.project_status || item.project_status === params.project_status;
+  return [
+    ...storedRecords().map((record) => record.row),
+    ...mockProjectRows,
+  ].filter((item) => {
+    const keywordMatched =
+      !keyword ||
+      item.project_name.includes(keyword) ||
+      item.conv_term.includes(keyword);
+    const statusMatched =
+      !params.project_status || item.project_status === params.project_status;
     const createDate = item.create_at.slice(0, 10);
     const startMatched = !params.start_date || createDate >= params.start_date;
     const endMatched = !params.end_date || createDate <= params.end_date;

@@ -1,23 +1,47 @@
 <template>
-  <section class="results-page" v-loading="loading">
+  <section
+    class="results-page"
+    v-loading="loading"
+  >
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>项目优化结果</h1>
-        <p>按项目查看优化前后的监测表现、阶段性报告、关键词与引用趋势以及媒体覆盖汇总。</p>
+        <p>
+          按项目查看优化前后的监测表现、阶段性报告、关键词与引用趋势以及媒体覆盖汇总。
+        </p>
       </div>
     </header>
 
-    <p v-if="error" class="error-bar" role="alert">
+    <p
+      v-if="error"
+      class="error-bar"
+      role="alert"
+    >
       <ElIcon>
         <WarningFilled />
       </ElIcon>
       <span>{{ error }}</span>
-      <ElButton link type="primary" @click="load">重试</ElButton>
+      <ElButton
+        link
+        type="primary"
+        @click="load"
+        >重试</ElButton
+      >
     </p>
 
-    <div v-if="results.length" class="table-card">
-      <ElTable :data="results" row-key="id" class="result-table">
-        <ElTableColumn label="项目" min-width="260">
+    <div
+      v-if="results.length"
+      class="table-card"
+    >
+      <ElTable
+        :data="results"
+        row-key="id"
+        class="result-table"
+      >
+        <ElTableColumn
+          label="项目"
+          min-width="260"
+        >
           <template #default="{ row }">
             <div class="cell-project">
               <strong>{{ row.question }}</strong>
@@ -26,86 +50,174 @@
           </template>
         </ElTableColumn>
 
-        <ElTableColumn label="优化目标" min-width="220" show-overflow-tooltip>
+        <ElTableColumn
+          label="优化目标"
+          min-width="220"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">{{ row.goal }}</template>
         </ElTableColumn>
 
-        <ElTableColumn label="复测状态" width="140" align="center">
+        <ElTableColumn
+          label="复测状态"
+          width="140"
+          align="center"
+        >
           <template #default="{ row }">
             <span class="result-status">{{ row.status }}</span>
           </template>
         </ElTableColumn>
 
-        <ElTableColumn label="提及品牌" width="140" align="center">
+        <ElTableColumn
+          label="提及品牌"
+          width="140"
+          align="center"
+        >
           <template #default="{ row }">
-            <span v-if="row.summary.hasAfter" class="ratio">
-              <i>{{ row.summary.mentionBefore }} / {{ row.summary.baselineCount }}</i>
+            <span
+              v-if="row.summary.hasAfter"
+              class="ratio"
+            >
+              <i
+                >{{ row.summary.mentionBefore }} /
+                {{ row.summary.baselineCount }}</i
+              >
               <ElIcon class="ratio__arrow">
                 <Right />
               </ElIcon>
               <b>{{ row.summary.mentionAfter }}</b>
               <em>/ {{ row.summary.platformCount || 0 }}</em>
             </span>
-            <span v-else class="ratio ratio--base">
+            <span
+              v-else
+              class="ratio ratio--base"
+            >
               <b>{{ row.summary.mentionBefore }}</b>
               <em>/ {{ row.summary.platformCount || 0 }}</em>
             </span>
           </template>
         </ElTableColumn>
 
-        <ElTableColumn label="引用官网" width="140" align="center">
+        <ElTableColumn
+          label="引用官网"
+          width="140"
+          align="center"
+        >
           <template #default="{ row }">
-            <span v-if="row.summary.hasAfter" class="ratio">
-              <i>{{ row.summary.citeBefore }} / {{ row.summary.baselineCount }}</i>
+            <span
+              v-if="row.summary.hasAfter"
+              class="ratio"
+            >
+              <i
+                >{{ row.summary.citeBefore }} /
+                {{ row.summary.baselineCount }}</i
+              >
               <ElIcon class="ratio__arrow">
                 <Right />
               </ElIcon>
               <b>{{ row.summary.citeAfter }}</b>
               <em>/ {{ row.summary.platformCount || 0 }}</em>
             </span>
-            <span v-else class="ratio ratio--base">
+            <span
+              v-else
+              class="ratio ratio--base"
+            >
               <b>{{ row.summary.citeBefore }}</b>
               <em>/ {{ row.summary.platformCount || 0 }}</em>
             </span>
           </template>
         </ElTableColumn>
 
-        <ElTableColumn label="完成时间" width="180" align="center">
+        <ElTableColumn
+          label="完成时间"
+          width="180"
+          align="center"
+        >
           <template #default="{ row }">
             <span class="cell-muted">{{ row.completedAtText }}</span>
           </template>
         </ElTableColumn>
 
-        <ElTableColumn label="操作" width="120" align="center">
+        <ElTableColumn
+          label="操作"
+          width="120"
+          align="center"
+        >
           <template #default="{ row }">
-            <ElButton link type="primary" @click="openDetail(row)">查看结果</ElButton>
+            <ElButton
+              link
+              type="primary"
+              @click="openDetail(row)"
+              >查看结果</ElButton
+            >
           </template>
         </ElTableColumn>
       </ElTable>
     </div>
 
-    <div v-else-if="!loading && !error" class="empty-state">
+    <div
+      v-else-if="!loading && !error"
+      class="empty-state"
+    >
       <ElIcon>
         <Trophy />
       </ElIcon>
       <p>暂无优化结果，执行优化计划后可在此查看。</p>
     </div>
 
-    <ElDrawer v-model="drawerVisible" size="min(900px, 100%)" :with-header="false" class="result-drawer" title="优化结果详情">
-      <p v-if="detailLoading" role="status">正在加载优化报告…</p>
-      <p v-else-if="detailError" class="error-bar" role="alert">{{ detailError }} <ElButton link @click="openDetail(selectedRow)">重试</ElButton></p>
-      <p v-else-if="!current" class="section-note">暂无对应的优化报告。</p>
-      <div v-if="current" class="drawer-body">
+    <ElDrawer
+      v-model="drawerVisible"
+      size="min(900px, 100%)"
+      :with-header="false"
+      class="result-drawer"
+      title="优化结果详情"
+    >
+      <p
+        v-if="detailLoading"
+        role="status"
+      >
+        正在加载优化报告…
+      </p>
+      <p
+        v-else-if="detailError"
+        class="error-bar"
+        role="alert"
+      >
+        {{ detailError }}
+        <ElButton
+          link
+          @click="openDetail(selectedRow)"
+        >
+          重试
+        </ElButton>
+      </p>
+      <p
+        v-else-if="!current"
+        class="section-note"
+      >
+        暂无对应的优化报告。
+      </p>
+      <div
+        v-if="current"
+        class="drawer-body"
+      >
         <header class="drawer-head">
           <div class="drawer-head__copy">
             <h2>{{ current.question }}</h2>
             <p>
               {{ current.brand }}
-              <template v-if="current.platform"> · {{ current.platform }}</template>
+              <template v-if="current.platform">
+                · {{ current.platform }}</template
+              >
               · 完成于 {{ current.completedAtText }}
             </p>
           </div>
-          <ElButton text circle aria-label="关闭" @click="drawerVisible = false">
+          <ElButton
+            text
+            circle
+            aria-label="关闭"
+            @click="drawerVisible = false"
+          >
             <ElIcon>
               <Close />
             </ElIcon>
@@ -118,18 +230,30 @@
             <strong>{{ current.summary.platformCount }}</strong>
           </div>
           <div class="stat-card">
-            <span>{{ current.summary.hasAfter ? "提及品牌" : "基线提及品牌" }}</span>
+            <span>{{
+              current.summary.hasAfter ? "提及品牌" : "基线提及品牌"
+            }}</span>
             <strong v-if="current.summary.hasAfter">
-              {{ current.summary.mentionAfter }}<i>/{{ current.summary.platformCount }}</i>
+              {{ current.summary.mentionAfter
+              }}<i>/{{ current.summary.platformCount }}</i>
             </strong>
-            <strong v-else>{{ current.summary.mentionBefore }}<i>/{{ current.summary.platformCount }}</i></strong>
+            <strong v-else
+              >{{ current.summary.mentionBefore
+              }}<i>/{{ current.summary.platformCount }}</i></strong
+            >
           </div>
           <div class="stat-card">
-            <span>{{ current.summary.hasAfter ? "引用官网" : "基线引用官网" }}</span>
+            <span>{{
+              current.summary.hasAfter ? "引用官网" : "基线引用官网"
+            }}</span>
             <strong v-if="current.summary.hasAfter">
-              {{ current.summary.citeAfter }}<i>/{{ current.summary.platformCount }}</i>
+              {{ current.summary.citeAfter
+              }}<i>/{{ current.summary.platformCount }}</i>
             </strong>
-            <strong v-else>{{ current.summary.citeBefore }}<i>/{{ current.summary.platformCount }}</i></strong>
+            <strong v-else
+              >{{ current.summary.citeBefore
+              }}<i>/{{ current.summary.platformCount }}</i></strong
+            >
           </div>
           <div class="stat-card">
             <span>投放媒体</span>
@@ -145,14 +269,27 @@
             阶段性报告
           </h3>
           <ElTimeline class="report-timeline">
-            <ElTimelineItem v-for="report in current.reports" :key="report.id" :timestamp="report.time" placement="top">
+            <ElTimelineItem
+              v-for="report in current.reports"
+              :key="report.id"
+              :timestamp="report.time"
+              placement="top"
+            >
               <div class="report-card">
                 <div class="report-head">
                   <strong>{{ report.label }}</strong>
                   <span class="result-status">{{ report.badge }}</span>
                 </div>
-                <p v-if="report.question" class="report-question">监控问题：{{ report.question }}</p>
-                <p v-if="report.platformCount" class="report-metrics">
+                <p
+                  v-if="report.question"
+                  class="report-question"
+                >
+                  监控问题：{{ report.question }}
+                </p>
+                <p
+                  v-if="report.platformCount"
+                  class="report-metrics"
+                >
                   <span>平台 {{ report.platformCount }}</span>
                   <span>提及 {{ report.mentioned }}</span>
                   <span>引用 {{ report.cited }}</span>
@@ -171,71 +308,158 @@
             优化前后同题对比
           </h3>
           <p class="section-note">
-            {{ current.comparison.question }} · 优化前 {{ current.comparison.beforeTime }}
-            <template v-if="current.comparison.afterTime"> → 优化后 {{ current.comparison.afterTime }}</template>
+            {{ current.comparison.question }} · 优化前
+            {{ current.comparison.beforeTime }}
+            <template v-if="current.comparison.afterTime">
+              → 优化后 {{ current.comparison.afterTime }}</template
+            >
           </p>
-          <p v-if="!current.summary.hasAfter" class="section-note">
+          <p
+            v-if="!current.summary.hasAfter"
+            class="section-note"
+          >
             优化后的同题复测尚未完成，以下仅展示优化前的基线回答，复测完成后会自动补齐对比。
           </p>
-          <ElTable :data="current.comparison.platforms" size="small" class="detail-table">
+          <ElTable
+            :data="current.comparison.platforms"
+            size="small"
+            class="detail-table"
+          >
             <ElTableColumn type="expand">
               <template #default="{ row }">
                 <div class="answer-grid">
                   <div class="answer-col">
                     <span class="answer-label">优化前回答</span>
-                    <p>{{ row.before?.answer || "该平台暂无优化前的有效回答。" }}</p>
-                    <span class="answer-source">来源：{{ row.before?.source || "暂无" }}</span>
+                    <p>
+                      {{ row.before?.answer || "该平台暂无优化前的有效回答。" }}
+                    </p>
+                    <span class="answer-source"
+                      >来源：{{ row.before?.source || "暂无" }}</span
+                    >
                   </div>
                   <div class="answer-col">
                     <span class="answer-label">优化后回答</span>
-                    <p>{{ row.after?.answer || "该平台暂无可对比的优化后回答。" }}</p>
-                    <span class="answer-source">来源：{{ row.after?.source || "暂无" }}</span>
+                    <p>
+                      {{
+                        row.after?.answer || "该平台暂无可对比的优化后回答。"
+                      }}
+                    </p>
+                    <span class="answer-source"
+                      >来源：{{ row.after?.source || "暂无" }}</span
+                    >
                   </div>
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="平台" min-width="130">
+            <ElTableColumn
+              label="平台"
+              min-width="130"
+            >
               <template #default="{ row }">
-                <span class="platform-chip" :style="{ '--platform-color': platformColor(row.platform) }">
+                <span
+                  class="platform-chip"
+                  :style="{ '--platform-color': platformColor(row.platform) }"
+                >
                   <i></i>{{ row.platform }}
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="提及品牌" width="170" align="center">
+            <ElTableColumn
+              label="提及品牌"
+              width="170"
+              align="center"
+            >
               <template #default="{ row }">
-                <span :class="['flag', row.before?.mentioned ? 'flag--on' : 'flag--off']">
-                  {{ row.before ? (row.before.mentioned ? "提及" : "未提及") : "—" }}
+                <span
+                  :class="[
+                    'flag',
+                    row.before?.mentioned ? 'flag--on' : 'flag--off',
+                  ]"
+                >
+                  {{
+                    row.before
+                      ? row.before.mentioned
+                        ? "提及"
+                        : "未提及"
+                      : "—"
+                  }}
                 </span>
                 <ElIcon class="arrow">
                   <Right />
                 </ElIcon>
-                <span :class="['flag', row.after ? (row.after.mentioned ? 'flag--on' : 'flag--off') : 'flag--none']">
-                  {{ row.after ? (row.after.mentioned ? "提及" : "未提及") : "—" }}
+                <span
+                  :class="[
+                    'flag',
+                    row.after
+                      ? row.after.mentioned
+                        ? 'flag--on'
+                        : 'flag--off'
+                      : 'flag--none',
+                  ]"
+                >
+                  {{
+                    row.after ? (row.after.mentioned ? "提及" : "未提及") : "—"
+                  }}
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="引用官网" width="170" align="center">
+            <ElTableColumn
+              label="引用官网"
+              width="170"
+              align="center"
+            >
               <template #default="{ row }">
-                <span :class="['flag', row.before?.cited ? 'flag--on' : 'flag--off']">
-                  {{ row.before ? (row.before.cited ? "引用" : "未引用") : "—" }}
+                <span
+                  :class="[
+                    'flag',
+                    row.before?.cited ? 'flag--on' : 'flag--off',
+                  ]"
+                >
+                  {{
+                    row.before ? (row.before.cited ? "引用" : "未引用") : "—"
+                  }}
                 </span>
                 <ElIcon class="arrow">
                   <Right />
                 </ElIcon>
-                <span :class="['flag', row.after ? (row.after.cited ? 'flag--on' : 'flag--off') : 'flag--none']">
+                <span
+                  :class="[
+                    'flag',
+                    row.after
+                      ? row.after.cited
+                        ? 'flag--on'
+                        : 'flag--off'
+                      : 'flag--none',
+                  ]"
+                >
                   {{ row.after ? (row.after.cited ? "引用" : "未引用") : "—" }}
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="变化" width="110" align="center">
+            <ElTableColumn
+              label="变化"
+              width="110"
+              align="center"
+            >
               <template #default="{ row }">
-                <span :class="row.mentionedDelta + row.citedDelta > 0 ? 'delta delta--up' : 'delta'">
+                <span
+                  :class="
+                    row.mentionedDelta + row.citedDelta > 0
+                      ? 'delta delta--up'
+                      : 'delta'
+                  "
+                >
                   {{ deltaText(row) }}
                 </span>
               </template>
             </ElTableColumn>
           </ElTable>
-          <p v-if="!current.comparison.platforms.length" class="section-note">暂无可对比的平台回答。</p>
+          <p
+            v-if="!current.comparison.platforms.length"
+            class="section-note"
+          >
+            暂无可对比的平台回答。
+          </p>
         </section>
 
         <section class="section">
@@ -249,20 +473,34 @@
             <div class="trend-card">
               <h4>关键词覆盖（命中平台数）</h4>
               <ul class="trend-list">
-                <li v-for="item in current.keywords" :key="item.word">
+                <li
+                  v-for="item in current.keywords"
+                  :key="item.word"
+                >
                   <span class="trend-word">{{ item.word }}</span>
-                  <span class="trend-value">{{ item.before ?? "—" }} → {{ item.after ?? "—" }}</span>
-                  <span :class="['trend-delta', { 'is-up': item.delta > 0 }]">{{ deltaLabel(item.delta) }}</span>
+                  <span class="trend-value"
+                    >{{ item.before ?? "—" }} → {{ item.after ?? "—" }}</span
+                  >
+                  <span :class="['trend-delta', { 'is-up': item.delta > 0 }]">{{
+                    deltaLabel(item.delta)
+                  }}</span>
                 </li>
               </ul>
             </div>
             <div class="trend-card">
               <h4>各平台回答引用官网次数</h4>
               <ul class="trend-list">
-                <li v-for="item in current.citations" :key="item.platform">
+                <li
+                  v-for="item in current.citations"
+                  :key="item.platform"
+                >
                   <span class="trend-word">{{ item.platform }}</span>
-                  <span class="trend-value">{{ item.before ?? "—" }} → {{ item.after ?? "—" }}</span>
-                  <span :class="['trend-delta', { 'is-up': item.delta > 0 }]">{{ deltaLabel(item.delta) }}</span>
+                  <span class="trend-value"
+                    >{{ item.before ?? "—" }} → {{ item.after ?? "—" }}</span
+                  >
+                  <span :class="['trend-delta', { 'is-up': item.delta > 0 }]">{{
+                    deltaLabel(item.delta)
+                  }}</span>
                 </li>
               </ul>
             </div>
@@ -276,17 +514,45 @@
             </ElIcon>
             媒体覆盖汇总
           </h3>
-          <ElTable v-if="current.media.length" :data="current.media" size="small" class="detail-table">
-            <ElTableColumn prop="name" label="媒体" min-width="120" />
-            <ElTableColumn prop="type" label="类型" width="120" align="center" />
-            <ElTableColumn prop="time" label="投放时间" width="180" align="center" />
+          <ElTable
+            v-if="current.media.length"
+            :data="current.media"
+            size="small"
+            class="detail-table"
+          >
+            <ElTableColumn
+              prop="name"
+              label="媒体"
+              min-width="120"
+            />
+            <ElTableColumn
+              prop="type"
+              label="类型"
+              width="120"
+              align="center"
+            />
+            <ElTableColumn
+              prop="time"
+              label="投放时间"
+              width="180"
+              align="center"
+            />
           </ElTable>
-          <p v-else class="section-note">暂无投放记录，完成媒体投放后可查看覆盖汇总。</p>
+          <p
+            v-else
+            class="section-note"
+          >
+            暂无投放记录，完成媒体投放后可查看覆盖汇总。
+          </p>
         </section>
 
         <footer class="drawer-actions">
           <ElButton @click="openStrategy">查看优化策略</ElButton>
-          <ElButton type="primary" @click="openProject">查看项目记录</ElButton>
+          <ElButton
+            type="primary"
+            @click="openProject"
+            >查看项目记录</ElButton
+          >
         </footer>
       </div>
     </ElDrawer>
@@ -315,7 +581,10 @@ import {
   Trophy,
   WarningFilled,
 } from "@element-plus/icons-vue";
-import { getOptimizationResults, getOptimizationResultDetail } from "../../apis/results.js";
+import {
+  getOptimizationResults,
+  getOptimizationResultDetail,
+} from "../../apis/results.js";
 import { platformColor } from "../../utils/platformTheme.js";
 
 const router = useRouter();
@@ -338,14 +607,21 @@ function openDetail(row) {
   current.value = null;
   detailError.value = "";
   detailLoading.value = true;
-  return getOptimizationResultDetail({ project_id: row.projectId, strategy_id: row.strategyId })
-    .then(resData => {
+  return getOptimizationResultDetail({
+    project_id: row.projectId,
+    strategy_id: row.strategyId,
+  })
+    .then((resData) => {
       if (id !== detailRequest) return;
-      if (resData.code !== 200) throw new Error(resData.message || "读取报告失败，请重试。");
+      if (resData.code !== 200)
+        throw new Error(resData.message || "读取报告失败，请重试。");
       current.value = resData.data;
-    }).catch(cause => {
-      if (id === detailRequest) detailError.value = cause.message || "读取报告失败，请重试。";
-    }).finally(() => {
+    })
+    .catch((cause) => {
+      if (id === detailRequest)
+        detailError.value = cause.message || "读取报告失败，请重试。";
+    })
+    .finally(() => {
       if (id === detailRequest) detailLoading.value = false;
     });
 }
@@ -355,13 +631,17 @@ function load() {
   loading.value = true;
   error.value = "";
   return getOptimizationResults()
-    .then(resData => {
+    .then((resData) => {
       if (id !== listRequest) return;
-      if (resData.code !== 200) throw new Error(resData.message || "读取优化结果失败，请重试。");
+      if (resData.code !== 200)
+        throw new Error(resData.message || "读取优化结果失败，请重试。");
       results.value = resData.data.lists;
-    }).catch(cause => {
-      if (id === listRequest) error.value = cause.message || "读取优化结果失败，请重试。";
-    }).finally(() => {
+    })
+    .catch((cause) => {
+      if (id === listRequest)
+        error.value = cause.message || "读取优化结果失败，请重试。";
+    })
+    .finally(() => {
       if (id === listRequest) loading.value = false;
     });
 }
@@ -402,7 +682,10 @@ function openStrategy() {
   drawerVisible.value = false;
   router.push({
     path: "/optimization",
-    query: { project: current.value.projectId, strategy: current.value.strategyId },
+    query: {
+      project: current.value.projectId,
+      strategy: current.value.strategyId,
+    },
   });
 }
 
@@ -413,7 +696,10 @@ function openStrategy() {
 function openProject() {
   if (!current.value) return;
   drawerVisible.value = false;
-  router.push({ path: "/projects", query: { project: current.value.projectId } });
+  router.push({
+    path: "/projects",
+    query: { project: current.value.projectId },
+  });
 }
 
 onMounted(load);
@@ -421,7 +707,6 @@ onMounted(load);
 
 <style scoped>
 .results-page {
-  --el-color-primary: #2f6bff;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -470,7 +755,9 @@ onMounted(load);
   border-radius: 14px;
   background: #fff;
   box-sizing: border-box;
-  box-shadow: 0 8px 28px rgb(23 43 99 / 4%), 0 1px 3px rgb(23 43 99 / 3%);
+  box-shadow:
+    0 8px 28px rgb(23 43 99 / 4%),
+    0 1px 3px rgb(23 43 99 / 3%);
 }
 
 .result-table :deep(.el-table__header th) {

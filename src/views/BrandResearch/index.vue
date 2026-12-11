@@ -5,7 +5,11 @@
         <h1>创建品牌调研项目</h1>
         <p>输入产品名称，确认调研资料，配置监控并在对话中完成后续分析。</p>
       </div>
-      <ElButton class="restart-btn" :disabled="loading" @click="restartResearch">
+      <ElButton
+        class="restart-btn"
+        :disabled="loading"
+        @click="restartResearch"
+      >
         <ElIcon>
           <Refresh />
         </ElIcon>
@@ -26,15 +30,29 @@
           演示数据
         </span>
       </div>
-      <div ref="chatLog" class="chat-log" role="log" aria-label="品牌分析对话">
+      <div
+        ref="chatLog"
+        class="chat-log"
+        role="log"
+        aria-label="品牌分析对话"
+      >
         <div class="msg-row">
-          <span class="msg-avatar" aria-hidden="true">GEO</span>
+          <span
+            class="msg-avatar"
+            aria-hidden="true"
+            >GEO</span
+          >
           <div class="msg-body">
-            <div class="bubble">你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。</div>
+            <div class="bubble">
+              你好！请输入要调研的产品名称，我会整理品牌简介、产品调研信息、行业及竞品信息和相关搜索词。
+            </div>
           </div>
         </div>
 
-        <div v-if="!turns.length" class="guide-panel">
+        <div
+          v-if="!turns.length"
+          class="guide-panel"
+        >
           <div class="guide-head">
             <ElIcon>
               <InfoFilled />
@@ -54,7 +72,10 @@
                 <small>如：小米手环 9</small>
               </span>
             </div>
-            <span class="guide-arrow" aria-hidden="true">
+            <span
+              class="guide-arrow"
+              aria-hidden="true"
+            >
               <ElIcon>
                 <ArrowRight />
               </ElIcon>
@@ -70,7 +91,10 @@
                 <small>品牌、产品、竞品、搜索词</small>
               </span>
             </div>
-            <span class="guide-arrow" aria-hidden="true">
+            <span
+              class="guide-arrow"
+              aria-hidden="true"
+            >
               <ElIcon>
                 <ArrowRight />
               </ElIcon>
@@ -86,7 +110,10 @@
                 <small>设置问题与监控周期</small>
               </span>
             </div>
-            <span class="guide-arrow" aria-hidden="true">
+            <span
+              class="guide-arrow"
+              aria-hidden="true"
+            >
               <ElIcon>
                 <ArrowRight />
               </ElIcon>
@@ -105,26 +132,70 @@
           </div>
         </div>
 
-        <div v-for="turn in turns" :key="turn.id" class="chat-turn">
-          <template v-for="message in turn.messages" :key="message.id">
-            <div v-if="message.role === 'user'" class="msg-row msg-row--user">
+        <div
+          v-for="turn in turns"
+          :key="turn.id"
+          class="chat-turn"
+        >
+          <template
+            v-for="message in turn.messages"
+            :key="message.id"
+          >
+            <div
+              v-if="message.role === 'user'"
+              class="msg-row msg-row--user"
+            >
               <div class="bubble">{{ message.text }}</div>
             </div>
-            <div v-else class="msg-row">
-              <span class="msg-avatar" aria-hidden="true">GEO</span>
+            <div
+              v-else
+              class="msg-row"
+            >
+              <span
+                class="msg-avatar"
+                aria-hidden="true"
+                >GEO</span
+              >
               <div class="msg-body">
-                <ResearchCard v-if="message.kind === 'profile'"
-                  :show-actions="!turn.project && turn.editableProfileId === message.id" :profile="message.data"
-                  :busy="loading" @edit="editVisible = true" @confirm="openConfig(turn)" />
-                <MonitorPlanCard v-else-if="message.kind === 'plan'" :config="message.data" :busy="loading"
-                  :executed="!!message.executed" :points="message.data.points" />
-                <MonitorRoundCard v-else-if="message.kind === 'round'" :round="message.data" :index="message.index"
-                  @create-strategy="openStrategy(turn, message.data, $event)" />
-                <div v-else class="bubble">{{ message.text }}</div>
-                <div v-if="message.kind === 'plan' && !message.executed" class="plan-action-row">
-                  <ElButton type="primary" :loading="loading"
+                <ResearchCard
+                  v-if="message.kind === 'profile'"
+                  :show-actions="
+                    !turn.project && turn.editableProfileId === message.id
+                  "
+                  :profile="message.data"
+                  :busy="loading"
+                  @edit="editVisible = true"
+                  @confirm="openConfig(turn)"
+                />
+                <MonitorPlanCard
+                  v-else-if="message.kind === 'plan'"
+                  :config="message.data"
+                  :busy="loading"
+                  :executed="!!message.executed"
+                  :points="message.data.points"
+                />
+                <MonitorRoundCard
+                  v-else-if="message.kind === 'round'"
+                  :round="message.data"
+                  :index="message.index"
+                  @create-strategy="openStrategy(turn, message.data, $event)"
+                />
+                <div
+                  v-else
+                  class="bubble"
+                >
+                  {{ message.text }}
+                </div>
+                <div
+                  v-if="message.kind === 'plan' && !message.executed"
+                  class="plan-action-row"
+                >
+                  <ElButton
+                    type="primary"
+                    :loading="loading"
                     :disabled="loading"
-                    @click="startMonitoring(turn, message.data, message)">
+                    @click="startMonitoring(turn, message.data, message)"
+                  >
                     确认监控配置并执行
                   </ElButton>
                 </div>
@@ -132,58 +203,119 @@
             </div>
           </template>
 
-          <AgentThinking v-if="turn.pending" :text="turn.pending" />
+          <AgentThinking
+            v-if="turn.pending"
+            :text="turn.pending"
+          />
 
-          <div v-if="turn.retry && !turn.pending" class="turn-foot">
+          <div
+            v-if="turn.retry && !turn.pending"
+            class="turn-foot"
+          >
             <ElButton @click="turn.retry()">重试</ElButton>
           </div>
-          <div v-if="turn.project && turn.project.rounds.at(-1)?.status !== 'done'" class="turn-foot turn-foot--actions">
-            <p class="turn-hint" role="status">
-              {{ turn.project.rounds.at(-1)?.pending ? "本轮监控待开始。" : "项目正在监控中，可在项目记录中查看详情。" }}
+          <div
+            v-if="turn.project && turn.project.rounds.at(-1)?.status !== 'done'"
+            class="turn-foot turn-foot--actions"
+          >
+            <p
+              class="turn-hint"
+              role="status"
+            >
+              {{
+                turn.project.rounds.at(-1)?.pending
+                  ? "本轮监控待开始。"
+                  : "项目正在监控中，可在项目记录中查看详情。"
+              }}
             </p>
             <div class="turn-action-row">
-              <ElButton type="primary" @click="router.push({ path: '/projects', query: { project: turn.project.id } })">
+              <ElButton
+                type="primary"
+                @click="
+                  router.push({
+                    path: '/projects',
+                    query: { project: turn.project.id },
+                  })
+                "
+              >
                 查看项目详情
               </ElButton>
             </div>
           </div>
-          <div v-else-if="turn.project" class="turn-foot turn-foot--actions">
+          <div
+            v-else-if="turn.project"
+            class="turn-foot turn-foot--actions"
+          >
             <p class="turn-hint">本轮监控已完成，可以选择下一步操作。</p>
             <p class="turn-points">
-              继续下一轮监控预计消耗 <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
+              继续下一轮监控预计消耗
+              <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
             </p>
             <div class="turn-action-row">
-              <ElButton :disabled="loading" @click="optimizeLatest(turn)">创建优化策略</ElButton>
-              <ElButton type="primary" plain :disabled="loading"
-                @click="startMonitoring(turn, turn.project.monitor)">
+              <ElButton
+                :disabled="loading"
+                @click="optimizeLatest(turn)"
+                >创建优化策略</ElButton
+              >
+              <ElButton
+                type="primary"
+                plain
+                :disabled="loading"
+                @click="startMonitoring(turn, turn.project.monitor)"
+              >
                 继续下一轮监控
               </ElButton>
-              <ElButton type="primary" @click="router.push('/projects')">查看项目记录</ElButton>
+              <ElButton
+                type="primary"
+                @click="router.push('/projects')"
+                >查看项目记录</ElButton
+              >
             </div>
           </div>
         </div>
       </div>
 
-      <form v-if="!turns.length" class="composer" @submit.prevent="submitProduct">
+      <form
+        v-if="!turns.length"
+        class="composer"
+        @submit.prevent="submitProduct"
+      >
         <div class="composer-tips">
-          <button v-for="name in ['小米手环 9', '华为手环 10']" :key="name" type="button" class="sample-tip"
-            @click="draftProduct = name">
+          <button
+            v-for="name in ['小米手环 9', '华为手环 10']"
+            :key="name"
+            type="button"
+            class="sample-tip"
+            @click="draftProduct = name"
+          >
             试试：{{ name }}
           </button>
         </div>
         <div class="composer-label-row">
-          <label for="brand-product">产品名称<span class="required-tag">必选</span></label>
+          <label for="brand-product"
+            >产品名称<span class="required-tag">必选</span></label
+          >
           <span class="composer-hint">按 Enter 快速开始调研</span>
         </div>
         <div class="composer-controls">
-          <ElInput id="brand-product" v-model="draftProduct" placeholder="例如：小米手环 9" maxlength="120">
+          <ElInput
+            id="brand-product"
+            v-model="draftProduct"
+            placeholder="例如：小米手环 9"
+            maxlength="120"
+          >
             <template #prefix>
               <ElIcon>
                 <Search />
               </ElIcon>
             </template>
           </ElInput>
-          <ElButton native-type="submit" type="primary" :loading="loading" :disabled="!draftProduct.trim() || loading">
+          <ElButton
+            native-type="submit"
+            type="primary"
+            :loading="loading"
+            :disabled="!draftProduct.trim() || loading"
+          >
             <ElIcon>
               <Search />
             </ElIcon>
@@ -196,10 +328,20 @@
       </form>
     </div>
 
-    <BrandEditDialog :busy="loading" v-model:visible="editVisible" :profile="activeTurn?.profile || {}"
-      :product-name="activeTurn?.profile?.productName || ''" @submit="saveProfile" />
-    <MonitorConfigDialog :busy="loading" v-model:visible="configVisible" :brand-name="activeTurn?.profile?.brandName" :options="options"
-      @confirm="confirmMonitor" />
+    <BrandEditDialog
+      :busy="loading"
+      v-model:visible="editVisible"
+      :profile="activeTurn?.profile || {}"
+      :product-name="activeTurn?.profile?.productName || ''"
+      @submit="saveProfile"
+    />
+    <MonitorConfigDialog
+      :busy="loading"
+      v-model:visible="configVisible"
+      :brand-name="activeTurn?.profile?.brandName"
+      :options="options"
+      @confirm="confirmMonitor"
+    />
   </section>
 </template>
 
@@ -218,7 +360,14 @@ import {
   Setting,
   TrendCharts,
 } from "@element-plus/icons-vue";
-import { analyzeBrand, saveBrandProfile, getBrandMonitorOptions, previewBrandMonitorPlan, startBrandMonitorRound, getBrandMonitorProject } from "../../apis/brand.js";
+import {
+  analyzeBrand,
+  saveBrandProfile,
+  getBrandMonitorOptions,
+  previewBrandMonitorPlan,
+  startBrandMonitorRound,
+  getBrandMonitorProject,
+} from "../../apis/brand.js";
 import { currentUser } from "../../stores/modules/account.js";
 import ResearchCard from "./components/ResearchCard.vue";
 import BrandEditDialog from "./components/BrandEditDialog.vue";
@@ -261,7 +410,14 @@ function scrollToBottom() {
 }
 
 function message(title, text, extra = {}) {
-  return { id: crypto.randomUUID(), time: new Date().toLocaleString("zh-CN"), role: "assistant", title, text, ...extra };
+  return {
+    id: crypto.randomUUID(),
+    time: new Date().toLocaleString("zh-CN"),
+    role: "assistant",
+    title,
+    text,
+    ...extra,
+  };
 }
 
 function responseData(response) {
@@ -278,29 +434,49 @@ function exchange(turn, text, pending, request, apply) {
   turn.pending = pending;
   turn.retry = null;
   scrollToBottom();
-  return Promise.resolve().then(request).then(responseData).then(data => {
-    if (!disposed) apply(data);
-  }).catch(error => {
-    if (disposed) return;
-    turn.messages.push(message("操作未完成", error.message || "请重试。"));
-    turn.retry = () => exchange(turn, "", pending, request, apply);
-  }).finally(() => {
-    loading.value = false;
-    turn.pending = "";
-    scrollToBottom();
-  });
+  return Promise.resolve()
+    .then(request)
+    .then(responseData)
+    .then((data) => {
+      if (!disposed) apply(data);
+    })
+    .catch((error) => {
+      if (disposed) return;
+      turn.messages.push(message("操作未完成", error.message || "请重试。"));
+      turn.retry = () => exchange(turn, "", pending, request, apply);
+    })
+    .finally(() => {
+      loading.value = false;
+      turn.pending = "";
+      scrollToBottom();
+    });
 }
 
 function submitProduct() {
   const productName = draftProduct.value.trim();
   if (!productName || loading.value) return;
-  const turn = reactive({ id: crypto.randomUUID(), project: null, profile: null, messages: [], editableProfileId: null });
+  const turn = reactive({
+    id: crypto.randomUUID(),
+    project: null,
+    profile: null,
+    messages: [],
+    editableProfileId: null,
+  });
   turns.value = [turn];
-  exchange(turn, productName, "正在调研品牌资料…", () => analyzeBrand({ productName }), profile => showProfile(turn, profile));
+  exchange(
+    turn,
+    productName,
+    "正在调研品牌资料…",
+    () => analyzeBrand({ productName }),
+    (profile) => showProfile(turn, profile),
+  );
 }
 
 function showProfile(turn, profile) {
-  const entry = message("品牌调研资料", profile.brandIntroduction, { kind: "profile", data: profile });
+  const entry = message("品牌调研资料", profile.brandIntroduction, {
+    kind: "profile",
+    data: profile,
+  });
   turn.profile = profile;
   turn.messages.push(entry);
   turn.editableProfileId = entry.id;
@@ -308,73 +484,129 @@ function showProfile(turn, profile) {
 
 function saveProfile(profile) {
   const turn = activeTurn.value;
-  exchange(turn, "保存修改后的品牌资料", "正在保存品牌资料…",
-    () => saveBrandProfile({ ...turn.profile, ...profile }), data => showProfile(turn, data));
+  exchange(
+    turn,
+    "保存修改后的品牌资料",
+    "正在保存品牌资料…",
+    () => saveBrandProfile({ ...turn.profile, ...profile }),
+    (data) => showProfile(turn, data),
+  );
 }
 
 function openConfig(turn) {
-  exchange(turn, "确认品牌资料，配置监控", "正在获取监控配置…",
-    () => getBrandMonitorOptions({ productName: turn.profile.productName }), data => {
+  exchange(
+    turn,
+    "确认品牌资料，配置监控",
+    "正在获取监控配置…",
+    () => getBrandMonitorOptions({ productName: turn.profile.productName }),
+    (data) => {
       options.value = data;
       configVisible.value = true;
-    });
+    },
+  );
 }
 
 function confirmMonitor(config) {
   const turn = activeTurn.value;
-  exchange(turn, `配置监控：${config.platforms.join("、")}，${config.startDate} 至 ${config.endDate}`,
-    "正在生成监控计划…", () => previewBrandMonitorPlan(config), plan => {
+  exchange(
+    turn,
+    `配置监控：${config.platforms.join("、")}，${config.startDate} 至 ${config.endDate}`,
+    "正在生成监控计划…",
+    () => previewBrandMonitorPlan(config),
+    (plan) => {
       turn.editableProfileId = null;
-      turn.messages.push(message("本轮监控项目计划", plan.question, { kind: "plan", data: plan }));
-    });
+      turn.messages.push(
+        message("本轮监控项目计划", plan.question, {
+          kind: "plan",
+          data: plan,
+        }),
+      );
+    },
+  );
 }
 
 function startMonitoring(turn, config, planMessage) {
   const roundId = crypto.randomUUID();
-  const text = planMessage ? "确认监控配置并执行" : `继续监控：${config.question}`;
-  exchange(turn, text, "正在启动监控…", () => startBrandMonitorRound({
-    userId: currentUser.value.id, projectId: turn.id, roundId, config, brand: turn.profile,
-    events: turn.messages.map(({ id, title, text, role, time }) => ({ id, title, text, role, time })),
-  }), project => {
-    turn.project = project;
-    if (planMessage) planMessage.executed = true;
-    const round = project.rounds.at(-1);
-    const entry = reactive(message("监测结果", round.question, { kind: "round", data: round, index: project.rounds.length }));
-    turn.messages.push(entry);
-    if (!round.pending) scheduleRefresh(turn, entry);
-  });
+  const text = planMessage
+    ? "确认监控配置并执行"
+    : `继续监控：${config.question}`;
+  exchange(
+    turn,
+    text,
+    "正在启动监控…",
+    () =>
+      startBrandMonitorRound({
+        userId: currentUser.value.id,
+        projectId: turn.id,
+        roundId,
+        config,
+        brand: turn.profile,
+        events: turn.messages.map(({ id, title, text, role, time }) => ({
+          id,
+          title,
+          text,
+          role,
+          time,
+        })),
+      }),
+    (project) => {
+      turn.project = project;
+      if (planMessage) planMessage.executed = true;
+      const round = project.rounds.at(-1);
+      const entry = reactive(
+        message("监测结果", round.question, {
+          kind: "round",
+          data: round,
+          index: project.rounds.length,
+        }),
+      );
+      turn.messages.push(entry);
+      if (!round.pending) scheduleRefresh(turn, entry);
+    },
+  );
 }
 
 function scheduleRefresh(turn, entry) {
   refreshTimer = setTimeout(() => {
-    exchange(turn, "", "", () => getBrandMonitorProject({ userId: currentUser.value.id, projectId: turn.id }), project => {
-      turn.project = project;
-      entry.data = project.rounds.find(round => round.id === entry.data.id);
-      if (entry.data.status === "monitoring") scheduleRefresh(turn, entry);
-    });
+    exchange(
+      turn,
+      "",
+      "",
+      () =>
+        getBrandMonitorProject({
+          userId: currentUser.value.id,
+          projectId: turn.id,
+        }),
+      (project) => {
+        turn.project = project;
+        entry.data = project.rounds.find((round) => round.id === entry.data.id);
+        if (entry.data.status === "monitoring") scheduleRefresh(turn, entry);
+      },
+    );
   }, 1500);
 }
 
 function optimizeLatest(turn) {
   const round = turn.project.rounds.at(-1);
-  const result = round.results.find(item => !item.mentioned) || round.results[0];
+  const result =
+    round.results.find((item) => !item.mentioned) || round.results[0];
   if (result) openStrategy(turn, round, result);
 }
 
 function openStrategy(turn, round, result) {
-  router.push({ path: "/optimization", query: { project: turn.project.id, round: round.id, platform: result.platform } });
+  router.push({
+    path: "/optimization",
+    query: {
+      project: turn.project.id,
+      round: round.id,
+      platform: result.platform,
+    },
+  });
 }
 </script>
 
 <style scoped>
 .brand-page {
-  --el-color-primary: #2f6bff;
-  --el-color-primary-light-3: #6f97ff;
-  --el-color-primary-light-5: #97b4ff;
-  --el-color-primary-light-7: #bfd0ff;
-  --el-color-primary-light-8: #d6e2ff;
-  --el-color-primary-light-9: #eef4ff;
-  --el-color-primary-dark-2: #2456cc;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -440,7 +672,9 @@ function openStrategy(turn, round, result) {
   border: 1px solid #e8edf5;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 28px rgb(23 43 99 / 6%), 0 1px 3px rgb(23 43 99 / 4%);
+  box-shadow:
+    0 8px 28px rgb(23 43 99 / 6%),
+    0 1px 3px rgb(23 43 99 / 4%);
 }
 
 .chat-heading,
@@ -805,7 +1039,9 @@ function openStrategy(turn, round, result) {
 }
 
 .composer-controls :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #2f6bff inset, 0 0 0 3px rgb(47 107 255 / 10%);
+  box-shadow:
+    0 0 0 1px #2f6bff inset,
+    0 0 0 3px rgb(47 107 255 / 10%);
 }
 
 .composer-controls :deep(.el-input__inner) {
