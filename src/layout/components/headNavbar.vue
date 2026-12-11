@@ -7,6 +7,7 @@
         </div>
       </div>
       <div class="vertical-header-right">
+        <span class="demo-badge">演示数据</span>
         <ElDropdown
           trigger="click"
           @command="handleCommand"
@@ -111,6 +112,17 @@ function logout() {
   align-items: center;
   margin-left: auto;
   padding-right: 16px;
+  gap: 12px;
+}
+
+.demo-badge {
+  padding: 2px 8px;
+  border: 1px solid #ffe0a3;
+  border-radius: 999px;
+  background: #fff8e8;
+  color: #d48806;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .el-dropdown-link {
