@@ -10,6 +10,12 @@
 
 使用 Vue 3、JavaScript、Vue Router、Element Plus 和 npm。沿用现有锁文件与构建配置。源码使用 UTF-8、LF、两个空格缩进；JavaScript 使用双引号和分号。
 
+### 2.1 代码风格
+
+- 所有函数使用箭头函数（`const fn = () => {}`），不使用 `function` 声明。
+- 组件 `<script setup>` 中的 `watch` 必须放在脚本的最后，其余逻辑写在其前方。
+- 代码按可读性合理换行，禁止把多个属性、对象字段或函数调用挤在同一行，长表达式拆成多行缩进。
+
 ## 3. 目录与命名
 
 页面放在 `src/views/<PageName>/index.vue`，共用布局放在 `src/layout/`，路由集中在 `src/router/`。页面专用组件就近存放，跨页面复用时再提取到 `src/components/`。Vue 组件使用 PascalCase，变量和函数使用 camelCase。
