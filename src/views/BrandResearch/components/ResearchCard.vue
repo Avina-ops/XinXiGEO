@@ -121,8 +121,9 @@
                 v-if="group.primary"
                 class="term-dot"
                 aria-hidden="true"
-              ></span
-              >{{ term }}
+              >
+              </span>
+              {{ term }}
             </span>
           </div>
         </div>
@@ -142,8 +143,9 @@
       <ElButton
         :disabled="busy"
         @click="emit('edit')"
-        >编辑资料</ElButton
       >
+        编辑资料
+      </ElButton>
       <ElButton
         type="primary"
         :loading="busy"
@@ -168,10 +170,25 @@ import {
   PriceTag,
 } from "@element-plus/icons-vue";
 
+/**
+ * 品牌调研卡片组件。
+ * @param {Object} profile 品牌调研资料。
+ * @param {boolean} busy 是否正在处理中。
+ * @param {boolean} showActions 是否显示操作按钮。
+ */
 const props = defineProps({
-  profile: { type: Object, required: true },
-  busy: { type: Boolean, default: false },
-  showActions: { type: Boolean, default: true },
+  profile: {
+    type: Object,
+    required: true,
+  },
+  busy: {
+    type: Boolean,
+    default: false,
+  },
+  showActions: {
+    type: Boolean,
+    default: true,
+  },
 });
 const emit = defineEmits(["edit", "confirm"]);
 
