@@ -1,40 +1,34 @@
 :root {
   /* 主色与主题 */
   --geo-font-size-base: 16px;
-  --geo-font-size-title: 24px;
+  --geo-font-size-title: 22px;
   --geo-color-primary: #2f6bff;
   --geo-theme-color: #000;
-  --geo-headline-color: #fff;
+  --geo-headline-color: #172033;
   --geo-text-sub: #64748b;
   --geo-text-tag: #94a3b8;
-  --geo-page-bg: #f9fafc;
+  --geo-page-bg: #f4f5f8;
 
   /* Element Plus 主色与字号，与系统主题保持一致 */
   --el-font-size-extra-small: var(--geo-font-size-base);
-  --el-font-size-small: var(--geo-font-size-base);
   --el-font-size-base: var(--geo-font-size-base);
-  --el-font-size-medium: var(--geo-font-size-base);
   --el-font-size-large: var(--geo-font-size-base);
-  --el-font-size-extra-large: var(--geo-font-size-base);
   --el-color-primary: var(--geo-color-primary);
   --el-color-primary-rgb: 47, 107, 255;
 
   /* 菜单 */
   --geo-menu-bg: #fff;
-  --geo-menu-hover: #eef4ff;
   --geo-menu-text: rgb(0 0 0 / 60%);
-  --geo-sub-menu-active-text: var(--geo-color-primary);
-  --geo-menu-title-hover: var(--geo-color-primary);
 
   /* 布局 */
-  --pure-transition-duration: 0.3s;
-  --geo-sidebar-width: 210px;
+  --pure-transition-duration: 0.2s;
+  --geo-sidebar-width: 220px;
   --geo-sidebar-collapsed-width: 54px;
   --pure-border-color: rgba(5, 5, 5, 0.06);
   --geo-card-radius: 12px;
   --geo-shadow-card: 0 2px 4px rgb(34 34 34 / 10%);
-  --geo-padding: 16px;
-  --geo-page-margin: 10px;
+  --geo-padding: 20px;
+  --geo-page-margin: 20px;
 }
 
 body {
@@ -91,10 +85,7 @@ body {
   gap: 10px;
   background-color: transparent !important;
   border: 0 !important;
-}
-.sidebar-container .el-menu-item:hover,
-.sidebar-container .el-sub-menu__title:hover {
-  color: var(--geo-menu-title-hover) !important;
+  transition: none;
 }
 .sidebar-container .menu-label {
   display: inline-block;
@@ -117,34 +108,31 @@ body {
   align-items: center;
   width: 100%;
 }
-.sidebar-container .el-menu > .el-menu-item:is(.is-active, :hover)::before,
-.sidebar-container
-  .el-menu--inline
-  > .el-menu-item:is(.is-active, :hover)::before,
-.sidebar-container
-  .el-menu:not(.el-menu--inline)
-  > .el-sub-menu
-  > .el-sub-menu__title:hover::before {
+/* 菜单交互态：hover 与选中均为蓝色胶囊加白字 */
+.sidebar-container .el-menu-item::before,
+.sidebar-container .el-sub-menu__title::before {
   position: absolute;
-  inset: 0 8px;
-  margin: 1px 0;
-  background: var(--geo-menu-hover) !important;
-  border-radius: 6px;
+  inset: 3px 10px;
+  margin: 0;
+  border-radius: 8px;
+  background: transparent;
   content: "";
 }
-.sidebar-container
-  .el-menu
-  > .el-menu-item:is(.is-active, :hover)
-  > .menu-label,
-.sidebar-container
-  .el-menu--inline
-  > .el-menu-item:is(.is-active, :hover)
-  > .menu-label,
-.sidebar-container
-  .el-menu:not(.el-menu--inline)
-  > .el-sub-menu
-  > .el-sub-menu__title:hover
-  > .menu-label {
+.sidebar-container .el-menu-item:hover::before,
+.sidebar-container .el-sub-menu__title:hover::before,
+.sidebar-container .el-menu-item.is-active::before {
+  background: #3563ed !important;
+}
+.sidebar-container .el-menu-item:hover,
+.sidebar-container .el-sub-menu__title:hover,
+.sidebar-container .el-menu-item.is-active {
+  color: #fff !important;
+}
+.sidebar-container .el-menu-item.is-active {
+  font-weight: 500;
+}
+.sidebar-container .menu-label,
+.sidebar-container .menu-icon {
   position: relative;
   z-index: 1;
 }
@@ -154,25 +142,6 @@ body {
   > .el-sub-menu__title {
   padding-left: 20px !important;
   color: var(--el-text-color-primary);
-  font-weight: 600;
-}
-.sidebar-container .el-menu--inline > .el-menu-item {
-  padding-left: 48px !important;
-}
-.sidebar-container .el-menu--inline .menu-label {
-  font-size: var(--geo-font-size-base) !important;
-}
-.sidebar-container .is-active.submenu-title-noDropdown,
-.sidebar-container .el-menu--inline > .el-menu-item.is-active {
-  color: var(--geo-sub-menu-active-text) !important;
-  font-weight: 500;
-}
-.sidebar-container .is-active {
-  color: var(--geo-sub-menu-active-text) !important;
-  transition: color 0.3s;
-}
-.sidebar-container .el-menu > .el-sub-menu.is-active > .el-sub-menu__title {
-  color: var(--el-text-color-primary) !important;
 }
 .left-collapse {
   position: absolute;
@@ -325,4 +294,41 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--platform-color);
+}
+
+.sidebar-container {
+  border-right: 1px solid #e8ebf2;
+}
+.list-container {
+  border: 1px solid #e5e9f1;
+}
+.header-container {
+  margin: 0 0 20px;
+}
+.search-container {
+  padding: 20px 20px 0;
+  margin-bottom: 20px;
+}
+
+/* 侧边栏菜单图标和文字 */
+.sidebar-container .el-menu-item,
+.sidebar-container .el-sub-menu__title,
+.sidebar-container .el-menu--inline .menu-label {
+  font-size: var(--geo-font-size-base) !important;
+  font-weight: 400;
+}
+.sidebar-container
+  .el-menu:not(.el-menu--collapse)
+  > .el-sub-menu
+  > .el-sub-menu__title {
+  font-weight: 400;
+}
+.sidebar-container .menu-icon {
+  flex: 0 0 auto;
+  margin-right: 0;
+  color: inherit;
+  font-size: 16px;
+}
+.sidebar-container .el-menu--inline > .el-menu-item {
+  padding-left: 30px !important;
 }

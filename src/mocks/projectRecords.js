@@ -629,10 +629,7 @@ export const filterMockProjects = (params) => {
     ...storedRecords().map((record) => record.row),
     ...mockProjectRows,
   ].filter((item) => {
-    const keywordMatched =
-      !keyword ||
-      item.project_name.includes(keyword) ||
-      item.conv_term.includes(keyword);
+    const keywordMatched = !keyword || item.project_name.includes(keyword);
     const statusMatched =
       !params.project_status || item.project_status === params.project_status;
     const createDate = item.create_at.slice(0, 10);

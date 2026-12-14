@@ -1,11 +1,19 @@
 <template>
   <div class="layout-header">
+    <!-- 导航栏 -->
     <div class="navbar">
       <div class="sidebar-logo-container">
         <div class="sidebar-logo-link">
+          <span class="brand-mark">新</span>
           <span class="brand-name">新熙GEO</span>
         </div>
       </div>
+      <span class="header-location">
+        <ElIcon aria-hidden="true">
+          <House />
+        </ElIcon>
+        工作台
+      </span>
       <div class="vertical-header-right">
         <span class="demo-badge">演示数据</span>
         <ElDropdown
@@ -14,9 +22,9 @@
         >
           <span class="el-dropdown-link">
             <span class="user-avatar">{{ avatarText }}</span>
-            <span class="username">{{
-              currentUser.value?.username || "未登录"
-            }}</span>
+            <span class="username">
+              {{ currentUser.value?.username || "未登录" }}
+            </span>
           </span>
           <template #dropdown>
             <ElDropdownMenu>
@@ -37,18 +45,21 @@ import {
   ElDropdownMenu,
   ElDropdownItem,
   ElMessage,
+  ElIcon,
 } from "element-plus";
+import { House } from "@element-plus/icons-vue";
 import { currentUser } from "../../stores/modules/account.js";
 import { resetTags } from "../../stores/modules/tags.js";
 import { logoutAccount } from "../../apis/account.js";
 
 const router = useRouter();
-const leaving = ref(false);
+const leaving = ref(false); // 退出登录时防止重复点击
 const avatarText = computed(() => {
   const name = currentUser.value?.username || "GEO";
   return name.slice(0, 1).toUpperCase();
 });
 
+// 处理下拉菜单点击事件
 const handleCommand = (command) => {
   if (command === "logout") logout();
 };
@@ -56,11 +67,13 @@ const handleCommand = (command) => {
 const logout = () => {
   if (leaving.value) return;
   leaving.value = true;
-  return logoutAccount()
-    .then(() => {
-      currentUser.value = null;
-      resetTags();
-      return router.replace({ name: "login" });
+  logoutAccount()
+    .then((resData) => {
+      if (resData.code === 200) {
+        currentUser.value = null;
+        resetTags();
+        return router.replace({ name: "login" });
+      }
     })
     .catch(() => ElMessage.error("退出失败，请重试"))
     .finally(() => {
@@ -81,14 +94,14 @@ const logout = () => {
   width: 100%;
   height: 48px;
   overflow: visible;
-  background: var(--geo-color-primary);
+  background: #fff;
 }
 
 .sidebar-logo-container {
   float: left;
   min-width: var(--geo-sidebar-width);
   height: 48px;
-  background: var(--geo-color-primary);
+  background: #fff;
   transition: min-width var(--pure-transition-duration);
 }
 
@@ -101,6 +114,24 @@ const logout = () => {
   color: var(--geo-headline-color);
 }
 
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #3563ed;
+  color: #fff;
+  font-weight: 700;
+}
+.header-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 20px;
+  color: #172033;
+  font-weight: 600;
+}
 .brand-name {
   font-size: 17px;
   font-weight: 700;
@@ -141,7 +172,7 @@ const logout = () => {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--geo-color-primary);
+  background: #fff;
   font-size: var(--geo-font-size-base);
 }
 

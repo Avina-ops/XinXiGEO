@@ -1,11 +1,15 @@
 <template>
   <div class="layout-container">
+    <!-- 导航栏 -->
     <HeadNavbar />
     <div :class="['layout-content', { hideSidebar: isCollapse }]">
+      <!-- 侧边栏 -->
       <MenuSidebar />
       <div class="main-container">
+        <!-- 标签栏 -->
         <TagsNavbar />
         <section class="layout-main">
+          <!-- 内容区域 -->
           <RouterView>
             <template #default="{ Component }">
               <ElScrollbar ref="scrollbarRef">
@@ -62,7 +66,7 @@ watch(
 }
 
 .layout-main {
-  height: calc(100vh - 82px);
+  height: calc(100vh - 88px);
 }
 
 .main-content {

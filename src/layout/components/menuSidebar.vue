@@ -1,18 +1,15 @@
 <template>
   <div class="sidebar-container">
-    <ElScrollbar
-      wrap-class="scrollbar-wrapper"
-      class="pc"
-    >
+    <!-- 侧边栏 -->
+    <ElScrollbar class="pc">
       <ElMenu
         unique-opened
         router
         :collapse="isCollapse"
         :collapse-transition="false"
         :default-active="defaultActive"
-        popper-class="menu-scrollbar"
         popper-effect="light"
-        class="outer-most select-none"
+        class="select-none"
       >
         <template
           v-for="item in menuLists"
@@ -21,18 +18,22 @@
           <ElMenuItem
             v-if="!item.children?.length && item.is_visible"
             :index="item.path"
-            :route="{ path: item.path }"
-            class="submenu-title-noDropdown outer-most select-none"
+            class="submenu-title-noDropdown select-none"
           >
+            <ElIcon class="menu-icon">
+              <component :is="getMenuIcon(item.menu_code)" />
+            </ElIcon>
             <span class="menu-label">{{ item.menu_name }}</span>
           </ElMenuItem>
           <ElSubMenu
             v-else
             v-show="item.is_visible"
             :index="String(item.menu_id)"
-            class="outer-most"
           >
             <template #title>
+              <ElIcon class="menu-icon">
+                <component :is="getMenuIcon(item.menu_code)" />
+              </ElIcon>
               <span class="menu-label">{{ item.menu_name }}</span>
             </template>
             <ElMenuItem
@@ -40,9 +41,11 @@
               :key="child.menu_id"
               v-show="child.is_visible"
               :index="child.path"
-              :route="{ path: child.path }"
-              class="submenu-title-noDropdown outer-most select-none"
+              class="submenu-title-noDropdown select-none"
             >
+              <ElIcon class="menu-icon">
+                <component :is="getMenuIcon(child.menu_code)" />
+              </ElIcon>
               <span class="menu-label">{{ child.menu_name }}</span>
             </ElMenuItem>
           </ElSubMenu>
@@ -67,12 +70,44 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { ElScrollbar, ElMenu, ElMenuItem, ElSubMenu } from "element-plus";
+import {
+  ElScrollbar,
+  ElMenu,
+  ElMenuItem,
+  ElSubMenu,
+  ElIcon,
+} from "element-plus";
+import {
+  House,
+  DataAnalysis,
+  Search,
+  Document,
+  Setting,
+  Aim,
+  EditPen,
+  Promotion,
+  TrendCharts,
+  Menu,
+} from "@element-plus/icons-vue";
 import { menuLists } from "../../stores/modules/menu.js";
 import {
   sidebarCollapsed,
   toggleSidebar,
 } from "../../stores/modules/layout.js";
+
+const menuIcons = {
+  home: House,
+  geo: DataAnalysis,
+  brandResearch: Search,
+  projects: Document,
+  optimize: Setting,
+  optimization: Aim,
+  contentProduction: EditPen,
+  mediaDelivery: Promotion,
+  optimizationResults: TrendCharts,
+};
+
+const getMenuIcon = (code) => menuIcons[code] || Menu;
 
 const route = useRoute();
 const isCollapse = computed(() => sidebarCollapsed.value);

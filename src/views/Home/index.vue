@@ -518,7 +518,7 @@ onMounted(loadDashboard);
 .home-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
   width: 100%;
 }
 
@@ -589,8 +589,8 @@ onMounted(loadDashboard);
 
 .kpi-value strong {
   color: #1e293b;
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -790,7 +790,7 @@ onMounted(loadDashboard);
 
 .work-grid {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
   gap: 12px;
 }
 
@@ -870,6 +870,7 @@ onMounted(loadDashboard);
 }
 
 .todo-count {
+  margin-left: auto;
   padding: 0 6px;
   border-radius: 8px;
   background: #eef4ff;

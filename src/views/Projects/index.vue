@@ -46,7 +46,7 @@
           <ElFormItem label="项目名称">
             <ElInput
               v-model="filters.keyword"
-              placeholder="项目名称或品牌名称"
+              placeholder="请输入项目名称"
               clearable
               @keyup.enter="handleSearch"
               @clear="handleSearch"
@@ -136,12 +136,6 @@
             <template #default="{ row }">
               <strong class="cell-strong">{{ row.project_name }}</strong>
             </template>
-          </ElTableColumn>
-          <ElTableColumn
-            label="品牌名称"
-            width="140"
-          >
-            <template #default="{ row }">{{ row.conv_term || "—" }}</template>
           </ElTableColumn>
           <ElTableColumn
             label="核心词"

@@ -1,5 +1,6 @@
 <template>
   <div class="tags-view">
+    <!-- 标签栏 -->
     <ElTabs
       v-model="curTabKey"
       type="border-card"
@@ -34,8 +35,7 @@ const router = useRouter();
 const curTabKey = ref("");
 
 const clickTab = (pane) => {
-  const tab = multiTags.value.find((item) => item.path === pane.paneName);
-  if (tab) router.push({ path: tab.path });
+  router.push({ path: pane.paneName });
 };
 
 const removeTab = (path) => {
@@ -64,10 +64,8 @@ watch(
   position: relative;
   z-index: 20;
   width: 100%;
-  color: var(--el-text-color-primary);
-  font-size: var(--geo-font-size-base);
-  background: #fff;
-  box-shadow: 0 0 1px var(--geo-theme-color);
+  border-bottom: 1px solid #e8ebf2;
+  background: #f4f5f8;
 }
 
 :deep(.el-tabs__content) {
@@ -75,41 +73,44 @@ watch(
 }
 
 :deep(.el-tabs) {
-  height: 34px;
-  border: none;
-  background: #fff;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 :deep(.el-tabs__header) {
+  height: 40px;
   margin: 0;
-  border-bottom: none !important;
-  background-color: #fff !important;
+  padding: 4px 10px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+}
+
+:deep(.el-tabs__nav-wrap::after) {
+  display: none;
 }
 
 :deep(.el-tabs__item) {
-  position: relative;
-  height: 34px;
-  margin: 0 auto 0 -1px !important;
-  padding: 0 32px 0 14px !important;
-  color: var(--geo-theme-color) !important;
+  height: 30px;
+  margin: 0 2px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 7px;
+  color: #71809b !important;
+  font-size: var(--geo-font-size-base);
+  line-height: 30px;
 }
 
 :deep(.el-tabs__item.is-active) {
-  color: var(--geo-color-primary) !important;
-  box-shadow: 0 0 0.7px #888;
-}
-
-:deep(.el-tabs__item:first-child) {
-  padding: 0 14px !important;
-}
-
-:deep(.el-tabs__item:last-child) {
-  margin-right: 0;
+  background: #fff;
+  color: #172033 !important;
+  box-shadow: 0 2px 8px rgb(25 40 70 / 8%);
 }
 
 :deep(.el-tabs__nav-prev),
 :deep(.el-tabs__nav-next) {
-  font-size: var(--geo-font-size-base);
-  line-height: 38px;
+  line-height: 30px;
 }
 </style>
