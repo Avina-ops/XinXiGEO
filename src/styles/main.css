@@ -149,6 +149,7 @@ body {
   width: 100%;
   height: 40px;
   padding: 0;
+  border-top: 1px solid var(--pure-border-color);
   background: #fff;
 }
 .left-collapse-controls {
@@ -159,19 +160,49 @@ body {
   padding: 0 8px;
 }
 .collapse-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 38px;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--geo-menu-text);
-  font-size: var(--geo-font-size-base);
+  font-size: 18px;
   cursor: pointer;
 }
 .collapse-button:hover {
+  background: var(--el-fill-color-light);
   color: var(--geo-color-primary);
 }
 .el-menu--collapse {
   width: var(--geo-sidebar-collapsed-width);
+}
+/* 折叠态：让 Element Plus 的折叠宽度与内边距按 54px 计算，图标才能居中 */
+.sidebar-container .el-menu--collapse {
+  --el-menu-icon-width: 24px;
+  --el-menu-base-level-padding: 15px;
+}
+.sidebar-container .el-menu--collapse > .el-menu-item,
+.sidebar-container .el-menu--collapse > .el-sub-menu > .el-sub-menu__title {
+  gap: 0;
+}
+.sidebar-container .el-menu--collapse .menu-label {
+  flex: 0 0 auto;
+}
+/* 折叠态：子菜单被选中时，父级图标同样使用蓝底白字 */
+.sidebar-container
+  .el-menu--collapse
+  .el-sub-menu.is-active
+  > .el-sub-menu__title::before {
+  background: #3563ed !important;
+}
+.sidebar-container
+  .el-menu--collapse
+  .el-sub-menu.is-active
+  > .el-sub-menu__title {
+  color: #fff !important;
 }
 .hideSidebar .sidebar-container {
   width: var(--geo-sidebar-collapsed-width) !important;

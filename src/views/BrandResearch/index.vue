@@ -3,7 +3,6 @@
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>新建品牌项目</h1>
-        <p>输入产品名称，确认品牌资料，配置监测并在对话中完成后续分析。</p>
       </div>
       <ElButton
         class="restart-btn"

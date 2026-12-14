@@ -2,7 +2,7 @@
   <div class="layout-header">
     <!-- 导航栏 -->
     <div class="navbar">
-      <div class="sidebar-logo-container">
+      <div :class="['sidebar-logo-container', { 'is-collapsed': isCollapsed }]">
         <div class="sidebar-logo-link">
           <span class="brand-mark">新</span>
           <span class="brand-name">新熙GEO</span>
@@ -49,10 +49,12 @@ import {
 } from "element-plus";
 import { House } from "@element-plus/icons-vue";
 import { currentUser } from "../../stores/modules/account.js";
+import { sidebarCollapsed } from "../../stores/modules/layout.js";
 import { resetTags } from "../../stores/modules/tags.js";
 import { logoutAccount } from "../../apis/account.js";
 
 const router = useRouter();
+const isCollapsed = computed(() => sidebarCollapsed.value);
 const leaving = ref(false); // 退出登录时防止重复点击
 const avatarText = computed(() => {
   const name = currentUser.value?.username || "GEO";
@@ -98,18 +100,27 @@ const logout = () => {
 }
 
 .sidebar-logo-container {
-  float: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: var(--geo-sidebar-width);
   height: 48px;
   background: #fff;
   transition: min-width var(--pure-transition-duration);
 }
 
+.sidebar-logo-container.is-collapsed {
+  min-width: var(--geo-sidebar-collapsed-width);
+}
+
+.sidebar-logo-container.is-collapsed .brand-name {
+  display: none;
+}
+
 .sidebar-logo-link {
   display: flex;
   align-items: center;
   height: 100%;
-  padding-left: 10px;
   gap: 8px;
   color: var(--geo-headline-color);
 }

@@ -88,6 +88,8 @@ import {
   Promotion,
   TrendCharts,
   Menu,
+  Fold,
+  Expand,
 } from "@element-plus/icons-vue";
 import { menuLists } from "../../stores/modules/menu.js";
 import {
