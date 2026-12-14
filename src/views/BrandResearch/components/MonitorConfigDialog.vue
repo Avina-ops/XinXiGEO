@@ -7,6 +7,7 @@
     :close-on-press-escape="false"
     title="配置监测"
   >
+    <!-- 监控配置表单 -->
     <ElForm
       ref="formRef"
       :model="form"
@@ -97,7 +98,6 @@
               {{ count }} 次
             </ElRadioButton>
           </ElRadioGroup>
-          <p class="field-tip">单次采样波动较大，建议选择 3 次或以上。</p>
         </ElFormItem>
         <ElFormItem
           label="采集模式"
@@ -194,17 +194,34 @@ import {
   toQuestions,
 } from "../../../utils/monitorConfig.js";
 
+/**
+ * 监测配置弹窗属性
+ */
 const props = defineProps({
-  busy: { type: Boolean, default: false },
-  brandName: { type: String, default: "" },
-  productName: { type: String, default: "" },
-  options: { type: Object, default: null },
+  busy: {
+    type: Boolean,
+    default: false,
+  },
+  brandName: {
+    type: String,
+    default: "",
+  },
+  productName: {
+    type: String,
+    default: "",
+  },
+  options: {
+    type: Object,
+    default: null,
+  },
 });
 const emit = defineEmits(["confirm"]);
 
 const formRef = ref(null);
 const localVisible = defineModel("visible", { type: Boolean, default: false });
 const recommending = ref(false);
+
+// 监测配置表单数据
 const form = reactive({
   questions: [],
   platforms: [],
@@ -214,6 +231,7 @@ const form = reactive({
   dates: [],
 });
 
+// 监测问题表单验证规则
 const validateQuestions = (rule, value, callback) => {
   if (!value.length) {
     callback(new Error("请至少添加一个监测问题"));
@@ -226,6 +244,7 @@ const validateQuestions = (rule, value, callback) => {
   callback();
 };
 
+// 监测配置表单验证规则
 const rules = {
   questions: [{ validator: validateQuestions, trigger: "blur" }],
   platforms: [
@@ -238,13 +257,25 @@ const rules = {
     },
   ],
   sampleCount: [
-    { required: true, message: "请选择采样次数", trigger: "change" },
+    {
+      required: true,
+      message: "请选择采样次数",
+      trigger: "change",
+    },
   ],
   captureMode: [
-    { required: true, message: "请选择采集模式", trigger: "change" },
+    {
+      required: true,
+      message: "请选择采集模式",
+      trigger: "change",
+    },
   ],
   scheduleType: [
-    { required: true, message: "请选择监测周期", trigger: "change" },
+    {
+      required: true,
+      message: "请选择监测周期",
+      trigger: "change",
+    },
   ],
   dates: [
     {
@@ -257,9 +288,12 @@ const rules = {
   ],
 };
 
+// 计算有效监测数量
 const validQuestionCount = computed(
   () => form.questions.filter((item) => item.text.trim()).length,
 );
+
+// 计算预计消耗积分
 const points = computed(() =>
   getMonitorPoints(
     validQuestionCount.value,
@@ -267,6 +301,8 @@ const points = computed(() =>
     form.sampleCount,
   ),
 );
+
+// 计算是否可以确认提交
 const canConfirm = computed(
   () =>
     validQuestionCount.value > 0 &&
@@ -274,12 +310,14 @@ const canConfirm = computed(
     form.dates?.length === 2,
 );
 
+// 禁用日期选择器中的未来日期
 const disabledDate = (date) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return date.getTime() < today.getTime();
 };
 
+// 添加监测问题
 const addQuestion = () => {
   form.questions.push({
     id: crypto.randomUUID(),
@@ -293,14 +331,17 @@ const removeQuestion = (index) => {
 };
 
 // 自动推荐会整体替换问题列表，并为每条推荐补上稳定 ID 作为列表 key。
+let recommendationId = 0;
 const recommendQuestions = async () => {
   if (recommending.value) return;
+  const requestId = ++recommendationId;
   recommending.value = true;
   try {
     const response = await recommendBrandQuestions({
       brandName: props.brandName,
       productName: props.productName,
     });
+    if (requestId !== recommendationId) return;
     if (response?.code !== 200 || !Array.isArray(response.data)) {
       throw new Error(response?.message || "推荐问题失败，请重试。");
     }
@@ -309,9 +350,10 @@ const recommendQuestions = async () => {
       id: crypto.randomUUID(),
     }));
   } catch (error) {
+    if (requestId !== recommendationId) return;
     ElMessage.error(error.message || "推荐问题失败，请重试。");
   } finally {
-    recommending.value = false;
+    if (requestId === recommendationId) recommending.value = false;
   }
 };
 
@@ -338,7 +380,11 @@ const submit = () => {
 
 // 每次打开弹窗都按接口默认值回填，避免保留上一次的编辑内容。
 watch(localVisible, (visible) => {
-  if (!visible) return;
+  if (!visible) {
+    recommendationId++;
+    recommending.value = false;
+    return;
+  }
   const defaults = props.options?.defaults;
   if (!defaults) return;
   form.questions = toQuestions(defaults.questions);
@@ -378,12 +424,6 @@ watch(localVisible, (visible) => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 16px;
-}
-
-.field-tip {
-  margin: 4px 0 0;
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
 }
 
 .dialog-footer {

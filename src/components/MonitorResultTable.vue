@@ -26,7 +26,7 @@
       </ElTableColumn>
       <ElTableColumn
         prop="competitor"
-        label="实际提到的竞品"
+        label="竞品"
         min-width="130"
         show-overflow-tooltip
       />
@@ -45,7 +45,7 @@
         </template>
       </ElTableColumn>
       <ElTableColumn
-        label="顺位"
+        label="推荐顺位"
         min-width="90"
         align="center"
       >
@@ -56,7 +56,7 @@
         </template>
       </ElTableColumn>
       <ElTableColumn
-        label="情感"
+        label="情感倾向"
         min-width="80"
         align="center"
       >
@@ -95,13 +95,14 @@
           <span
             v-else
             class="text-muted"
-            >—</span
           >
+            —
+          </span>
         </template>
       </ElTableColumn>
       <ElTableColumn
-        label="原文"
-        min-width="70"
+        label="AI 回答原文"
+        min-width="110"
       >
         <template #default="{ row }">
           <ElButton
@@ -159,13 +160,14 @@
         >
           <span class="answer-preview__label">引用来源</span>
           <span
-            v-for="(item, index) in activeAnswer.citations"
-            :key="index"
+            v-for="item in activeAnswer.citations"
+            :key="item.url || item.name"
             class="citation-chip"
           >
             {{ item.official ? "官网" : "第三方" }} · {{ item.name }}
           </span>
         </div>
+        <p v-else>引用来源：{{ activeAnswer.source || "暂无引用" }}</p>
       </div>
     </Transition>
   </div>
@@ -178,21 +180,19 @@ import { Close } from "@element-plus/icons-vue";
 import { platformColor, platformInitial } from "../utils/platformTheme.js";
 import { SENTIMENT_LABELS } from "../utils/monitorConfig.js";
 
+/** 结果行, 每个元素是一个对象, 包含平台、竞品、品牌提及率、推荐顺位、情感倾向、官网引用率、参数偏差、回答原文、引用来源、引用来源详情 */
 defineProps({
-  /** 结果行，率字段由接口返回 */
-  rows: { type: Array, required: true },
+  rows: {
+    type: Array,
+    required: true,
+  },
 });
 
 const activeAnswer = ref(null);
 
-/** 官网引用数 */
-const officialCount = (row) =>
-  row.citations.filter((item) => item.official).length;
-const thirdCount = (row) => row.citations.length - officialCount(row);
-
 /** 切换原文预览 */
 const openAnswer = (row) => {
-  activeAnswer.value = activeAnswer.value?.answer === row.answer ? null : row;
+  activeAnswer.value = activeAnswer.value === row ? null : row;
 };
 
 /** 把接口返回的百分比格式化为展示文案。 */
@@ -200,6 +200,7 @@ const rateText = (rate) => {
   return rate === null || rate === undefined ? "—" : `${rate}%`;
 };
 
+/** 关闭原文预览 */
 const closeAnswer = () => {
   activeAnswer.value = null;
 };

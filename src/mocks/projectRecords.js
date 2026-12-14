@@ -46,66 +46,6 @@ const demoSeedProjects = [
       },
     ],
   },
-  {
-    projectId: 1017,
-    productName: "蓝色光标",
-    projectName: "蓝色光标 GEO 服务监测",
-    status: "running",
-    startDate: "2026-11-25",
-    endDate: "2026-12-25",
-    createAt: "2026-11-23 10:05:00",
-    createUser: "陈嘉",
-    rounds: [
-      {
-        id: 4920,
-        time: "2026-11-25 09:00:00",
-      },
-      {
-        id: 4928,
-        time: "2026-12-09 09:00:00",
-      },
-    ],
-  },
-  {
-    projectId: 1018,
-    productName: "钛镁 GEO",
-    projectName: "钛镁 GEO 品牌可见度监测",
-    status: "completed",
-    startDate: "2026-11-26",
-    endDate: "2026-12-24",
-    createAt: "2026-11-24 11:30:00",
-    createUser: "李文博",
-    rounds: [
-      {
-        id: 4940,
-        time: "2026-11-26 09:00:00",
-      },
-      {
-        id: 4946,
-        time: "2026-12-10 09:00:00",
-      },
-    ],
-  },
-  {
-    projectId: 1019,
-    productName: "百搜 GEO",
-    projectName: "百搜 GEO 服务流程监测",
-    status: "completed",
-    startDate: "2026-11-28",
-    endDate: "2026-12-28",
-    createAt: "2026-11-26 14:20:00",
-    createUser: "周颖",
-    rounds: [
-      {
-        id: 4960,
-        time: "2026-11-28 09:00:00",
-      },
-      {
-        id: 4966,
-        time: "2026-12-10 09:00:00",
-      },
-    ],
-  },
 ];
 
 const demoBrandOf = (productName) => {
@@ -195,32 +135,6 @@ const mockProjectRows = [
     create_at: "2026-11-18 10:24:00",
     create_user: "李文博",
   },
-  {
-    project_id: 1009,
-    project_name: "青禾护眼台灯 内容补全监测",
-    conv_term: "青禾护眼台灯",
-    project_type: "data_monitor",
-    project_status: "paused",
-    start_date: "2026-09-15",
-    end_date: "2026-10-15",
-    round_count: 2,
-    core_terms: [{ core_term_id: 2801, name: "护眼台灯" }],
-    create_at: "2026-09-12 14:05:00",
-    create_user: "陈嘉",
-  },
-  {
-    project_id: 1031,
-    project_name: "云杉净水器 竞品占位监测",
-    conv_term: "云杉净水器",
-    project_type: "data_monitor",
-    project_status: "draft",
-    start_date: "",
-    end_date: "",
-    round_count: 0,
-    core_terms: [],
-    create_at: "2026-12-05 16:40:00",
-    create_user: "李文博",
-  },
   ...demoSeeds.map((seed) => seed.row),
 ];
 
@@ -233,24 +147,6 @@ const mockProjectDetails = [
     project_type: "data_monitor",
     project_status: "running",
     create_at: "2026-11-18 10:24:00",
-    create_user: "李文博",
-  },
-  {
-    project_id: 1009,
-    project_name: "青禾护眼台灯 内容补全监测",
-    conv_term: "青禾护眼台灯",
-    project_type: "data_monitor",
-    project_status: "paused",
-    create_at: "2026-09-12 14:05:00",
-    create_user: "陈嘉",
-  },
-  {
-    project_id: 1031,
-    project_name: "云杉净水器 竞品占位监测",
-    conv_term: "云杉净水器",
-    project_type: "data_monitor",
-    project_status: "draft",
-    create_at: "2026-12-05 16:40:00",
     create_user: "李文博",
   },
   ...demoSeeds.map((seed) => seed.row),
@@ -276,32 +172,6 @@ const mockBrandProfiles = {
       { label: "防水", value: "5ATM" },
     ],
   },
-  1009: {
-    brand_name: "青禾",
-    product_name: "青禾护眼台灯",
-    website: "https://www.qinghe-lamp.com/",
-    brand_introduction:
-      "青禾是专注读写照明的家居照明品牌，产品以护眼台灯为主，强调无频闪、高显色与照度均匀度，主要面向学生与长时间伏案人群。",
-    product_research:
-      "青禾护眼台灯采用全光谱灯珠，显色指数 Ra95，支持五档色温与无级调光，灯臂可多角度调节，通过国家 AA 级照度认证。",
-    industry_and_competitors:
-      "护眼台灯市场品牌集中度较低，竞争点集中在照度认证、频闪控制与外观设计。用户在 AI 平台提问时更关注认证资质与实际使用体验。",
-    brand_terms: "护眼台灯、全光谱台灯、学生台灯推荐、无频闪台灯",
-    product_specs: [
-      { label: "显色指数", value: "Ra95" },
-      { label: "照度等级", value: "国家 AA 级" },
-    ],
-  },
-  1031: {
-    brand_name: "云杉",
-    product_name: "云杉净水器",
-    website: "",
-    brand_introduction: "",
-    product_research: "",
-    industry_and_competitors: "",
-    brand_terms: "",
-    product_specs: [],
-  },
   ...Object.fromEntries(
     demoSeeds.map((seed) => [seed.row.project_id, seed.profile]),
   ),
@@ -323,30 +193,6 @@ const mockMonitorConfigs = {
     schedule_type: "weekly",
     start_date: "2026-11-20",
     end_date: "2026-12-20",
-  },
-  1009: {
-    questions: [
-      {
-        id: "q_1",
-        text: "学生护眼台灯哪个牌子好？",
-        intent: "recommend",
-      },
-    ],
-    platforms: ["DeepSeek", "豆包"],
-    sample_count: 3,
-    capture_mode: "consumer_web",
-    schedule_type: "weekly",
-    start_date: "2026-09-15",
-    end_date: "2026-10-15",
-  },
-  1031: {
-    questions: [],
-    platforms: [],
-    sample_count: 3,
-    capture_mode: "consumer_web",
-    schedule_type: "once",
-    start_date: "",
-    end_date: "",
   },
   ...Object.fromEntries(
     demoSeeds.map((seed) => [seed.row.project_id, seed.config]),
@@ -491,48 +337,6 @@ const mockMonitorRounds = {
       results: [],
     },
   ],
-  1009: [
-    {
-      round_id: 4655,
-      round_no: 1,
-      round_time: "2026-09-15 09:00:00",
-      question: "学生护眼台灯哪个牌子好？",
-      platforms: ["DeepSeek", "豆包"],
-      sampleTotal: 3,
-      status: "completed",
-      results: [
-        {
-          platform: "DeepSeek",
-          competitor: "明基护眼灯",
-          mentioned: false,
-          cited: false,
-          mentionCount: 0,
-          position: 0,
-          sentiment: "neutral",
-          citations: [{ name: "DeepSeek 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "明基护眼灯照度均匀度表现较好，通过国家 AA 级认证，价格偏高但口碑稳定。",
-          source: "第三方选购指南",
-        },
-        {
-          platform: "豆包",
-          competitor: "松下护眼灯",
-          mentioned: false,
-          cited: false,
-          mentionCount: 0,
-          position: 0,
-          sentiment: "neutral",
-          citations: [{ name: "豆包 选购指南", url: "", official: false }],
-          factIssues: [],
-          answer:
-            "松下护眼灯显色指数较高，支持多档色温调节，适合长时间读写场景。",
-          source: "第三方选购指南",
-        },
-      ],
-    },
-  ],
-  1031: [],
   ...Object.fromEntries(
     demoSeeds.map((seed) => [seed.row.project_id, seed.rounds]),
   ),

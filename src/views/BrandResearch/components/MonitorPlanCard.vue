@@ -1,4 +1,5 @@
 <template>
+  <!-- 监测计划卡片组件 -->
   <article class="plan-card">
     <header class="plan-header">
       <strong>本轮监测项目计划</strong>
@@ -9,7 +10,7 @@
         已确认
       </span>
     </header>
-    <div class="plan-detail">
+    <div>
       <div class="plan-section">
         <div class="section-heading">
           <span>监测问题</span>
@@ -41,16 +42,16 @@
       </div>
       <div class="plan-summary">
         <div class="summary-item">
-          <span>采样次数</span
-          ><strong>每题每平台 {{ config.sampleCount }} 次</strong>
+          <span>采样次数</span>
+          <strong>每题每平台 {{ config.sampleCount }} 次</strong>
         </div>
         <div class="summary-item">
-          <span>起止日期</span
-          ><strong>{{ config.startDate }} 至 {{ config.endDate }}</strong>
+          <span>起止日期</span>
+          <strong>{{ config.startDate }} 至 {{ config.endDate }}</strong>
         </div>
         <div class="summary-item plan-points">
-          <span>本轮监测消耗</span
-          ><strong>{{ points }} <small>积分</small></strong>
+          <span>本轮监测消耗</span>
+          <strong>{{ config.points }} <small>积分</small></strong>
         </div>
       </div>
     </div>
@@ -61,9 +62,14 @@
 import { platformColor } from "../../../utils/platformTheme.js";
 
 defineProps({
-  config: { type: Object, required: true },
-  executed: { type: Boolean, default: false },
-  points: { type: Number, required: true },
+  config: {
+    type: Object,
+    required: true,
+  },
+  executed: {
+    type: Boolean,
+    default: false,
+  },
 });
 </script>
 

@@ -160,8 +160,23 @@ const buildFallbackResult = (config, brand, platform, index, retest) => {
   const mentionCount = mentioned ? Math.max(1, sampleTotal - (index % 2)) : 0;
   const officialCited =
     Boolean(brand.website) && (retest ? index === 0 : index % 4 === 0);
-  const competitor =
-    fallbackCompetitors(brand)[index % fallbackCompetitors(brand).length];
+  const competitors = fallbackCompetitors(brand);
+  const competitor = competitors[index % competitors.length];
+  const citations = [];
+  if (officialCited) {
+    citations.push({
+      name: "品牌官网",
+      url: brand.website,
+      official: true,
+    });
+  }
+  if (mentioned || officialCited) {
+    citations.push({
+      name: `${platform} 选购指南`,
+      url: "",
+      official: false,
+    });
+  }
   const row = {
     platform,
     competitor,
@@ -170,19 +185,16 @@ const buildFallbackResult = (config, brand, platform, index, retest) => {
     mentionCount,
     position: mentioned ? (index % 3) + 1 : 0,
     sentiment: mentioned ? "positive" : "neutral",
-    citations: [
-      ...(officialCited
-        ? [{ name: "品牌官网", url: brand.website, official: true }]
-        : []),
-      { name: `${platform} 选购指南`, url: "", official: false },
-    ],
+    citations,
     factIssues: [],
     answer:
       (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
       `${competitor}被提及，建议补充可核实的产品参数与售后说明后再比较。`,
     source: officialCited
       ? brand.website
-      : `第三方选购指南（模拟）· ${platform}`,
+      : mentioned
+        ? `第三方选购指南（模拟）· ${platform}`
+        : "",
   };
   return { ...row, ...resultRates(row, sampleTotal) };
 };

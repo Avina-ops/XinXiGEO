@@ -1,16 +1,26 @@
 <template>
+  <!-- 工作台 -->
   <section class="home-page">
     <header class="header-container">
       <div>
-        <h1 class="header-title">工作台</h1>
+        <h1 class="header-title">首页概览</h1>
         <p class="header-desc">品牌监测概览与待办事项</p>
       </div>
-      <ElButton
-        :loading="loading"
-        @click="loadDashboard"
-      >
-        刷新数据
-      </ElButton>
+      <div>
+        <ElButton
+          v-if="projects.length && !loadError"
+          type="primary"
+          @click="openRoute('/projects')"
+        >
+          查看诊断报告
+        </ElButton>
+        <ElButton
+          :loading="loading"
+          @click="loadDashboard"
+        >
+          刷新数据
+        </ElButton>
+      </div>
     </header>
 
     <!-- 错误提示 -->
@@ -92,8 +102,9 @@
             <span
               v-if="resultKpi.officialCiteRate !== null"
               class="kpi-unit"
-              >%</span
             >
+              %
+            </span>
           </div>
         </article>
 
@@ -146,11 +157,11 @@
       </section>
 
       <section
-        v-if="!projects.length"
+        v-if="!projects.length && !loading"
         class="list-container guide-panel"
       >
         <h2 class="panel-title">快速开始</h2>
-        <p class="guide-desc">按四步完成品牌 GEO 工作台的首次配置。</p>
+        <p class="guide-desc">四步完成 AI 推荐诊断</p>
         <div class="guide-steps">
           <div
             v-for="(step, index) in guideSteps"
@@ -166,17 +177,17 @@
         </div>
         <ElButton
           type="primary"
-          @click="goCreateProject"
+          @click="openRoute('/brand-research')"
         >
           <ElIcon class="btn-icon">
             <Plus />
           </ElIcon>
-          新建品牌项目
+          开始首次诊断
         </ElButton>
       </section>
 
       <div
-        v-else
+        v-else-if="projects.length"
         class="work-grid"
       >
         <section class="list-container work-panel">
@@ -217,7 +228,7 @@
                 <ElButton
                   link
                   type="primary"
-                  @click="viewResult"
+                  @click="openRoute('/optimization-results')"
                 >
                   查看结果
                 </ElButton>
@@ -236,17 +247,21 @@
         <section class="list-container work-panel">
           <h2 class="panel-title">待办事项</h2>
 
-          <div class="todo-group">
+          <div
+            v-for="group in todoGroups"
+            :key="group.key"
+            class="todo-group"
+          >
             <h3 class="todo-title">
               <ElIcon>
-                <EditPen />
+                <component :is="group.icon" />
               </ElIcon>
-              待审核文章
-              <span class="todo-count">{{ reviewTodos.length }}</span>
+              {{ group.title }}
+              <span class="todo-count">{{ group.todos.length }}</span>
             </h3>
             <ul class="todo-list">
               <li
-                v-for="todo in reviewTodos"
+                v-for="todo in group.todos"
                 :key="todo.id"
               >
                 <button
@@ -261,76 +276,10 @@
                 </button>
               </li>
               <li
-                v-if="!reviewTodos.length"
+                v-if="!group.todos.length"
                 class="todo-empty"
               >
-                暂无待审核文章
-              </li>
-            </ul>
-          </div>
-
-          <div class="todo-group">
-            <h3 class="todo-title">
-              <ElIcon>
-                <Promotion />
-              </ElIcon>
-              待投放文章
-              <span class="todo-count">{{ deliveryTodos.length }}</span>
-            </h3>
-            <ul class="todo-list">
-              <li
-                v-for="todo in deliveryTodos"
-                :key="todo.id"
-              >
-                <button
-                  class="todo-item"
-                  type="button"
-                  @click="openRoute(todo.route)"
-                >
-                  <span class="todo-text">{{ todo.title }}</span>
-                  <ElIcon>
-                    <ArrowRight />
-                  </ElIcon>
-                </button>
-              </li>
-              <li
-                v-if="!deliveryTodos.length"
-                class="todo-empty"
-              >
-                暂无待投放文章
-              </li>
-            </ul>
-          </div>
-
-          <div class="todo-group">
-            <h3 class="todo-title">
-              <ElIcon>
-                <RefreshRight />
-              </ElIcon>
-              待复测策略
-              <span class="todo-count">{{ retestTodos.length }}</span>
-            </h3>
-            <ul class="todo-list">
-              <li
-                v-for="todo in retestTodos"
-                :key="todo.id"
-              >
-                <button
-                  class="todo-item"
-                  type="button"
-                  @click="openRoute(todo.route)"
-                >
-                  <span class="todo-text">{{ todo.title }}</span>
-                  <ElIcon>
-                    <ArrowRight />
-                  </ElIcon>
-                </button>
-              </li>
-              <li
-                v-if="!retestTodos.length"
-                class="todo-empty"
-              >
-                暂无待复测策略
+                {{ group.empty }}
               </li>
             </ul>
           </div>
@@ -378,10 +327,10 @@ const resultKpi = ref({
 let requestId = 0;
 
 const guideSteps = [
-  { text: "品牌信息调研", icon: Search },
-  { text: "配置监测问题与平台", icon: Monitor },
-  { text: "执行监测轮次", icon: DataAnalysis },
-  { text: "生成优化策略", icon: MagicStick },
+  { text: "输入产品/品牌", icon: Search },
+  { text: "确认产品/品牌资料", icon: Monitor },
+  { text: "监测配置", icon: DataAnalysis },
+  { text: "查看诊断结果", icon: MagicStick },
 ];
 
 // 六步闭环流程，tone 对应启动/执行两阶段的配色。
@@ -408,17 +357,17 @@ const loadDashboard = async () => {
     ]);
     if (currentId !== requestId) return;
     if (
-      projectRes.code !== 200 ||
-      articleRes.code !== 200 ||
-      resultRes.code !== 200
+      projectRes.code === 200 &&
+      articleRes.code === 200 &&
+      resultRes.code === 200
     ) {
+      projects.value = projectRes.data?.lists || [];
+      articles.value = articleRes.data?.lists || [];
+      results.value = resultRes.data?.lists || [];
+      resultKpi.value = resultRes.data?.kpi || {};
+    } else {
       loadError.value = "工作台数据加载失败，请重试。";
-      return;
     }
-    projects.value = projectRes.data?.lists || [];
-    articles.value = articleRes.data?.lists || [];
-    results.value = resultRes.data?.lists || [];
-    resultKpi.value = resultRes.data?.kpi || {};
   } catch {
     if (currentId === requestId)
       loadError.value = "工作台数据加载失败，请重试。";
@@ -488,12 +437,33 @@ const retestTodos = computed(() =>
     })),
 );
 
+// 待办分组
+const todoGroups = computed(() => [
+  {
+    key: "review",
+    icon: EditPen,
+    title: "待审核文章",
+    empty: "暂无待审核文章",
+    todos: reviewTodos.value,
+  },
+  {
+    key: "delivery",
+    icon: Promotion,
+    title: "待投放文章",
+    empty: "暂无待投放文章",
+    todos: deliveryTodos.value,
+  },
+  {
+    key: "retest",
+    icon: RefreshRight,
+    title: "待复测策略",
+    empty: "暂无待复测策略",
+    todos: retestTodos.value,
+  },
+]);
+
 const continueMonitor = (project) => {
   router.push({ path: "/projects", query: { project: project.project_id } });
-};
-
-const viewResult = () => {
-  router.push({ path: "/optimization-results" });
 };
 
 const openStrategy = (project) => {
@@ -501,10 +471,6 @@ const openStrategy = (project) => {
     path: "/optimization",
     query: { project: project.project_id },
   });
-};
-
-const goCreateProject = () => {
-  router.push({ path: "/brand-research" });
 };
 
 const openRoute = (route) => {

@@ -1,8 +1,13 @@
 <template>
   <section class="brand-page">
+    <!-- 页面标题 -->
     <header class="page-heading">
       <div class="page-heading-copy">
-        <h1>新建品牌项目</h1>
+        <h1>AI 推荐诊断</h1>
+        <p>
+          潜在客户向 AI 咨询你这类产品时，AI
+          会不会提到你？推荐了谁？依据是什么？
+        </p>
       </div>
       <ElButton
         class="restart-btn"
@@ -16,6 +21,7 @@
       </ElButton>
     </header>
 
+    <!-- 对话面板 -->
     <div class="chat-panel">
       <div class="chat-heading">
         <div class="chat-heading-title">
@@ -33,15 +39,17 @@
           <span
             class="msg-avatar"
             aria-hidden="true"
-            >GEO</span
           >
+            GEO
+          </span>
           <div class="msg-body">
             <div class="bubble">
-              你好，我是新熙GEO品牌分析助手。告诉我你想调研的产品，我来帮你梳理品牌简介、产品信息、行业竞品和相关搜索词。
+              你好，我是新熙GEO品牌分析助手。告诉我你想诊断的产品或品牌，我来帮你梳理品牌简介、产品信息、行业竞品和相关搜索词。
             </div>
           </div>
         </div>
 
+        <!-- 引导面板 -->
         <div
           v-if="!turns.length"
           class="guide-panel"
@@ -50,81 +58,38 @@
             <ElIcon>
               <InfoFilled />
             </ElIcon>
-            <strong>四步完成品牌 GEO 监测</strong>
-            <span>全程在对话中完成，无需切换页面</span>
+            <strong>四步完成 AI 推荐诊断</strong>
           </div>
           <div class="guide-steps">
-            <div class="guide-step">
-              <span class="guide-icon">
-                <ElIcon>
-                  <Box />
-                </ElIcon>
-              </span>
-              <span class="guide-copy">
-                <strong>输入产品名称</strong>
-                <small>如：新熙科技</small>
-              </span>
-            </div>
-            <span
-              class="guide-arrow"
-              aria-hidden="true"
+            <template
+              v-for="(step, index) in guideSteps"
+              :key="step.title"
             >
-              <ElIcon>
-                <ArrowRight />
-              </ElIcon>
-            </span>
-            <div class="guide-step">
-              <span class="guide-icon">
+              <div class="guide-step">
+                <span class="guide-icon">
+                  <ElIcon>
+                    <component :is="step.icon" />
+                  </ElIcon>
+                </span>
+                <span class="guide-copy">
+                  <strong>{{ step.title }}</strong>
+                  <small>{{ step.desc }}</small>
+                </span>
+              </div>
+              <span
+                v-if="index < guideSteps.length - 1"
+                class="guide-arrow"
+                aria-hidden="true"
+              >
                 <ElIcon>
-                  <Document />
+                  <ArrowRight />
                 </ElIcon>
               </span>
-              <span class="guide-copy">
-                <strong>确认品牌资料</strong>
-                <small>品牌、产品、竞品、搜索词</small>
-              </span>
-            </div>
-            <span
-              class="guide-arrow"
-              aria-hidden="true"
-            >
-              <ElIcon>
-                <ArrowRight />
-              </ElIcon>
-            </span>
-            <div class="guide-step">
-              <span class="guide-icon">
-                <ElIcon>
-                  <Setting />
-                </ElIcon>
-              </span>
-              <span class="guide-copy">
-                <strong>监测配置</strong>
-                <small>设置问题与监测周期</small>
-              </span>
-            </div>
-            <span
-              class="guide-arrow"
-              aria-hidden="true"
-            >
-              <ElIcon>
-                <ArrowRight />
-              </ElIcon>
-            </span>
-            <div class="guide-step">
-              <span class="guide-icon">
-                <ElIcon>
-                  <TrendCharts />
-                </ElIcon>
-              </span>
-              <span class="guide-copy">
-                <strong>查看基线诊断</strong>
-                <small>获得 AI 优化建议</small>
-              </span>
-            </div>
+            </template>
           </div>
         </div>
 
+        <!-- 对话内容 -->
         <div
           v-for="turn in turns"
           :key="turn.id"
@@ -147,8 +112,9 @@
               <span
                 class="msg-avatar"
                 aria-hidden="true"
-                >GEO</span
               >
+                GEO
+              </span>
               <div class="msg-body">
                 <ResearchCard
                   v-if="message.kind === 'profile'"
@@ -164,7 +130,6 @@
                   v-else-if="message.kind === 'plan'"
                   :config="message.data"
                   :executed="!!message.executed"
-                  :points="message.data.points"
                 />
                 <MonitorRoundCard
                   v-else-if="message.kind === 'round'"
@@ -185,16 +150,16 @@
                   <ElButton
                     type="primary"
                     :loading="loading"
-                    :disabled="loading"
                     @click="startMonitoring(turn, message.data, message)"
                   >
-                    确认监测配置并执行
+                    开始诊断
                   </ElButton>
                 </div>
               </div>
             </div>
           </template>
 
+          <!-- 对话底部, 包含重试按钮和项目详情按钮 -->
           <AgentThinking
             v-if="turn.pending"
             :text="turn.pending"
@@ -217,7 +182,7 @@
             >
               {{
                 turn.project.rounds.at(-1)?.pending
-                  ? "本轮监测待开始，到开始时间后自动执行并展示结果。"
+                  ? `本轮监测待开始，计划于 ${turn.project.rounds.at(-1).time} 开始。`
                   : "本轮监测正在进行中，完成后自动展示监测结果。"
               }}
             </p>
@@ -250,8 +215,9 @@
               <ElButton
                 :disabled="loading"
                 @click="optimizeLatest(turn)"
-                >为全部问题平台创建</ElButton
               >
+                为全部问题平台创建
+              </ElButton>
               <ElButton
                 type="primary"
                 plain
@@ -263,46 +229,43 @@
               <ElButton
                 type="primary"
                 @click="router.push('/projects')"
-                >查看项目记录</ElButton
               >
+                查看项目记录
+              </ElButton>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- 监控配置表单 -->
       <form
-        v-if="!turns.length"
+        v-if="!activeTurn || (loading && !activeTurn.profile)"
         class="composer"
         @submit.prevent="submitProduct"
       >
         <div class="composer-tips">
           <button
-            v-for="name in [
-              '小米手环 9',
-              '华为手环 10',
-              '新熙科技',
-              '蓝色光标',
-              '钛镁 GEO',
-              '百搜 GEO',
-            ]"
+            v-for="name in sampleProducts"
             :key="name"
             type="button"
             class="sample-tip"
+            :disabled="loading"
             @click="draftProduct = name"
           >
             试试：{{ name }}
           </button>
         </div>
         <div class="composer-label-row">
-          <label for="brand-product"
-            >产品名称<span class="required-tag">必选</span></label
-          >
-          <span class="composer-hint">按 Enter 快速开始调研</span>
+          <label for="brand-product">
+            产品/品牌<span class="required-tag">必填</span>
+          </label>
+          <span class="composer-hint">按 Enter 分析品牌资料</span>
         </div>
         <div class="composer-controls">
           <ElInput
             id="brand-product"
             v-model="draftProduct"
+            :disabled="loading"
             placeholder="例如：新熙科技"
             maxlength="120"
           >
@@ -316,12 +279,12 @@
             native-type="submit"
             type="primary"
             :loading="loading"
-            :disabled="!draftProduct.trim() || loading"
+            :disabled="!draftProduct.trim()"
           >
-            <ElIcon>
+            <ElIcon v-if="!loading">
               <Search />
             </ElIcon>
-            <span>{{ loading ? "执行中" : "开始调研" }}</span>
+            <span>{{ loading ? "执行中" : "分析品牌资料" }}</span>
           </ElButton>
         </div>
         <p class="composer-note">
@@ -392,34 +355,59 @@ import MonitorRoundCard from "./components/MonitorRoundCard.vue";
 import ResearchSteps from "./components/ResearchSteps.vue";
 import AgentThinking from "./components/AgentThinking.vue";
 
-const chatLog = ref(null);
+// 引导步骤
+const guideSteps = [
+  { icon: Box, title: "输入产品/品牌", desc: "如：新熙科技" },
+  {
+    icon: Document,
+    title: "确认产品/品牌资料",
+    desc: "品牌、产品、竞品、搜索词",
+  },
+  { icon: Setting, title: "监测配置", desc: "设置问题与监测周期" },
+  {
+    icon: TrendCharts,
+    title: "查看诊断结果",
+    desc: "查看提及率、顺位和引用来源",
+  },
+];
+
+// 示例产品
+const sampleProducts = ["小米手环 9", "华为手环 10", "新熙科技"];
+
+const chatLog = ref(null); // 对话日志元素
+
 // 页面状态
 const state = reactive({
-  draftProduct: "",
-  turns: [],
-  loading: false,
-  editVisible: false,
-  configVisible: false,
-  options: null,
+  draftProduct: "", // 产品/品牌
+  turns: [], // 会话列表
+  loading: false, // 加载状态
+  editVisible: false, // 编辑品牌资料弹窗是否可见
+  configVisible: false, // 监控配置弹窗是否可见
+  options: null, // 监控配置选项
 });
 const { draftProduct, turns, loading, editVisible, configVisible, options } =
   toRefs(state);
-const activeTurn = computed(() => turns.value[0]);
+const activeTurn = computed(() => turns.value[0]); // 当前会话
+
 // 四步进度
 const currentStep = computed(() => {
   const turn = activeTurn.value;
   if (!turn) return 0;
   if (turn.project?.rounds?.length) return 3;
-  if (turn.messages.some((item) => item.kind === "plan")) return 2;
+  if (
+    configVisible.value ||
+    turn.messages.some((item) => item.kind === "plan")
+  ) {
+    return 2;
+  }
   if (turn.profile) return 1;
   return 0;
 });
 const router = useRouter();
-const BRAND_RESEARCH_DELAY = 3000;
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let disposed = false;
 let refreshTimer;
 
+// 保存草稿
 const saveDraft = () => {
   if (!draftProduct.value && !turns.value.length) return;
   saveResearchDraft({
@@ -428,6 +416,7 @@ const saveDraft = () => {
   });
 };
 
+// 恢复草稿
 const restoreDraft = () => {
   const draft = readResearchDraft();
   if (!draft) return;
@@ -442,12 +431,6 @@ const restoreDraft = () => {
       retry: null,
     }));
 };
-
-onMounted(restoreDraft);
-onBeforeUnmount(() => {
-  disposed = true;
-  clearTimeout(refreshTimer);
-});
 
 const restartResearch = () => {
   if (loading.value) return;
@@ -511,7 +494,7 @@ const exchange = (turn, text, pending, request, apply) => {
 
 const submitProduct = () => {
   const productName = draftProduct.value.trim();
-  if (!productName || loading.value) return;
+  if (!productName || productName.length > 120 || loading.value) return;
   const turn = reactive({
     id: crypto.randomUUID(),
     project: null,
@@ -524,14 +507,8 @@ const submitProduct = () => {
   exchange(
     turn,
     productName,
-    "正在全面进行品牌信息的调研中...",
-    async () => {
-      const [profile] = await Promise.all([
-        analyzeBrand({ productName }),
-        delay(BRAND_RESEARCH_DELAY),
-      ]);
-      return profile;
-    },
+    "正在分析品牌资料…",
+    () => analyzeBrand({ productName }),
     (profile) => showProfile(turn, profile),
   );
 };
@@ -579,7 +556,7 @@ const confirmMonitor = (config) => {
   const turn = activeTurn.value;
   exchange(
     turn,
-    "确认品牌资料，配置监测",
+    "确认产品/品牌资料，配置监测",
     "正在生成监测计划…",
     () => previewBrandMonitorPlan(config),
     (plan) => {
@@ -597,7 +574,7 @@ const confirmMonitor = (config) => {
 
 const startMonitoring = (turn, config, planMessage) => {
   const roundId = crypto.randomUUID();
-  const text = planMessage ? "确认监测配置并执行" : "继续下一轮监测";
+  const text = planMessage ? "开始诊断" : "继续下一轮监测";
   exchange(
     turn,
     text,
@@ -685,6 +662,12 @@ const openStrategy = (turn, round, result) => {
     },
   });
 };
+
+onMounted(restoreDraft);
+onBeforeUnmount(() => {
+  disposed = true;
+  clearTimeout(refreshTimer);
+});
 </script>
 
 <style scoped>
@@ -731,12 +714,6 @@ const openStrategy = (turn, round, result) => {
   font-size: var(--geo-font-size-base);
 }
 
-.restart-btn :deep(.el-button__text) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .chat-panel {
   display: flex;
   flex-direction: column;
@@ -750,17 +727,13 @@ const openStrategy = (turn, round, result) => {
     0 1px 3px rgb(23 43 99 / 4%);
 }
 
-.chat-heading,
-.composer {
-  flex: 0 0 auto;
-  padding: 15px 24px;
-}
-
 .chat-heading {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 15px 24px;
   border-bottom: 1px solid #f0f3f8;
 }
 
@@ -885,11 +858,6 @@ const openStrategy = (turn, round, result) => {
   font-weight: 600;
 }
 
-.guide-head span {
-  color: #8a94a6;
-  font-size: var(--geo-font-size-base);
-}
-
 .guide-steps {
   display: flex;
   align-items: center;
@@ -1005,12 +973,6 @@ const openStrategy = (turn, round, result) => {
   font-size: var(--geo-font-size-base);
 }
 
-.turn-points .el-button {
-  height: auto;
-  padding: 0;
-  vertical-align: baseline;
-}
-
 .turn-action-row {
   display: flex;
   flex-shrink: 0;
@@ -1020,6 +982,7 @@ const openStrategy = (turn, round, result) => {
 }
 
 .composer {
+  flex: 0 0 auto;
   padding: 14px 24px 16px;
   border-top: 1px solid #f0f3f8;
 }
@@ -1135,12 +1098,6 @@ const openStrategy = (turn, round, result) => {
 .composer-controls .el-button.is-disabled {
   background: #b9ccff;
   box-shadow: none;
-}
-
-.composer-controls .el-button :deep(.el-button__text) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .composer-controls .el-button .el-icon {
