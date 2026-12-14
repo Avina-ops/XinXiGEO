@@ -31,8 +31,8 @@
         show-overflow-tooltip
       />
       <ElTableColumn
-        label="品牌提及"
-        min-width="100"
+        label="品牌提及率"
+        min-width="120"
         align="center"
       >
         <template #default="{ row }">
@@ -40,7 +40,7 @@
             class="platform-tag"
             :class="row.mentionCount ? 'tag--mentioned' : 'tag--missing'"
           >
-            {{ row.mentionCount }}/{{ sampleTotal }}
+            {{ rateText(row.brandMentionRate) }}
           </span>
         </template>
       </ElTableColumn>
@@ -70,13 +70,13 @@
         </template>
       </ElTableColumn>
       <ElTableColumn
-        label="引用来源"
-        min-width="130"
+        label="官网引用率"
+        min-width="120"
         align="center"
       >
         <template #default="{ row }">
           <span class="text-muted">
-            官网 {{ officialCount(row) }} · 第三方 {{ thirdCount(row) }}
+            {{ rateText(row.officialCiteRate) }}
           </span>
         </template>
       </ElTableColumn>
@@ -179,10 +179,8 @@ import { platformColor, platformInitial } from "../utils/platformTheme.js";
 import { SENTIMENT_LABELS } from "../utils/monitorConfig.js";
 
 defineProps({
-  /** 结果行 */
+  /** 结果行，率字段由接口返回 */
   rows: { type: Array, required: true },
-  /** 每平台采样次数 */
-  sampleTotal: { type: Number, default: 1 },
 });
 
 const activeAnswer = ref(null);
@@ -195,6 +193,11 @@ const thirdCount = (row) => row.citations.length - officialCount(row);
 /** 切换原文预览 */
 const openAnswer = (row) => {
   activeAnswer.value = activeAnswer.value?.answer === row.answer ? null : row;
+};
+
+/** 把接口返回的百分比格式化为展示文案。 */
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
 };
 
 const closeAnswer = () => {

@@ -178,7 +178,13 @@
                     item.mentionCount ? 'result-flag--yes' : 'result-flag--no'
                   "
                 >
-                  提及 {{ item.mentionCount }}/{{ round.sampleTotal }}
+                  品牌提及率 {{ rateText(item.brandMentionRate) }}
+                </span>
+                <span
+                  class="result-flag"
+                  :class="item.cited ? 'result-flag--yes' : 'result-flag--no'"
+                >
+                  官网引用率 {{ rateText(item.officialCiteRate) }}
                 </span>
                 <span :class="{ 'text-muted': !item.position }">
                   {{ item.position ? `第 ${item.position} 位` : "未上榜" }}
@@ -561,6 +567,11 @@ import {
   getOptimizeProjectDetail,
   saveOptimizeStrategy,
 } from "../../apis/optimization.js";
+
+/** 把接口返回的百分比格式化为展示文案。 */
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
+};
 
 const props = defineProps({
   /** 优化项目 ID。 */

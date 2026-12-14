@@ -2,6 +2,7 @@ import { currentUser } from "../stores/modules/account.js";
 import { toQuestions } from "../utils/monitorConfig.js";
 import { readProjects } from "./brandMonitor.js";
 import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
+import { withRates } from "./resultRates.js";
 
 /** 示例品牌的项目、资料与监测轮次配置。 */
 const demoSeedProjects = [
@@ -167,6 +168,7 @@ const buildDemoSeed = (seed) => {
       brand,
       brand.platforms,
       index === 0 ? "before" : "after",
+      2,
     ),
   }));
   return { row, profile, config, rounds };
@@ -366,6 +368,7 @@ const mockMonitorRounds = {
         demoBrandOf("小米手环 9"),
         ["DeepSeek", "豆包", "Kimi"],
         "after",
+        2,
       ),
     },
     {
@@ -546,7 +549,7 @@ const storedRecord = (project, user) => {
     question: round.question,
     platforms: round.platforms || config.platforms,
     sampleTotal: round.sampleTotal,
-    results: round.results || [],
+    results: withRates(round.results, round.sampleTotal || 1),
     status: round.pending
       ? "pending"
       : round.status === "monitoring"

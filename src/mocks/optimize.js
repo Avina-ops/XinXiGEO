@@ -4,6 +4,7 @@ import {
 } from "./articleArchive.js";
 import { projectPart } from "./projectRecords.js";
 import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
+import { withRates } from "./resultRates.js";
 
 const demoBrandOf = (productName) => {
   return DEMO_BRANDS.find((brand) => brand.productName === productName);
@@ -90,7 +91,7 @@ const demoOptimizeSeeds = [
 
 const buildDemoOptimizeProject = (seed) => {
   const brand = demoBrandOf(seed.productName);
-  const results = toDemoResults(brand, brand.platforms, "before");
+  const results = toDemoResults(brand, brand.platforms, "before", 3);
   const target = results[1] || results[0];
   return {
     project_id: seed.projectId,
@@ -440,9 +441,15 @@ export const listOptimizeProjects = (params = {}) => {
 export const readOptimizeProject = (params = {}) => {
   const project = pickProject(params.project_id, params.round_id);
   if (!project) return null;
+  const round = project.round;
   return serialize({
     ...toRow(project),
-    round: project.round,
+    round: round
+      ? {
+          ...round,
+          results: withRates(round.results, round.sampleTotal || 1),
+        }
+      : null,
     strategy: project.strategy,
   });
 };

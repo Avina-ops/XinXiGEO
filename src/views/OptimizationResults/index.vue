@@ -86,8 +86,8 @@
           </ElTableColumn>
 
           <ElTableColumn
-            label="提及品牌"
-            width="140"
+            label="品牌提及率"
+            width="150"
             align="center"
           >
             <template #default="{ row }">
@@ -95,29 +95,23 @@
                 v-if="row.summary.hasAfter"
                 class="ratio"
               >
-                <i
-                  >{{ row.summary.mentionBefore }} /
-                  {{ row.summary.baselineCount }}</i
-                >
+                <i>{{ rateText(row.summary.beforeRates.brandMentionRate) }}</i>
                 <ElIcon class="ratio__arrow">
                   <Right />
                 </ElIcon>
-                <b>{{ row.summary.mentionAfter }}</b>
-                <em>/ {{ row.summary.platformCount || 0 }}</em>
+                <b>{{ rateText(row.summary.afterRates.brandMentionRate) }}</b>
               </span>
-              <span
+              <b
                 v-else
-                class="ratio ratio--base"
+                class="ratio__single"
+                >{{ rateText(row.summary.beforeRates.brandMentionRate) }}</b
               >
-                <b>{{ row.summary.mentionBefore }}</b>
-                <em>/ {{ row.summary.platformCount || 0 }}</em>
-              </span>
             </template>
           </ElTableColumn>
 
           <ElTableColumn
-            label="引用官网"
-            width="140"
+            label="官网引用率"
+            width="150"
             align="center"
           >
             <template #default="{ row }">
@@ -125,23 +119,17 @@
                 v-if="row.summary.hasAfter"
                 class="ratio"
               >
-                <i
-                  >{{ row.summary.citeBefore }} /
-                  {{ row.summary.baselineCount }}</i
-                >
+                <i>{{ rateText(row.summary.beforeRates.officialCiteRate) }}</i>
                 <ElIcon class="ratio__arrow">
                   <Right />
                 </ElIcon>
-                <b>{{ row.summary.citeAfter }}</b>
-                <em>/ {{ row.summary.platformCount || 0 }}</em>
+                <b>{{ rateText(row.summary.afterRates.officialCiteRate) }}</b>
               </span>
-              <span
+              <b
                 v-else
-                class="ratio ratio--base"
+                class="ratio__single"
+                >{{ rateText(row.summary.beforeRates.officialCiteRate) }}</b
               >
-                <b>{{ row.summary.citeBefore }}</b>
-                <em>/ {{ row.summary.platformCount || 0 }}</em>
-              </span>
             </template>
           </ElTableColumn>
 
@@ -192,6 +180,11 @@ import { ElButton, ElIcon, ElTable, ElTableColumn } from "element-plus";
 import { Back, Right, Trophy, WarningFilled } from "@element-plus/icons-vue";
 import { getOptimizationResults } from "../../apis/results.js";
 import ResultDetail from "./components/ResultDetail.vue";
+
+/** 把接口返回的百分比格式化为展示文案。 */
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
+};
 
 const route = useRoute();
 const router = useRouter();
@@ -362,7 +355,7 @@ onMounted(load);
   font-size: var(--geo-font-size-base);
 }
 
-.ratio--base b {
+.ratio__single {
   color: var(--el-text-color-primary);
   font-size: var(--geo-font-size-base);
   font-weight: 600;

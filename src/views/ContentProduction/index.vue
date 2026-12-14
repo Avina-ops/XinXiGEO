@@ -285,8 +285,12 @@
         class="block"
       >
         <h3 class="block-title">投放记录</h3>
-        <p>{{ selected.delivery.status }} · {{ selected.delivery.time }}</p>
-        <p>投放平台：{{ selected.delivery.platforms.join("、") }}</p>
+        <p>{{ selected.delivery.time }}</p>
+        <p>投放渠道：{{ deliveryChannelNames }}</p>
+        <p>
+          链接回填：{{ selected.delivery.filled_count }} /
+          {{ selected.delivery.channels.length }} 个渠道
+        </p>
       </section>
 
       <section class="block block--last">
@@ -507,6 +511,11 @@ const activeBlocks = computed(() =>
 const canEdit = computed(() =>
   EDITABLE_STATUS.includes(selected.value?.status || "草稿"),
 );
+/** 投放渠道名称，用于投放记录展示。 */
+const deliveryChannelNames = computed(() => {
+  const channels = selected.value?.delivery?.channels || [];
+  return channels.map((item) => item.channel_name).join("、") || "—";
+});
 const missingBlockTitles = computed(() => {
   const used = editBlocks.value.map((block) => block.title);
   return GEO_BLOCK_TITLES.filter((title) => !used.includes(title));

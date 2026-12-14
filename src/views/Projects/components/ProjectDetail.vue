@@ -348,7 +348,6 @@
                   v-else
                   class="round-table"
                   :rows="round.results || []"
-                  :sample-total="round.sampleTotal"
                 />
               </article>
             </div>

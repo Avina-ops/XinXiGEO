@@ -3,6 +3,7 @@ import { readProjects } from "./brandMonitor.js";
 import { projectPart } from "./projectRecords.js";
 import { readArchive } from "./articleArchive.js";
 import { demoArticles } from "./optimize.js";
+import { resultRates, groupRates, withRates } from "./resultRates.js";
 
 /** 投放媒体的类型映射，仅用于展示。 */
 const MEDIA_TYPES = {
@@ -76,8 +77,16 @@ const splitKeywords = (brand) => {
  * @returns {{question: string, beforeTime: string, afterTime: string, platforms: Array<Object>}} 对比数据。
  */
 const makeComparison = (before, after) => {
-  const beforeResults = (before?.results || []).filter(isValidResult);
-  const afterResults = (after?.results || []).filter(isValidResult);
+  const beforeSamples = before?.sampleTotal || 1;
+  const afterSamples = after?.sampleTotal || 1;
+  const beforeResults = withRates(
+    (before?.results || []).filter(isValidResult),
+    beforeSamples,
+  );
+  const afterResults = withRates(
+    (after?.results || []).filter(isValidResult),
+    afterSamples,
+  );
   const platforms = [
     ...new Set(
       [...beforeResults, ...afterResults].map((result) => result.platform),
@@ -92,15 +101,24 @@ const makeComparison = (before, after) => {
         beforeResults.find((result) => result.platform === platform) || null;
       const afterRow =
         afterResults.find((result) => result.platform === platform) || null;
+      const beforeRates = resultRates(beforeRow, beforeSamples);
+      const afterRates = resultRates(afterRow, afterSamples);
       return {
         platform,
         before: beforeRow,
         after: afterRow,
-        mentionedDelta:
-          Number(Boolean(afterRow?.mentioned)) -
-          Number(Boolean(beforeRow?.mentioned)),
-        citedDelta:
-          Number(Boolean(afterRow?.cited)) - Number(Boolean(beforeRow?.cited)),
+        beforeRates,
+        afterRates,
+        brandMentionRateDelta:
+          beforeRates.brandMentionRate === null ||
+          afterRates.brandMentionRate === null
+            ? null
+            : afterRates.brandMentionRate - beforeRates.brandMentionRate,
+        officialCiteRateDelta:
+          beforeRates.officialCiteRate === null ||
+          afterRates.officialCiteRate === null
+            ? null
+            : afterRates.officialCiteRate - beforeRates.officialCiteRate,
       };
     }),
   };
@@ -117,8 +135,7 @@ const makeReports = (before, after, strategy) => {
   const reports = [];
   if (before) {
     const results = before.results.filter(isValidResult);
-    const mentioned = results.filter((result) => result.mentioned).length;
-    const cited = results.filter((result) => result.cited).length;
+    const rates = groupRates(results, before.sampleTotal || 1);
     reports.push({
       id: `${before.id}-base`,
       label: "优化前基线报告",
@@ -126,9 +143,8 @@ const makeReports = (before, after, strategy) => {
       time: displayTime(before.recordedAt, before.time || "暂无时间"),
       question: before.question || strategy.question || "",
       platformCount: results.length,
-      mentioned,
-      cited,
-      summary: `共 ${results.length} 个平台参与，${mentioned} 个提及品牌，${cited} 个引用官网，作为本轮优化的对比基线。`,
+      rates,
+      summary: `共 ${results.length} 个平台参与，品牌提及率 ${rates.brandMentionRate ?? "—"}%，官网引用率 ${rates.officialCiteRate ?? "—"}%，作为本轮优化的对比基线。`,
     });
   }
   if (strategy.completedAt || strategy.plan) {
@@ -139,8 +155,7 @@ const makeReports = (before, after, strategy) => {
       time: displayTime(strategy.completedAt, strategy.time || "暂无时间"),
       question: strategy.question || before?.question || "",
       platformCount: 0,
-      mentioned: 0,
-      cited: 0,
+      rates: { brandMentionRate: null, officialCiteRate: null },
       summary:
         strategy.plan?.action ||
         strategy.action ||
@@ -149,8 +164,7 @@ const makeReports = (before, after, strategy) => {
   }
   if (after) {
     const results = after.results.filter(isValidResult);
-    const mentioned = results.filter((result) => result.mentioned).length;
-    const cited = results.filter((result) => result.cited).length;
+    const rates = groupRates(results, after.sampleTotal || 1);
     reports.push({
       id: `${after.id}-retest`,
       label: "优化后复测报告",
@@ -158,9 +172,8 @@ const makeReports = (before, after, strategy) => {
       time: displayTime(after.recordedAt, after.time || "暂无时间"),
       question: after.question || strategy.question || "",
       platformCount: results.length,
-      mentioned,
-      cited,
-      summary: `同题复测覆盖 ${results.length} 个平台，${mentioned} 个提及品牌，${cited} 个引用官网。`,
+      rates,
+      summary: `同题复测覆盖 ${results.length} 个平台，品牌提及率 ${rates.brandMentionRate ?? "—"}%，官网引用率 ${rates.officialCiteRate ?? "—"}%。`,
     });
   }
   return reports;
@@ -191,14 +204,14 @@ const makeKeywords = (words, beforeResults, afterResults) => {
 };
 
 /**
- * 生成各平台引用次数趋势。
+ * 生成各平台官网引用率趋势。
  * @param {Array<Object>} rows 同题对比行。
- * @returns {Array<Object>} 引用趋势。
+ * @returns {Array<Object>} 官网引用率趋势。
  */
 const makeCitations = (rows) => {
   return rows.map((row) => {
-    const before = row.before ? Number(row.before.cited) : null;
-    const after = row.after ? Number(row.after.cited) : null;
+    const before = row.beforeRates?.officialCiteRate ?? null;
+    const after = row.afterRates?.officialCiteRate ?? null;
     return {
       platform: row.platform,
       before,
@@ -215,12 +228,14 @@ const makeCitations = (rows) => {
  */
 const makeMedia = (strategy) => {
   const delivery = strategy.article?.delivery;
-  if (!delivery?.platforms?.length) return [];
-  return delivery.platforms.map((name) => {
+  const channels = delivery?.channels || [];
+  if (!channels.length) return [];
+  return channels.map((channel) => {
+    const name = channel.channel_name || channel.channel_code || "";
     return {
       name,
       type: MEDIA_TYPES[name] || "社交媒体",
-      time: delivery.time || "暂无时间",
+      time: channel.published_at || delivery.time || "暂无时间",
     };
   });
 };
@@ -253,8 +268,14 @@ const buildResult = (project, strategy) => {
       : null;
 
   const comparison = makeComparison(before, after);
-  const beforeResults = (before?.results || []).filter(isValidResult);
-  const afterResults = (after?.results || []).filter(isValidResult);
+  const beforeResults = withRates(
+    (before?.results || []).filter(isValidResult),
+    before?.sampleTotal || 1,
+  );
+  const afterResults = withRates(
+    (after?.results || []).filter(isValidResult),
+    after?.sampleTotal || 1,
+  );
   const reports = makeReports(before, after, strategy);
   const keywords = makeKeywords(
     splitKeywords(project.brand),
@@ -263,12 +284,8 @@ const buildResult = (project, strategy) => {
   );
   const citations = makeCitations(comparison.platforms);
   const media = makeMedia(strategy);
-  const mentionBefore = beforeResults.filter(
-    (result) => result.mentioned,
-  ).length;
-  const mentionAfter = afterResults.filter((result) => result.mentioned).length;
-  const citeBefore = beforeResults.filter((result) => result.cited).length;
-  const citeAfter = afterResults.filter((result) => result.cited).length;
+  const beforeRates = groupRates(beforeResults, before?.sampleTotal || 1);
+  const afterRates = groupRates(afterResults, after?.sampleTotal || 1);
 
   return {
     id: `${project.id}-${strategy.id}`,
@@ -292,10 +309,8 @@ const buildResult = (project, strategy) => {
       hasAfter: Boolean(after),
       platformCount: after ? afterResults.length : beforeResults.length,
       baselineCount: beforeResults.length,
-      mentionBefore,
-      mentionAfter,
-      citeBefore,
-      citeAfter,
+      beforeRates,
+      afterRates,
       mediaCount: media.length,
     },
     comparison,
@@ -374,6 +389,36 @@ const resultSources = () => {
   return sources;
 };
 
+/**
+ * 汇总近 7 天结果的平均品牌提及率与官网引用率，模拟接口返回的 KPI 字段。
+ * @param {Array<Object>} lists 结果摘要列表。
+ * @returns {{brandMentionRate: number|null, officialCiteRate: number|null}} KPI 数据。
+ */
+const recentKpi = (lists) => {
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const rows = lists.filter((item) => {
+    const time = Date.parse(String(item.completedAt || "").replace(/-/g, "/"));
+    return Number.isFinite(time) && time >= cutoff;
+  });
+  const average = (key) => {
+    const values = rows
+      .map((item) =>
+        item.summary?.hasAfter
+          ? item.summary.afterRates[key]
+          : item.summary?.beforeRates[key],
+      )
+      .filter((value) => Number.isFinite(value));
+    if (!values.length) return null;
+    return Math.round(
+      values.reduce((sum, value) => sum + value, 0) / values.length,
+    );
+  };
+  return {
+    brandMentionRate: average("brandMentionRate"),
+    officialCiteRate: average("officialCiteRate"),
+  };
+};
+
 export const listResults = () => {
   const lists = Array.from(
     resultSources().values(),
@@ -386,7 +431,7 @@ export const listResults = () => {
     (left, right) =>
       Date.parse(right.completedAt) - Date.parse(left.completedAt),
   );
-  return { lists, total: lists.length };
+  return { lists, total: lists.length, kpi: recentKpi(lists) };
 };
 
 export const readResult = (params) => {

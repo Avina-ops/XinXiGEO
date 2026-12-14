@@ -1,3 +1,5 @@
+import { withRates } from "./resultRates.js";
+
 /** 新建品牌项目示例数据：覆盖调研、监测、优化、内容与复测的完整闭环。 */
 export const DEMO_BRANDS = [
   {
@@ -829,32 +831,43 @@ export const toDemoProfile = (brand, productName = brand.productName) => {
  * @param {Object} brand 示例品牌。
  * @param {Array<string>} platforms 监测平台。
  * @param {"before"|"after"} phase 优化前或优化后。
+ * @param {number} sampleTotal 每平台采样次数。
  * @returns {Array<Object>} 平台回答列表。
  */
-export const toDemoResults = (brand, platforms, phase = "before") => {
+export const toDemoResults = (
+  brand,
+  platforms,
+  phase = "before",
+  sampleTotal = 1,
+) => {
   const samples = brand[phase] || brand.before;
-  return platforms.map((platform, index) => {
-    const sample =
-      samples[platform] ||
-      samples[brand.platforms[index % brand.platforms.length]] ||
-      samples[brand.platforms[0]];
-    return {
-      platform,
-      competitor: sample.competitor,
-      mentioned: Boolean(sample.mentioned),
-      cited: Boolean(sample.cited),
-      mentionCount: sample.mentionCount ?? (sample.mentioned ? 3 : 0),
-      position: sample.position ?? 0,
-      sentiment: sample.sentiment || "neutral",
-      citations: [
-        ...(sample.cited
-          ? [{ name: "品牌官网", url: brand.website, official: true }]
-          : []),
-        { name: `${platform} 选购指南`, url: "", official: false },
-      ],
-      factIssues: sample.factIssues || [],
-      answer: sample.answer,
-      source: sample.cited ? brand.website : sample.source || "第三方选购指南",
-    };
-  });
+  return withRates(
+    platforms.map((platform, index) => {
+      const sample =
+        samples[platform] ||
+        samples[brand.platforms[index % brand.platforms.length]] ||
+        samples[brand.platforms[0]];
+      return {
+        platform,
+        competitor: sample.competitor,
+        mentioned: Boolean(sample.mentioned),
+        cited: Boolean(sample.cited),
+        mentionCount: sample.mentionCount ?? (sample.mentioned ? 3 : 0),
+        position: sample.position ?? 0,
+        sentiment: sample.sentiment || "neutral",
+        citations: [
+          ...(sample.cited
+            ? [{ name: "品牌官网", url: brand.website, official: true }]
+            : []),
+          { name: `${platform} 选购指南`, url: "", official: false },
+        ],
+        factIssues: sample.factIssues || [],
+        answer: sample.answer,
+        source: sample.cited
+          ? brand.website
+          : sample.source || "第三方选购指南",
+      };
+    }),
+    sampleTotal,
+  );
 };

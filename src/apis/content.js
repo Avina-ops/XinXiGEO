@@ -1,12 +1,13 @@
 import request from "../utils/request.js";
 import {
+  articleDetail,
   articleList,
-  readArticle,
   articleCitations,
   reviewContent,
   updateContent,
-  MEDIA_PLATFORMS,
+  CHANNEL_GROUPS,
   deliverContent,
+  saveDeliveryUrl,
 } from "../mocks/content.js";
 
 export const getArticleList = (params = {}, opt = {}) => {
@@ -17,11 +18,17 @@ export const getArticleList = (params = {}, opt = {}) => {
   }));
 };
 
+/**
+ * 获取文章详情。
+ * @param {Object} params 查询参数，包含 article_id。
+ * @param {Object} opt 单次请求的可选配置。
+ * @returns {Promise<Object>} 接口响应，data 为带渠道与投放阶段的文章。
+ */
 export const getArticleDetail = (params = {}, opt = {}) => {
   // return request({ url: `/article-tasks/${params.article_id}`, method: "get", params, opt });
   return Promise.resolve().then(() => ({
     code: 200,
-    data: readArticle(params),
+    data: articleDetail(params),
   }));
 };
 
@@ -55,18 +62,44 @@ export const updateArticle = (data = {}, opt = {}) => {
   }));
 };
 
-export const getDeliveryPlatforms = (params = {}, opt = {}) => {
-  // return request({ url: `/media/platforms`, method: "get", params, opt });
+/**
+ * 获取可选投放渠道，按自有阵地、内容社区、资讯分发、短视频分组。
+ * @param {Object} params 查询参数。
+ * @param {Object} opt 单次请求的可选配置。
+ * @returns {Promise<Object>} 接口响应，data.groups 为渠道分组列表。
+ */
+export const getDeliveryChannels = (params = {}, opt = {}) => {
+  // return request({ url: `/media/channels`, method: "get", params, opt });
   return Promise.resolve().then(() => ({
     code: 200,
-    data: { lists: [...MEDIA_PLATFORMS] },
+    data: { groups: CHANNEL_GROUPS },
   }));
 };
 
+/**
+ * 创建投放记录，为每个选中渠道生成一条待回填链接的记录。
+ * @param {Object} data 请求参数，包含 article_id 与 channels（每项为 { channel_code } 的数组）。
+ * @param {Object} opt 单次请求的可选配置。
+ * @returns {Promise<Object>} 接口响应，data 为更新后的文章。
+ */
 export const publishArticle = (data = {}, opt = {}) => {
   // return request({ url: `/article-tasks/${data.article_id}/deliveries`, method: "post", data, opt });
   return Promise.resolve().then(() => ({
     code: 200,
     data: deliverContent(data),
+  }));
+};
+
+/**
+ * 回填或更新某个渠道的发布链接。
+ * @param {Object} data 请求参数，包含 article_id、channel_code、published_url。
+ * @param {Object} opt 单次请求的可选配置。
+ * @returns {Promise<Object>} 接口响应，data 为更新后的文章。
+ */
+export const updateDeliveryUrl = (data = {}, opt = {}) => {
+  // return request({ url: `/article-tasks/${data.article_id}/deliveries/${data.channel_code}`, method: "patch", data, opt });
+  return Promise.resolve().then(() => ({
+    code: 200,
+    data: saveDeliveryUrl(data),
   }));
 };

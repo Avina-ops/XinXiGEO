@@ -44,15 +44,15 @@
               @clear="handleSearch"
             />
           </ElFormItem>
-          <ElFormItem label="投放状态">
+          <ElFormItem label="投放阶段">
             <ElSelect
-              v-model="filters.status"
-              placeholder="全部状态"
+              v-model="filters.stage"
+              placeholder="全部阶段"
               clearable
               @change="handleSearch"
             >
               <ElOption
-                v-for="item in DELIVERY_STATUS_OPTIONS"
+                v-for="item in DELIVERY_STAGE_OPTIONS"
                 :key="item.value"
                 :label="item.text"
                 :value="item.value"
@@ -119,28 +119,36 @@
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="状态"
-            width="110"
+            label="投放阶段"
+            width="150"
             align="center"
           >
             <template #default="{ row }">
-              <ElTag
-                :type="getArticleStatus(row.status)?.tagType || 'info'"
-                size="small"
-                round
-              >
-                {{ getArticleStatus(row.status)?.text || row.status || "—" }}
-              </ElTag>
+              <div class="cell-stage">
+                <ElTag
+                  :type="getStage(row.delivery_stage).tagType"
+                  size="small"
+                  round
+                >
+                  {{ getStage(row.delivery_stage).text }}
+                </ElTag>
+                <span
+                  v-if="row.delivery?.channels?.length"
+                  class="cell-stage__hint"
+                  >{{ row.delivery.filled_count }} /
+                  {{ row.delivery.channels.length }} 已回填</span
+                >
+              </div>
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="投放平台"
+            label="投放渠道"
             min-width="180"
             align="center"
           >
             <template #default="{ row }">
-              <span v-if="row.delivery?.platforms?.length">{{
-                row.delivery.platforms.join("、")
+              <span v-if="row.delivery?.channels?.length">{{
+                channelNames(row)
               }}</span>
               <span
                 v-else
@@ -188,7 +196,7 @@
                 type="primary"
                 @click="openDetail(row)"
               >
-                {{ row.status === "已投放" ? "查看记录" : "选择媒体" }}
+                {{ actionText(row) }}
               </ElButton>
             </template>
           </ElTableColumn>
@@ -237,26 +245,49 @@ import { Back, WarningFilled } from "@element-plus/icons-vue";
 import DeliveryDetail from "./components/DeliveryDetail.vue";
 import { getArticleList } from "../../apis/content.js";
 
-/** 文章状态映射：接口返回的中文状态 → 标签配色。 */
-const ARTICLE_STATUS_MAP = {
-  草稿: { text: "草稿", tagType: "info" },
-  审核通过: { text: "审核通过", tagType: "success" },
-  审核未通过: { text: "审核未通过", tagType: "danger" },
-  已投放: { text: "已投放", tagType: "primary" },
+/** 投放阶段映射，阶段由接口按渠道链接回填情况给出。 */
+const DELIVERY_STAGE_MAP = {
+  pending: { text: "待投放", tagType: "info" },
+  delivering: { text: "投放中", tagType: "warning" },
+  published: { text: "已发布", tagType: "success" },
 };
 
-/** 媒体投放列表可筛选的文章状态。 */
-const DELIVERY_STATUS_OPTIONS = [
-  { value: "审核通过", text: "待投放" },
-  { value: "已投放", text: "已投放" },
+/** 可筛选的投放阶段。 */
+const DELIVERY_STAGE_OPTIONS = [
+  { value: "pending", text: "待投放" },
+  { value: "delivering", text: "投放中" },
+  { value: "published", text: "已发布" },
 ];
 
+/** 操作入口文案，按投放阶段给出下一步动作。 */
+const ACTION_TEXT_MAP = {
+  pending: "选择渠道",
+  delivering: "回填链接",
+  published: "查看记录",
+};
+
 /**
- * 读取文章状态展示信息，未命中时返回 null。
- * @param {string} value 接口返回的文章状态。
- * @returns {{text: string, tagType: string}|null} 状态文案与标签配色，未命中返回 null。
+ * 读取投放阶段展示信息，未命中按待投放处理。
+ * @param {string} value 接口返回的投放阶段。
+ * @returns {{text: string, tagType: string}} 阶段文案与标签配色。
  */
-const getArticleStatus = (value) => ARTICLE_STATUS_MAP[value] || null;
+const getStage = (value) =>
+  DELIVERY_STAGE_MAP[value] || DELIVERY_STAGE_MAP.pending;
+
+/**
+ * 读取当前行可执行的操作文案。
+ * @param {Object} row 文章记录。
+ * @returns {string} 操作文案。
+ */
+const actionText = (row) => ACTION_TEXT_MAP[row.delivery_stage] || "查看记录";
+
+/**
+ * 拼接投放渠道名称。
+ * @param {Object} row 文章记录。
+ * @returns {string} 渠道名称，多个渠道以顿号分隔。
+ */
+const channelNames = (row) =>
+  (row.delivery?.channels || []).map((item) => item.channel_name).join("、");
 
 const route = useRoute();
 const router = useRouter();
@@ -264,7 +295,7 @@ const router = useRouter();
 const articles = ref([]);
 const listLoading = ref(false);
 const listError = ref("");
-const filters = reactive({ keyword: "", status: "" });
+const filters = reactive({ keyword: "", stage: "" });
 const pageInfo = reactive({ page: 1, page_size: 10, total: 0 });
 /** 请求序号，连续查询时只有最后一次结果可以更新列表。 */
 let requestId = 0;
@@ -293,7 +324,7 @@ const buildParams = () => {
   };
   const keyword = filters.keyword.trim();
   if (keyword) params.keyword = keyword;
-  if (filters.status) params.status = filters.status;
+  if (filters.stage) params.stage = filters.stage;
   return params;
 };
 
@@ -343,7 +374,7 @@ const handleSearch = () => {
  */
 const handleReset = () => {
   filters.keyword = "";
-  filters.status = "";
+  filters.stage = "";
   pageInfo.page = 1;
   loadArticles();
 };
@@ -369,6 +400,10 @@ onMounted(() => {
   if (!isDetail.value) loadArticles();
 });
 
+onBeforeUnmount(() => {
+  requestId += 1;
+});
+
 // 从详情返回列表时重新查询，避免展示过期数据。
 watch(
   () => route.query.article,
@@ -376,10 +411,6 @@ watch(
     if (!value) loadArticles();
   },
 );
-
-onBeforeUnmount(() => {
-  requestId += 1;
-});
 </script>
 
 <style scoped>
@@ -414,6 +445,18 @@ onBeforeUnmount(() => {
 .cell-strong {
   color: var(--el-text-color-primary);
   font-weight: 600;
+}
+
+.cell-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.cell-stage__hint {
+  color: var(--geo-text-sub);
+  font-size: 12px;
 }
 
 .cell-muted {

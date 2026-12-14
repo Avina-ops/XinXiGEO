@@ -1,10 +1,7 @@
 <template>
   <article class="competitor-card">
     <div class="result-wrap">
-      <MonitorResultTable
-        :rows="analysis.rows"
-        :sample-total="analysis.sampleTotal"
-      />
+      <MonitorResultTable :rows="analysis.rows" />
     </div>
 
     <div

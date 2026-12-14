@@ -6,6 +6,7 @@ import {
 } from "../utils/monitorConfig.js";
 import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
 import { findDemoBrand, toDemoResults } from "./demoBrands.js";
+import { resultRates } from "./resultRates.js";
 
 const projectPrefix = "xinxi-geo-projects-v1-";
 
@@ -161,7 +162,7 @@ const buildFallbackResult = (config, brand, platform, index, retest) => {
     Boolean(brand.website) && (retest ? index === 0 : index % 4 === 0);
   const competitor =
     fallbackCompetitors(brand)[index % fallbackCompetitors(brand).length];
-  return {
+  const row = {
     platform,
     competitor,
     mentioned,
@@ -183,13 +184,19 @@ const buildFallbackResult = (config, brand, platform, index, retest) => {
       ? brand.website
       : `第三方选购指南（模拟）· ${platform}`,
   };
+  return { ...row, ...resultRates(row, sampleTotal) };
 };
 
 const runMonitor = (config, brand, retest = false) => {
   const question = toQuestions(config.questions)[0]?.text || "";
   const demo = findDemoBrand(brand.productName);
   const results = demo
-    ? toDemoResults(demo, config.platforms, retest ? "after" : "before")
+    ? toDemoResults(
+        demo,
+        config.platforms,
+        retest ? "after" : "before",
+        config.sampleCount || 1,
+      )
     : config.platforms.map((platform, index) =>
         buildFallbackResult(config, brand, platform, index, retest),
       );

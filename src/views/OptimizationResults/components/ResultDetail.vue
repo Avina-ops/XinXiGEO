@@ -66,23 +66,21 @@
           </span>
           <div class="after-banner__metrics">
             <span>
-              品牌提及
-              <strong
-                >{{ current.summary.mentionAfter }}
-                <i>/ {{ current.summary.platformCount }}</i></strong
-              >
+              品牌提及率
+              <strong>
+                {{ rateText(current.summary.afterRates.brandMentionRate) }}
+              </strong>
               <em :class="{ 'is-up': mentionDelta > 0 }">
-                {{ deltaLabel(mentionDelta) }}
+                {{ deltaLabel(mentionDelta, true) }}
               </em>
             </span>
             <span>
-              官网引用
-              <strong
-                >{{ current.summary.citeAfter }}
-                <i>/ {{ current.summary.platformCount }}</i></strong
-              >
+              官网引用率
+              <strong>
+                {{ rateText(current.summary.afterRates.officialCiteRate) }}
+              </strong>
               <em :class="{ 'is-up': citeDelta > 0 }">
-                {{ deltaLabel(citeDelta) }}
+                {{ deltaLabel(citeDelta, true) }}
               </em>
             </span>
           </div>
@@ -105,36 +103,42 @@
           </div>
           <div class="stat-card stat-card--after">
             <span>{{
-              current.summary.hasAfter ? "提及品牌（优化后）" : "基线提及品牌"
+              current.summary.hasAfter
+                ? "品牌提及率（优化后）"
+                : "基线品牌提及率"
             }}</span>
             <strong>
               {{
-                current.summary.hasAfter
-                  ? current.summary.mentionAfter
-                  : current.summary.mentionBefore
+                rateText(
+                  current.summary.hasAfter
+                    ? current.summary.afterRates.brandMentionRate
+                    : current.summary.beforeRates.brandMentionRate,
+                )
               }}
-              <i>/ {{ current.summary.platformCount }}</i>
             </strong>
             <small v-if="current.summary.hasAfter">
-              优化前 {{ current.summary.mentionBefore }} /
-              {{ current.summary.baselineCount }}
+              优化前
+              {{ rateText(current.summary.beforeRates.brandMentionRate) }}
             </small>
           </div>
           <div class="stat-card stat-card--after">
             <span>{{
-              current.summary.hasAfter ? "引用官网（优化后）" : "基线引用官网"
+              current.summary.hasAfter
+                ? "官网引用率（优化后）"
+                : "基线官网引用率"
             }}</span>
             <strong>
               {{
-                current.summary.hasAfter
-                  ? current.summary.citeAfter
-                  : current.summary.citeBefore
+                rateText(
+                  current.summary.hasAfter
+                    ? current.summary.afterRates.officialCiteRate
+                    : current.summary.beforeRates.officialCiteRate,
+                )
               }}
-              <i>/ {{ current.summary.platformCount }}</i>
             </strong>
             <small v-if="current.summary.hasAfter">
-              优化前 {{ current.summary.citeBefore }} /
-              {{ current.summary.baselineCount }}
+              优化前
+              {{ rateText(current.summary.beforeRates.officialCiteRate) }}
             </small>
           </div>
           <div class="stat-card">
@@ -179,8 +183,12 @@
                 class="report-metrics"
               >
                 <span>平台 {{ report.platformCount }}</span>
-                <span>提及 {{ report.mentioned }}</span>
-                <span>引用 {{ report.cited }}</span>
+                <span>
+                  品牌提及率 {{ rateText(report.rates.brandMentionRate) }}
+                </span>
+                <span>
+                  官网引用率 {{ rateText(report.rates.officialCiteRate) }}
+                </span>
               </p>
               <p class="report-summary">{{ report.summary }}</p>
             </div>
@@ -253,72 +261,32 @@
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="提及品牌（前 → 后）"
-            width="190"
+            label="品牌提及率（前 → 后）"
+            width="180"
             align="center"
           >
             <template #default="{ row }">
-              <span
-                :class="[
-                  'flag',
-                  'flag--before',
-                  row.before?.mentioned ? 'flag--on' : 'flag--off',
-                ]"
-              >
-                {{
-                  row.before ? (row.before.mentioned ? "提及" : "未提及") : "—"
-                }}
-              </span>
-              <ElIcon class="arrow">
-                <Right />
-              </ElIcon>
-              <span
-                :class="[
-                  'flag',
-                  'flag--after',
-                  row.after
-                    ? row.after.mentioned
-                      ? 'flag--on'
-                      : 'flag--off'
-                    : 'flag--none',
-                ]"
-              >
-                {{
-                  row.after ? (row.after.mentioned ? "提及" : "未提及") : "—"
-                }}
+              <span class="rate-pair">
+                <i>{{ rateText(row.beforeRates.brandMentionRate) }}</i>
+                <ElIcon class="arrow">
+                  <Right />
+                </ElIcon>
+                <b>{{ rateText(row.afterRates.brandMentionRate) }}</b>
               </span>
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="引用官网（前 → 后）"
-            width="190"
+            label="官网引用率（前 → 后）"
+            width="180"
             align="center"
           >
             <template #default="{ row }">
-              <span
-                :class="[
-                  'flag',
-                  'flag--before',
-                  row.before?.cited ? 'flag--on' : 'flag--off',
-                ]"
-              >
-                {{ row.before ? (row.before.cited ? "引用" : "未引用") : "—" }}
-              </span>
-              <ElIcon class="arrow">
-                <Right />
-              </ElIcon>
-              <span
-                :class="[
-                  'flag',
-                  'flag--after',
-                  row.after
-                    ? row.after.cited
-                      ? 'flag--on'
-                      : 'flag--off'
-                    : 'flag--none',
-                ]"
-              >
-                {{ row.after ? (row.after.cited ? "引用" : "未引用") : "—" }}
+              <span class="rate-pair">
+                <i>{{ rateText(row.beforeRates.officialCiteRate) }}</i>
+                <ElIcon class="arrow">
+                  <Right />
+                </ElIcon>
+                <b>{{ rateText(row.afterRates.officialCiteRate) }}</b>
               </span>
             </template>
           </ElTableColumn>
@@ -330,12 +298,10 @@
             <template #default="{ row }">
               <span
                 :class="
-                  row.mentionedDelta + row.citedDelta > 0
-                    ? 'delta delta--up'
-                    : 'delta'
+                  row.brandMentionRateDelta > 0 ? 'delta delta--up' : 'delta'
                 "
               >
-                {{ deltaText(row) }}
+                {{ deltaLabel(row.brandMentionRateDelta, true) }}
               </span>
             </template>
           </ElTableColumn>
@@ -378,7 +344,7 @@
             </ul>
           </div>
           <div class="trend-card">
-            <h4>各平台回答引用官网次数</h4>
+            <h4>各平台官网引用率</h4>
             <ul class="trend-list">
               <li
                 v-for="item in current.citations"
@@ -396,14 +362,14 @@
                   </span>
                 </span>
                 <span class="trend-value">
-                  <i>{{ item.before ?? "—" }}</i>
+                  <i>{{ rateText(item.before) }}</i>
                   <ElIcon class="trend-arrow">
                     <Right />
                   </ElIcon>
-                  <strong>{{ item.after ?? "—" }}</strong>
+                  <strong>{{ rateText(item.after) }}</strong>
                 </span>
                 <span :class="['trend-delta', { 'is-up': item.delta > 0 }]">{{
-                  deltaLabel(item.delta)
+                  deltaLabel(item.delta, true)
                 }}</span>
               </li>
             </ul>
@@ -485,6 +451,11 @@ import {
 import { getOptimizationResultDetail } from "../../../apis/results.js";
 import { platformColor } from "../../../utils/platformTheme.js";
 
+/** 把接口返回的百分比格式化为展示文案。 */
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
+};
+
 const props = defineProps({
   /** 项目 ID。 */
   projectId: {
@@ -505,15 +476,27 @@ const error = ref("");
 let requestId = 0;
 
 const mentionDelta = computed(() => {
-  if (!current.value?.summary.hasAfter) return 0;
-  return (
-    current.value.summary.mentionAfter - current.value.summary.mentionBefore
-  );
+  const summary = current.value?.summary;
+  if (!summary?.hasAfter) return null;
+  const { beforeRates, afterRates } = summary;
+  if (
+    beforeRates.brandMentionRate === null ||
+    afterRates.brandMentionRate === null
+  )
+    return null;
+  return afterRates.brandMentionRate - beforeRates.brandMentionRate;
 });
 
 const citeDelta = computed(() => {
-  if (!current.value?.summary.hasAfter) return 0;
-  return current.value.summary.citeAfter - current.value.summary.citeBefore;
+  const summary = current.value?.summary;
+  if (!summary?.hasAfter) return null;
+  const { beforeRates, afterRates } = summary;
+  if (
+    beforeRates.officialCiteRate === null ||
+    afterRates.officialCiteRate === null
+  )
+    return null;
+  return afterRates.officialCiteRate - beforeRates.officialCiteRate;
 });
 
 const load = () => {
@@ -541,25 +524,15 @@ const load = () => {
 };
 
 /**
- * 计算单行对比的提升项文案。
- * @param {Object} row 对比行。
- * @returns {string} 变化文案。
- */
-const deltaText = (row) => {
-  if (!row.before || !row.after) return "—";
-  const value = row.mentionedDelta + row.citedDelta;
-  if (value > 0) return `+${value} 项`;
-  if (value < 0) return `${value} 项`;
-  return "无变化";
-};
-
-/**
- * 格式化趋势增量。
- * @param {number} value 增量值。
+ * 格式化增量，百分点带 % 后缀。
+ * @param {number|null} value 增量值。
+ * @param {boolean} [asPoints] 是否为百分点。
  * @returns {string} 展示文案。
  */
-const deltaLabel = (value) => {
-  return value == null ? "—" : value > 0 ? `+${value}` : String(value);
+const deltaLabel = (value, asPoints = false) => {
+  if (value === null || value === undefined) return "—";
+  const unit = asPoints ? "pt" : "";
+  return value > 0 ? `+${value}${unit}` : `${value}${unit}`;
 };
 
 /**
@@ -940,45 +913,22 @@ watch(
   display: none;
 }
 
-.flag {
-  display: inline-block;
-  padding: 0 7px;
-  border-radius: 7px;
+.rate-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--geo-font-size-base);
-  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
-.flag--before {
-  opacity: 0.65;
-}
-
-.flag--after {
-  font-weight: 600;
-}
-
-.flag--on {
-  background: var(--el-color-success-light-9);
-  color: var(--el-color-success);
-}
-
-.flag--off {
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-}
-
-.flag--none {
-  background: var(--el-fill-color-light);
+.rate-pair i {
   color: var(--el-text-color-secondary);
+  font-style: normal;
 }
 
-.flag--after.flag--on {
-  background: var(--el-color-success);
-  color: #fff;
-}
-
-.flag--after.flag--off {
-  background: var(--el-color-danger);
-  color: #fff;
+.rate-pair b {
+  color: var(--el-color-success-dark-2);
+  font-weight: 600;
 }
 
 .arrow {

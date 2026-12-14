@@ -57,9 +57,15 @@
             </ElIcon>
           </div>
           <div class="kpi-value">
-            <strong>{{ mentionRate === null ? "—" : mentionRate }}</strong>
+            <strong>
+              {{
+                resultKpi.brandMentionRate === null
+                  ? "—"
+                  : resultKpi.brandMentionRate
+              }}
+            </strong>
             <span
-              v-if="mentionRate !== null"
+              v-if="resultKpi.brandMentionRate !== null"
               class="kpi-unit"
             >
               %
@@ -76,9 +82,15 @@
             </ElIcon>
           </div>
           <div class="kpi-value">
-            <strong>{{ citationRate === null ? "—" : citationRate }}</strong>
+            <strong>
+              {{
+                resultKpi.officialCiteRate === null
+                  ? "—"
+                  : resultKpi.officialCiteRate
+              }}
+            </strong>
             <span
-              v-if="citationRate !== null"
+              v-if="resultKpi.officialCiteRate !== null"
               class="kpi-unit"
               >%</span
             >
@@ -359,6 +371,10 @@ const loadError = ref("");
 const projects = ref([]);
 const articles = ref([]);
 const results = ref([]);
+const resultKpi = ref({
+  brandMentionRate: null,
+  officialCiteRate: null,
+});
 let requestId = 0;
 
 const guideSteps = [
@@ -402,6 +418,7 @@ const loadDashboard = async () => {
     projects.value = projectRes.data?.lists || [];
     articles.value = articleRes.data?.lists || [];
     results.value = resultRes.data?.lists || [];
+    resultKpi.value = resultRes.data?.kpi || {};
   } catch {
     if (currentId === requestId)
       loadError.value = "工作台数据加载失败，请重试。";
@@ -410,43 +427,9 @@ const loadDashboard = async () => {
   }
 };
 
-const averageRate = (rows, pick) => {
-  const rates = rows
-    .map((item) => {
-      const summary = item.summary;
-      if (!summary?.platformCount) return null;
-      return (pick(summary) / summary.platformCount) * 100;
-    })
-    .filter((value) => value !== null);
-  if (!rates.length) return null;
-  return Math.round(
-    rates.reduce((sum, value) => sum + value, 0) / rates.length,
-  );
-};
-
 const runningProjectCount = computed(
   () =>
     projects.value.filter((item) => item.project_status === "running").length,
-);
-
-const recentResults = computed(() => {
-  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  return results.value.filter((item) => {
-    const time = Date.parse(String(item.completedAt || "").replace(/-/g, "/"));
-    return Number.isFinite(time) && time >= cutoff;
-  });
-});
-
-const mentionRate = computed(() =>
-  averageRate(recentResults.value, (summary) =>
-    summary.hasAfter ? summary.mentionAfter : summary.mentionBefore,
-  ),
-);
-
-const citationRate = computed(() =>
-  averageRate(recentResults.value, (summary) =>
-    summary.hasAfter ? summary.citeAfter : summary.citeBefore,
-  ),
 );
 
 const pendingReviewCount = computed(
