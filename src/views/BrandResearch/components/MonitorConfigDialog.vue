@@ -312,7 +312,7 @@ const canConfirm = computed(
   () =>
     validQuestionCount.value > 0 &&
     form.platforms.length > 0 &&
-    form.dates.length === 2,
+    form.dates?.length === 2,
 );
 
 // 禁用日期选择器中的历史日期

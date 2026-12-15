@@ -115,7 +115,6 @@ export const readProjects = (userId) => {
         round,
         project.monitor.questions,
       );
-      (project.analyses ||= []).push(round.analysis);
       (project.events ||= []).push({
         id: round.id,
         time: round.time,
@@ -155,7 +154,6 @@ export const startRound = (userId, data) => {
       brand: data.brand,
       monitor: data.config,
       rounds: [],
-      analyses: [],
       strategies: [],
       events: [],
     };
@@ -194,16 +192,12 @@ const runMonitor = (config, brand, retest) => {
     time: new Date().toLocaleString("zh-CN"),
     results,
     summary: diagnosisSummary(config, results),
-    competitors: [
-      ...new Set(results.map((item) => item.competitor).filter(Boolean)),
-    ],
   };
 };
 
 /** 分析本轮竞品与优化发现 */
 const analyzeCompetitorsByRound = (round, questions) => {
-  const rows = round.results;
-  const findings = rows
+  const findings = round.results
     .map((row) => {
       const base = {
         id: [round.id, row.questionId, row.platform].join("-"),
@@ -228,22 +222,13 @@ const analyzeCompetitorsByRound = (round, questions) => {
     })
     .filter(Boolean);
   return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    time: new Date().toLocaleString("zh-CN"),
-    roundId: round.id,
-    sampleTotal: round.sampleTotal,
     questions: questions.map((item) => ({
       id: item.id,
       label: item.intentLabel + " · " + item.text,
       findingCount: findings.filter((finding) => finding.questionId === item.id)
         .length,
     })),
-    competitors: round.competitors,
-    rows,
     findings,
-    overview: findings.length
-      ? `本轮有 ${findings.length} 个问题可优化，建议优先处理参数偏差与未提及平台。`
-      : "本轮各平台均已提及本品牌，暂无明显优化机会。",
   };
 };
 

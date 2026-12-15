@@ -101,7 +101,12 @@ export const createResults = (config, brand, retest) => {
         });
       } else if (config.captureMode !== "api_base") {
         citations.push({
-          name: (brand.industry || "产品") + "选购指南（模拟）",
+          name:
+            (brand.industry || "产品") +
+            ["选购指南", "用户体验分享", "横向测评", "产品资料库", "行业观察"][
+              seed
+            ] +
+            "（模拟）",
           url: "",
           official: false,
         });

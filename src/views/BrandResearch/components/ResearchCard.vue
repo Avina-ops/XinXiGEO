@@ -317,23 +317,29 @@ const termStyle = (term) => {
 }
 
 .block-title {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 10px;
-  color: var(--el-text-color-primary);
+  margin: 0 0 12px;
+  padding: 4px 14px 4px 10px;
+  border: 1px solid #dbe7ff;
+  border-left: 3px solid var(--geo-color-primary);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #edf3ff 0%, #f8fbff 100%);
+  color: var(--geo-headline-color);
   font-size: var(--geo-font-size-base);
   font-weight: 600;
+  line-height: 1.6;
 }
 
 .block-title .el-icon {
-  color: var(--el-text-color-secondary);
+  color: var(--geo-color-primary);
   font-size: var(--geo-font-size-base);
 }
 
 .block-text {
   margin: 0;
-  color: var(--el-text-color-regular);
+  color: #1f2329;
   font-size: var(--geo-font-size-base);
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -352,7 +358,7 @@ const termStyle = (term) => {
   padding: 16px;
   border-radius: 10px;
   background: linear-gradient(110deg, #edf3ff, #f6faff);
-  color: #425778;
+  color: #1f2329;
 }
 
 .identity strong {
@@ -362,7 +368,7 @@ const termStyle = (term) => {
 
 .identity small,
 .audience dt {
-  color: #586e93;
+  color: #334155;
   font-size: 12px;
 }
 
@@ -378,6 +384,7 @@ const termStyle = (term) => {
 
 .audience dd {
   margin: 6px 0 0;
+  color: #1f2329;
   line-height: 1.65;
 }
 
@@ -394,7 +401,7 @@ const termStyle = (term) => {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: var(--el-text-color-regular);
+  color: #1f2329;
   font-size: var(--geo-font-size-base);
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -457,7 +464,7 @@ const termStyle = (term) => {
 }
 
 .competitor-info small {
-  color: var(--el-text-color-secondary);
+  color: #1f2329;
   font-size: var(--geo-font-size-base);
   line-height: 1.5;
 }
@@ -472,7 +479,7 @@ const termStyle = (term) => {
 
 .term-label {
   margin: 0 0 6px;
-  color: var(--el-text-color-secondary);
+  color: #1f2329;
   font-size: var(--geo-font-size-base);
 }
 

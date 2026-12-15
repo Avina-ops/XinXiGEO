@@ -17,7 +17,7 @@
         v-if="round.summary"
         class="diagnosis"
       >
-        <strong>诊断摘要 · 模拟数据</strong>
+        <strong>诊断摘要</strong>
         <p>
           {{ round.summary.questionCount }} 个问题 ·
           {{ round.summary.platformCount }} 个平台 ·
@@ -35,7 +35,10 @@
         </dl>
         <p>
           前三项仅统计不含本品牌及产品名的品类和场景问题，共
-          {{ round.summary.samples }} 条回答。官网引用率统计全部可追踪引用的回答。
+          {{
+            round.summary.samples
+          }}
+          条回答。官网引用率统计全部可追踪引用的回答。
         </p>
         <div class="insight">{{ round.summary.insight }}</div>
       </section>
@@ -76,6 +79,7 @@
       <CompetitorPanel
         v-else-if="round.analysis"
         :analysis="round.analysis"
+        :results="round.results"
         @create-strategy="emit('create-strategy')"
       />
     </div>
