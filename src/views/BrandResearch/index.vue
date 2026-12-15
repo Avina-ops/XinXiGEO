@@ -1,9 +1,21 @@
 <template>
   <section class="brand-page">
     <!-- 页面标题 -->
-    <header class="page-heading">
+    <header
+      class="page-heading"
+      :class="{ 'page-heading--with-steps': turns.length }"
+    >
       <div class="page-heading-copy">
-        <h1>AI 推荐诊断</h1>
+        <h1>AI 市场洞察</h1>
+      </div>
+      <div
+        v-if="turns.length"
+        class="page-heading-steps"
+      >
+        <ResearchSteps
+          :active="currentStep"
+          compact
+        />
       </div>
       <ElButton
         v-if="turns.length"
@@ -47,7 +59,7 @@
             class="landing-input"
             :disabled="loading"
             aria-label="输入产品/品牌"
-            placeholder="例如：新熙科技"
+            placeholder="例如：传祺M8"
             maxlength="120"
           />
           <ElButton
@@ -56,7 +68,7 @@
             :loading="loading"
             :disabled="!draftProduct.trim()"
           >
-            <span>{{ loading ? "执行中" : "分析品牌资料" }}</span>
+            <span>{{ loading ? "执行中" : "分析基本信息" }}</span>
             <ElIcon v-if="!loading">
               <ArrowRight />
             </ElIcon>
@@ -82,14 +94,6 @@
       v-else
       class="chat-panel"
     >
-      <div class="chat-heading">
-        <div class="chat-progress">
-          <ResearchSteps
-            :active="currentStep"
-            compact
-          />
-        </div>
-      </div>
       <div
         ref="chatLog"
         class="chat-log"
@@ -139,21 +143,49 @@
                 GEO
               </span>
               <div class="msg-body">
+                <div
+                  class="bubble"
+                  :role="message.kind === 'round' ? 'status' : undefined"
+                >
+                  {{ introduction(turn, message) }}
+                </div>
+                <article
+                  v-if="message.kind === 'basic'"
+                  class="basic-card"
+                >
+                  <StageHeader
+                    title="基本信息"
+                    :confirmed="!!turn.profile"
+                  />
+                  <p>{{ turn.basic.summary }}</p>
+                  <div
+                    v-if="!turn.profile && !turn.pending"
+                    class="basic-actions"
+                  >
+                    <ElButton
+                      type="primary"
+                      :loading="loading"
+                      @click="confirmBasic(turn)"
+                    >
+                      确认基本信息
+                    </ElButton>
+                  </div>
+                </article>
                 <ResearchCard
-                  v-if="message.kind === 'profile'"
-                  :show-actions="
-                    !turn.project && turn.editableProfileId === message.id
-                  "
-                  :profile="message.data"
+                  v-else-if="message.kind === 'profile'"
+                  :profile="turn.profile"
                   :busy="loading"
-                  @edit="editVisible = true"
-                  @confirm="openConfig(turn)"
+                  :confirmed="!!turn.plan"
+                  @change="updateProfile(turn, $event)"
+                  @confirm="requestQuestions(turn, $event)"
                 />
-                <!-- 监测计划卡片 -->
-                <MonitorPlanCard
-                  v-else-if="message.kind === 'plan'"
-                  :config="message.data"
-                  :executed="!!message.executed || !!turn.project"
+                <QuestionCard
+                  v-else-if="message.kind === 'questions'"
+                  :plan="turn.plan"
+                  :busy="loading"
+                  :confirmed="!!turn.project"
+                  @change="updateGroups(turn, $event)"
+                  @confirm="startMonitoring(turn, $event)"
                 />
                 <!-- 监测轮次卡片 -->
                 <MonitorRoundCard
@@ -162,28 +194,7 @@
                   :index="message.index"
                   @create-strategy="openStrategy(turn)"
                 />
-                <div
-                  v-else
-                  class="bubble"
-                >
-                  {{ message.text }}
-                </div>
-                <div
-                  v-if="
-                    message.kind === 'plan' &&
-                    !message.executed &&
-                    !turn.project
-                  "
-                  class="plan-action-row"
-                >
-                  <ElButton
-                    type="primary"
-                    :loading="loading"
-                    @click="startMonitoring(turn, message.data, message)"
-                  >
-                    开始诊断
-                  </ElButton>
-                </div>
+
               </div>
             </div>
           </template>
@@ -207,16 +218,6 @@
             "
             class="turn-foot turn-foot--actions"
           >
-            <p
-              class="turn-hint"
-              role="status"
-            >
-              {{
-                turn.project.rounds.at(-1)?.status === "pending"
-                  ? `本轮监测待开始，计划于 ${turn.project.rounds.at(-1).time} 开始。`
-                  : "本轮监测正在进行中，完成后自动展示监测结果。"
-              }}
-            </p>
             <div class="turn-action-row">
               <ElButton
                 type="primary"
@@ -236,7 +237,6 @@
             class="turn-foot turn-foot--actions"
           >
             <div class="turn-foot-copy">
-              <p class="turn-hint">本轮监测已完成</p>
               <p class="turn-points">
                 继续下一轮监测预计消耗
                 <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
@@ -247,7 +247,7 @@
                 type="primary"
                 plain
                 :disabled="loading"
-                @click="startMonitoring(turn, turn.project.monitor)"
+                @click="startMonitoring(turn)"
               >
                 继续下一轮监测
               </ElButton>
@@ -267,9 +267,9 @@
         </div>
       </div>
 
-      <!-- 监控配置表单 -->
+      <!-- 重新输入产品 -->
       <form
-        v-if="!loading && !activeTurn?.profile"
+        v-if="!loading && !activeTurn?.basic"
         class="composer"
         @submit.prevent="submitProduct"
       >
@@ -289,14 +289,14 @@
           <label for="brand-product">
             产品/品牌<span class="required-tag">必填</span>
           </label>
-          <span class="composer-hint">按 Enter 分析品牌资料</span>
+          <span class="composer-hint">按 Enter 分析基本信息</span>
         </div>
         <div class="composer-controls">
           <ElInput
             id="brand-product"
             v-model="draftProduct"
             :disabled="loading"
-            placeholder="例如：新熙科技"
+            placeholder="例如：传祺M8"
             maxlength="120"
           >
             <template #prefix>
@@ -314,31 +314,15 @@
             <ElIcon v-if="!loading">
               <Search />
             </ElIcon>
-            <span>{{ loading ? "执行中" : "分析品牌资料" }}</span>
+            <span>{{ loading ? "执行中" : "分析基本信息" }}</span>
           </ElButton>
         </div>
         <p class="composer-note">
-          AI 将自动整理品牌简介、产品调研、行业竞品与搜索词，内容仅作演示
+          AI 将自动整理基本信息和品牌诊断信息，内容仅作演示
         </p>
       </form>
     </div>
 
-    <BrandEditDialog
-      :busy="loading"
-      v-model:visible="editVisible"
-      :profile="activeTurn?.profile || {}"
-      :product-name="activeTurn?.profile?.productName || ''"
-      @submit="saveProfile"
-    />
-    <MonitorConfigDialog
-      :busy="loading"
-      v-model:visible="configVisible"
-      :brand-name="activeTurn?.profile?.brandName"
-      :industry="activeTurn?.profile?.industry"
-      :product-name="activeTurn?.profile?.productName"
-      :options="options"
-      @confirm="confirmMonitor"
-    />
   </section>
 </template>
 
@@ -357,9 +341,9 @@ import { ElButton, ElIcon, ElInput } from "element-plus";
 import { ArrowRight, Refresh, Search } from "@element-plus/icons-vue";
 import {
   analyzeBrand,
-  saveBrandProfile,
-  getBrandMonitorOptions,
-  previewBrandMonitorPlan,
+  getBrandDiagnosisInfo,
+  getDiagnosisQuestions,
+  startBrandDiagnosis,
   startBrandMonitorRound,
   getBrandMonitorProject,
 } from "../../apis/brand.js";
@@ -369,16 +353,15 @@ import {
   readResearchDraft,
   saveResearchDraft,
 } from "../../utils/researchDraft.js";
+import QuestionCard from "./components/QuestionCard.vue";
+import StageHeader from "./components/StageHeader.vue";
 import ResearchCard from "./components/ResearchCard.vue";
-import BrandEditDialog from "./components/BrandEditDialog.vue";
-import MonitorConfigDialog from "./components/MonitorConfigDialog.vue";
-import MonitorPlanCard from "./components/MonitorPlanCard.vue";
 import MonitorRoundCard from "./components/MonitorRoundCard.vue";
 import ResearchSteps from "./components/ResearchSteps.vue";
 import AgentThinking from "./components/AgentThinking.vue";
 
 // 示例产品
-const sampleProducts = ["广汽传祺", "小米手环 9", "华为手环 10", "新熙科技"];
+const sampleProducts = ["传祺M8", "小米手环 9", "华为手环 10", "新熙科技"];
 
 const chatLog = ref(null); // 对话日志元素
 
@@ -387,26 +370,18 @@ const state = reactive({
   draftProduct: "", // 产品/品牌
   turns: [], // 会话列表
   loading: false, // 加载状态
-  editVisible: false, // 编辑品牌资料弹窗是否可见
-  configVisible: false, // 监控配置弹窗是否可见
-  options: null, // 监控配置选项
 });
-const { draftProduct, turns, loading, editVisible, configVisible, options } =
-  toRefs(state);
+const { draftProduct, turns, loading } = toRefs(state);
 const activeTurn = computed(() => turns.value[0]); // 当前会话
 
-// 四步进度
+// 诊断进度
 const currentStep = computed(() => {
   const turn = activeTurn.value;
   if (!turn) return 0;
-  if (turn.project?.rounds?.length) return 3;
-  if (
-    configVisible.value ||
-    turn.messages.some((item) => item.kind === "plan")
-  ) {
-    return 2;
-  }
-  if (turn.profile) return 1;
+  if (turn.project?.rounds?.length) return 4;
+  if (turn.plan) return 3;
+  if (turn.profile) return 2;
+  if (turn.basic) return 1;
   return 0;
 });
 const router = useRouter();
@@ -428,9 +403,19 @@ const restoreDraft = () => {
   if (!draft) return;
   draftProduct.value =
     typeof draft.draftProduct === "string" ? draft.draftProduct : "";
-  // 仅恢复已拿到资料的会话
+  // 早期草稿将车型识别说明和基本信息存放在同一段文本中。
+  for (const turn of draft.turns) {
+    const basic = turn?.basic;
+    if (basic?.introduction || typeof basic?.summary !== "string") continue;
+    if (!basic.summary.startsWith("我们已识别到")) continue;
+    const [opening, ...details] = basic.summary.split("\n");
+    if (!details.length) continue;
+    basic.introduction = opening;
+    basic.summary = details.filter((line) => !line.startsWith("当前信息已足以")).join("\n");
+  }
+
   turns.value = (draft.turns || [])
-    .filter((turn) => turn?.profile && Array.isArray(turn.messages))
+    .filter((turn) => turn?.basic?.summary && Array.isArray(turn.messages))
     .map((turn) => ({
       ...turn,
       pending: "",
@@ -444,9 +429,6 @@ const restartResearch = () => {
   clearResearchDraft();
   turns.value = [];
   draftProduct.value = "";
-  options.value = null;
-  editVisible.value = false;
-  configVisible.value = false;
 };
 
 const scrollToBottom = () => {
@@ -466,6 +448,26 @@ const message = (title, text, extra = {}) => {
   };
 };
 
+const introduction = (turn, entry) => {
+  const product = turn.basic?.productName;
+  switch (entry.kind) {
+    case "basic":
+      return turn.basic.introduction || `请核对「${product}」的基本信息。`;
+    case "profile":
+      return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述、关键词和查询日期，确认后将据此生成诊断问句。`;
+    case "questions":
+      return `我们已为「${turn.profile.brandName}」生成诊断问句。请按提问意图核对监测范围。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
+    case "round": {
+      const name = `「${turn.profile.brandName}」第 ${entry.index} 轮诊断`;
+      if (entry.data.status === "pending") return `${name}已排期，预计于 ${entry.data.time} 开始。`;
+      if (entry.data.status === "completed") return `${name}已完成。以下是各平台的监测结果和诊断摘要。`;
+      return `${name}已启动。我们正在收集各平台的回答，完成后将自动展示诊断结果。`;
+    }
+    default:
+      return entry.text;
+  }
+};
+
 const exchange = (turn, text, pending, request, apply) => {
   if (loading.value || disposed) return;
   if (text) turn.messages.push(message("用户操作", text, { role: "user" }));
@@ -476,7 +478,11 @@ const exchange = (turn, text, pending, request, apply) => {
   return Promise.resolve()
     .then(request)
     .then((response) => {
-      if (!disposed && response.code === 200) apply(response.data);
+      if (disposed) return;
+      if (response?.code !== 200 || !response.data) {
+        throw new Error(response?.message || "未获取到数据，请重试。");
+      }
+      apply(response.data);
     })
     .catch((error) => {
       if (disposed) return;
@@ -503,73 +509,76 @@ const submitProduct = () => {
     id: crypto.randomUUID(),
     project: null,
     profile: null,
+    plan: null,
     messages: [],
-    editableProfileId: null,
+    basic: null,
   });
   turns.value = [turn];
   saveDraft();
   exchange(
     turn,
     productName,
-    "正在分析品牌资料…",
+    "正在分析基本信息…",
     () => analyzeBrand({ productName }),
-    (profile) => showProfile(turn, profile),
-  );
-};
-
-const showProfile = (turn, profile) => {
-  const entry = message("品牌资料", profile.brandIntroduction, {
-    kind: "profile",
-    data: profile,
-  });
-  turn.profile = profile;
-  turn.messages.push(entry);
-  turn.editableProfileId = entry.id;
-  saveDraft();
-};
-
-const saveProfile = (profile) => {
-  const turn = activeTurn.value;
-  exchange(
-    turn,
-    "保存修改后的品牌资料",
-    "正在保存品牌资料…",
-    () => saveBrandProfile({ ...turn.profile, ...profile }),
-    (data) => showProfile(turn, data),
-  );
-};
-
-const openConfig = (turn) => {
-  exchange(
-    turn,
-    "",
-    "正在获取监测配置…",
-    () =>
-      getBrandMonitorOptions({
-        productName: turn.profile.productName,
-        brandName: turn.profile.brandName,
-        industry: turn.profile.industry,
-      }),
-    (data) => {
-      options.value = data;
-      configVisible.value = true;
+    (basic) => {
+      if (!basic?.summary || !basic.productName) {
+        throw new Error("未获取到基本信息，请重试。");
+      }
+      turn.basic = basic;
+      turn.messages.push(message("基本信息", basic.summary, { kind: "basic" }));
+      saveDraft();
     },
   );
 };
 
-const confirmMonitor = (config) => {
-  const turn = activeTurn.value;
+const confirmBasic = (turn) => {
   exchange(
     turn,
-    "确认产品/品牌资料，配置监测",
-    "正在生成监测计划…",
-    () => previewBrandMonitorPlan(config),
-    (plan) => {
-      turn.editableProfileId = null;
+    "确认基本信息",
+    "正在生成品牌诊断信息…",
+    () => getBrandDiagnosisInfo({ productName: turn.basic.productName }),
+    (profile) => {
+      if (
+        typeof profile?.brandName !== "string" ||
+        !Array.isArray(profile.brandKeywords) ||
+        !Array.isArray(profile.productKeywords) ||
+        !Array.isArray(profile.industryKeywords)
+      ) {
+        throw new Error("品牌诊断信息不完整，请重试。");
+      }
+      turn.profile = profile;
       turn.messages.push(
-        message("本轮监测项目计划", plan.question, {
-          kind: "plan",
-          data: plan,
+        message("品牌诊断信息", profile.brandDescription, { kind: "profile" }),
+      );
+      saveDraft();
+    },
+  );
+};
+
+const updateProfile = (turn, profile) => {
+  if (turn.plan) return;
+  turn.profile = profile;
+  saveDraft();
+};
+
+const requestQuestions = (turn, profile) => {
+  updateProfile(turn, profile);
+  exchange(
+    turn,
+    "确认品牌诊断信息，生成诊断问句",
+    "正在根据品牌信息生成诊断问句…",
+    () => getDiagnosisQuestions({
+      productName: turn.basic.productName,
+      profile: turn.profile,
+    }),
+    (plan) => {
+      if (!plan.groups?.some((group) => group.questions?.length) || !plan.platforms?.length) {
+        throw new Error("未生成有效的诊断问句，请重试。");
+      }
+      turn.plan = plan;
+      turn.messages.push(
+        message("诊断配置", "已生成诊断问句，请确认监测范围。", {
+          kind: "questions",
         }),
       );
       saveDraft();
@@ -577,20 +586,25 @@ const confirmMonitor = (config) => {
   );
 };
 
-const startMonitoring = (turn, config, planMessage) => {
+const updateGroups = (turn, groups) => {
+  if (turn.project) return;
+  turn.retry = null;
+  turn.plan.groups = groups;
+  saveDraft();
+};
+
+const startMonitoring = (turn, questions) => {
   const roundId = crypto.randomUUID();
-  const text = planMessage ? "开始诊断" : "继续下一轮监测";
+  const text = turn.project ? "继续下一轮监测" : "确认问句并开始诊断";
   exchange(
     turn,
     text,
-    "正在启动监测…",
-    () =>
-      startBrandMonitorRound({
+    "正在启动诊断…",
+    () => {
+      const data = {
         userId: currentUser.value.id,
         projectId: turn.id,
         roundId,
-        config,
-        brand: turn.profile,
         events: turn.messages.map(({ id, title, text, role, time }) => ({
           id,
           title,
@@ -598,10 +612,18 @@ const startMonitoring = (turn, config, planMessage) => {
           role,
           time,
         })),
-      }),
+      };
+      if (turn.project) return startBrandMonitorRound(data);
+      return startBrandDiagnosis({
+        ...data,
+        questions,
+        platforms: turn.plan.platforms,
+        productName: turn.basic.productName,
+        profile: turn.profile,
+      });
+    },
     (project) => {
       turn.project = project;
-      if (planMessage) planMessage.executed = true;
       const round = project.rounds.at(-1);
       // 保持响应式，轮询时直接更新 entry.data
       const entry = reactive(
@@ -674,6 +696,29 @@ onBeforeUnmount(() => {
   gap: 16px;
 }
 
+.page-heading--with-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  min-height: 48px;
+}
+
+.page-heading--with-steps .page-heading-copy {
+  justify-self: start;
+}
+
+.page-heading-steps {
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-heading--with-steps .restart-btn {
+  justify-self: end;
+  margin-top: 0;
+}
+
 .page-heading-copy p {
   margin: 6px 0 16px;
   color: #8a94a6;
@@ -718,21 +763,9 @@ onBeforeUnmount(() => {
     0 1px 3px rgb(23 43 99 / 4%);
 }
 
-.chat-heading {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 24px 10px;
-  border-bottom: 1px solid #f0f3f8;
-  background: #fff;
-}
-
-.chat-progress {
-  width: min(760px, 100%);
-}
-
 .chat-log {
+  --chat-title: calc(var(--geo-font-size-base) + 1px);
+  --chat-small: calc(var(--geo-font-size-base) - 2px);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -768,22 +801,6 @@ onBeforeUnmount(() => {
   margin: 0 0 14px;
 }
 
-.msg-row--welcome .msg-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  box-shadow: 0 3px 8px rgb(47 107 255 / 20%);
-  font-size: 11px;
-}
-
-.msg-row--welcome .bubble {
-  padding: 2px 0 0;
-  background: transparent;
-  color: #667085;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
 .msg-avatar {
   display: grid;
   flex: 0 0 auto;
@@ -809,7 +826,6 @@ onBeforeUnmount(() => {
 
 .bubble {
   box-sizing: border-box;
-  width: 100%;
   overflow-wrap: anywhere;
   padding: 11px 15px;
   border-radius: 10px;
@@ -817,9 +833,32 @@ onBeforeUnmount(() => {
   color: #374151;
   font-size: var(--geo-font-size-base);
   white-space: pre-line;
+  line-height: 1.75;
+  width: fit-content;
+  max-width: 100%;
 }
 
-.plan-action-row {
+.msg-body :deep(.el-button) {
+  font-size: var(--geo-font-size-base);
+}
+
+.basic-card {
+  border: 1px solid #edf1f7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.basic-card p {
+  margin: 0;
+  padding: 16px 19px;
+  color: #374151;
+  font-size: var(--geo-font-size-base);
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
+.basic-actions {
+  padding: 0 19px 16px;
   display: flex;
   justify-content: flex-end;
 }
@@ -1041,7 +1080,6 @@ onBeforeUnmount(() => {
 
 /* 卡片撑满消息区域 */
 .msg-body :deep(.research-card),
-.msg-body :deep(.plan-card),
 .msg-body :deep(.round-card),
 .msg-body :deep(.competitor-card) {
   box-sizing: border-box;
@@ -1072,12 +1110,6 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.turn-hint {
-  margin: 0;
-  color: #1e293b;
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
 
 .turn-points {
   margin: 0;

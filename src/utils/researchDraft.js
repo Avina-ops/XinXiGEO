@@ -1,5 +1,5 @@
 /** 调研草稿存储键。 */
-const DRAFT_KEY = "xinxi-geo-research-draft-v1";
+const DRAFT_KEY = "xinxi-geo-research-draft-v2";
 
 /**
  * 读取调研草稿，忽略缺失或非法数据。

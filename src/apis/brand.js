@@ -1,57 +1,33 @@
-import { researchProfile } from "../mocks/brandProfile.js";
+import { generateQuestions } from "../mocks/diagnosisQuestions.js";
 import {
-  simulateResponse,
-  monitorOptions,
-  monitorPlan,
-  recommendedQuestions,
-} from "../mocks/brandMonitor.js";
+  basicInfo,
+  diagnosisInfo,
+  prepareDiagnosis,
+} from "../mocks/brandProfile.js";
+import { simulateResponse } from "../mocks/brandMonitor.js";
 import {
   readMonitorProject,
   startMonitorRound,
 } from "../mocks/projectRecords.js";
-import request from "../utils/request.js";
 
-/**
- * 分析产品对应的品牌资料。
- * @param {{productName: string}} data 产品名称。
- * @returns {Promise<Object>} 接口响应。
- */
-export const analyzeBrand = (data) => {
-  // return request({ url: "/api/brands/analysis", method: "post", data });
-  return simulateResponse(() => researchProfile(data.productName));
-};
+/** 分析用户输入，返回目标产品和基本信息。 */
+export const analyzeBrand = (data) =>
+  simulateResponse(() => basicInfo(data.productName));
 
-export const saveBrandProfile = (data) => {
-  // return request({ url: "/api/brands/profile", method: "put", data });
-  return simulateResponse(() => ({ ...data }));
-};
+/** 根据已确认的产品生成可编辑的品牌诊断信息。 */
+export const getBrandDiagnosisInfo = (data) =>
+  simulateResponse(() => diagnosisInfo(data.productName));
 
-export const getBrandMonitorOptions = (params) => {
-  // return request({ url: "/api/brands/monitor/options", method: "get", params });
-  return simulateResponse(() => monitorOptions(params));
-};
+/** 根据确认后的品牌信息生成分组问句。 */
+export const getDiagnosisQuestions = (data) =>
+  simulateResponse(() => generateQuestions(data));
 
-/**
- * 按品牌词推荐监控问题。
- * @param {{brandName: string, productName: string}} params 品牌与产品名称。
- * @returns {Promise<Object>} 接口响应。
- */
-export const recommendBrandQuestions = (params) => {
-  // return request({ url: "/api/brands/monitor/questions/recommend", method: "get", params });
-  return simulateResponse(() => recommendedQuestions(params));
-};
+/** 提交诊断信息，启动首轮诊断。 */
+export const startBrandDiagnosis = (data) =>
+  simulateResponse(() => startMonitorRound(prepareDiagnosis(data)));
 
-export const previewBrandMonitorPlan = (data) => {
-  // return request({ url: "/api/brands/monitor/plan", method: "post", data });
-  return simulateResponse(() => monitorPlan(data));
-};
+export const startBrandMonitorRound = (data) =>
+  simulateResponse(() => startMonitorRound(data));
 
-export const startBrandMonitorRound = (data) => {
-  // return request({ url: `/api/brands/projects/${data.projectId}/rounds`, method: "post", data });
-  return simulateResponse(() => startMonitorRound(data));
-};
-
-export const getBrandMonitorProject = (params) => {
-  // return request({ url: `/api/brands/projects/${params.projectId}`, method: "get", params });
-  return simulateResponse(() => readMonitorProject(params));
-};
+export const getBrandMonitorProject = (params) =>
+  simulateResponse(() => readMonitorProject(params));

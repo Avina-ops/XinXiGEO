@@ -171,20 +171,20 @@ const statusClass = computed(() => ({
 
 .diagnosis-head strong {
   color: #101828;
-  font-size: calc(var(--geo-font-size-base) + 1px);
+  font-size: var(--chat-title);
   font-weight: 700;
 }
 
 .diagnosis-head p {
   margin: 0;
   color: #98a2b3;
-  font-size: 12px;
+  font-size: var(--chat-small);
 }
 
 .diagnosis-note {
   margin: 0 0 12px;
   color: #98a2b3;
-  font-size: 12px;
+  font-size: var(--chat-small);
   line-height: 1.6;
 }
 
@@ -238,7 +238,7 @@ const statusClass = computed(() => ({
   display: block;
   margin: 0;
   color: #98a2b3;
-  font-size: 12px;
+  font-size: var(--chat-small);
   line-height: 1.5;
 }
 
@@ -275,12 +275,12 @@ const statusClass = computed(() => ({
 .visibility-copy p {
   margin: 6px 0;
   color: #425775;
-  font-size: 14px;
+  font-size: var(--chat-small);
 }
 
 .visibility small {
   color: #647694;
-  font-size: 12px;
+  font-size: var(--chat-small);
 }
 
 .visibility .el-button.strategy-btn {
@@ -291,7 +291,7 @@ const statusClass = computed(() => ({
   border-radius: 0;
   background: linear-gradient(90deg, #f04438, #d92d20);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--chat-small);
   font-weight: 600;
   box-shadow: 0 4px 10px rgb(217 45 32 / 24%);
   transition:
@@ -313,7 +313,7 @@ const statusClass = computed(() => ({
 
 .strategy-btn__icon {
   margin-left: 6px;
-  font-size: 13px;
+  font-size: var(--chat-small);
 }
 
 .round-card {
@@ -343,7 +343,7 @@ const statusClass = computed(() => ({
 
 .round-title strong {
   color: #1e3a8a;
-  font-size: calc(var(--geo-font-size-base) + 1px);
+  font-size: var(--chat-title);
 }
 
 .round-title span {
@@ -398,7 +398,7 @@ const statusClass = computed(() => ({
   border-radius: 6px;
   background: #eef4ff;
   color: #2f6bff;
-  font-size: 12px;
+  font-size: var(--chat-small);
   font-weight: 600;
   line-height: 20px;
 }

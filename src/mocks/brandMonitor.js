@@ -101,10 +101,15 @@ export const recommendedQuestions = ({ productName, brandName, industry }) => {
 
 /** 生成监测计划。 */
 export const monitorPlan = (config) => {
+  const labels = new Map(
+    config.questions.map((item) => [item.id, item.intentLabel]),
+  );
   const questions = toQuestions(config.questions).map((item) => ({
     ...item,
-    intentLabel: QUESTION_INTENTS.find(({ value }) => value === item.intent)
-      .label,
+    intentLabel:
+      labels.get(item.id) ||
+      QUESTION_INTENTS.find(({ value }) => value === item.intent)?.label ||
+      "其他意图",
   }));
   return {
     ...config,

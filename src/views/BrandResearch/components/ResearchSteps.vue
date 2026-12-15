@@ -7,8 +7,9 @@
     :class="['research-steps', { 'research-steps--compact': compact }]"
   >
     <ElStep title="输入产品/品牌" />
-    <ElStep title="确认产品/品牌资料" />
-    <ElStep title="监测配置" />
+    <ElStep title="确认基本信息" />
+    <ElStep title="确认品牌诊断信息" />
+    <ElStep title="确认诊断问句" />
     <ElStep title="查看诊断结果" />
   </ElSteps>
 </template>

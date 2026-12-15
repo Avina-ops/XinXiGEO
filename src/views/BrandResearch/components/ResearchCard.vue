@@ -1,531 +1,228 @@
 <template>
   <article class="research-card">
-    <header class="card-head">
-      <span class="card-title">
-        <ElIcon class="card-title__icon">
-          <Document />
-        </ElIcon>
-        <strong>品牌资料</strong>
-      </span>
-      <span class="card-state">
-        <ElIcon>
-          <CircleCheckFilled />
-        </ElIcon>
-        {{ showActions ? "已生成 · 可编辑" : "已确认" }}
-      </span>
-    </header>
-
-    <div class="identity">
-      <strong>{{ profile.productName }}</strong>
-      <span>
-        {{ profile.brandName }} · {{ profile.industry || "行业待补充" }}
-      </span>
-      <span>官网 {{ profile.website || "待补充" }}</span>
-    </div>
-
-    <section class="block">
-      <h3 class="block-title">
-        <ElIcon>
-          <Memo />
-        </ElIcon>
-        品牌简介
-      </h3>
-      <p class="block-text">{{ profile.brandIntroduction || "暂未提供" }}</p>
-    </section>
-
-    <section class="block">
-      <h3 class="block-title">
-        <ElIcon>
-          <Goods />
-        </ElIcon>
-        产品调研信息
-      </h3>
-      <p class="block-text">{{ profile.productResearch || "暂未提供" }}</p>
-      <ul
-        v-if="profile.productSpecs?.length"
-        class="spec-grid"
-      >
-        <li
-          v-for="item in profile.productSpecs"
-          :key="`${item.label}-${item.value}`"
-          class="spec-item"
-        >
-          <ElIcon class="spec-check">
-            <Check />
-          </ElIcon>
-          <span>
-            <b v-if="item.label">{{ item.label }}：</b>{{ item.value }}
-          </span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="block">
-      <h3 class="block-title">
-        <ElIcon>
-          <User />
-        </ElIcon>
-        潜在客户与选购需求
-      </h3>
-      <dl class="audience">
-        <div>
-          <dt>目标人群</dt>
-          <dd>{{ profile.audience || "待补充" }}</dd>
-        </div>
-        <div>
-          <dt>使用场景</dt>
-          <dd>{{ profile.scenario || "待补充" }}</dd>
-        </div>
-        <div>
-          <dt>核心需求</dt>
-          <dd>{{ profile.demand || "待补充" }}</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="block">
-      <h3 class="block-title">
-        <ElIcon>
-          <DataAnalysis />
-        </ElIcon>
-        行业及竞品信息
-      </h3>
-      <p class="block-text">
-        {{ profile.industryAndCompetitors || "暂未提供" }}
-      </p>
-      <ul
-        v-if="profile.competitors?.length"
-        class="competitor-grid"
-      >
-        <li
-          v-for="item in profile.competitors"
-          :key="item.name"
-          class="competitor-item"
-        >
-          <span
-            class="competitor-logo"
-            :style="{ backgroundColor: item.color || '#64748b' }"
-          >
-            {{ item.name.slice(0, 1) }}
-          </span>
-          <span class="competitor-info">
-            <strong>{{ item.name }}</strong>
-            <small>{{ item.desc || "暂无说明" }}</small>
-          </span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="block block--last">
-      <h3 class="block-title">
-        <ElIcon>
-          <PriceTag />
-        </ElIcon>
-        相关搜索词
-      </h3>
-      <template v-if="termGroups.length">
-        <div
-          v-for="(group, index) in termGroups"
-          :key="group.label || index"
-          class="term-group"
-        >
-          <p
-            v-if="group.label"
-            class="term-label"
-          >
-            {{ group.label }}
-          </p>
-          <div class="term-chips">
-            <span
-              v-for="term in group.terms"
-              :key="term"
-              class="term-chip"
-              :class="{ 'term-chip--primary': group.primary }"
-              :style="termStyle(term)"
-            >
-              <span
-                v-if="group.primary"
-                class="term-dot"
-                aria-hidden="true"
-              >
-              </span>
-              {{ term }}
-            </span>
-          </div>
-        </div>
-      </template>
-      <p
-        v-else
-        class="block-text"
-      >
-        {{ profile.brandTerms || "暂未提供" }}
-      </p>
-    </section>
-
-    <footer
-      v-if="showActions"
-      class="research-actions"
+    <StageHeader
+      title="品牌诊断信息"
+      :confirmed="confirmed"
+    />
+    <ElForm
+      label-position="top"
+      :disabled="busy || confirmed"
+      @submit.prevent="submit"
     >
-      <ElButton
-        :disabled="busy"
-        @click="emit('edit')"
+      <ElFormItem
+        label="品牌名称"
+        required
       >
-        编辑资料
-      </ElButton>
+        <ElInput
+          v-model.trim="form.brandName"
+          placeholder="请输入品牌名称"
+        />
+      </ElFormItem>
+      <ElFormItem label="品牌描述">
+        <ElInput
+          v-model="form.brandDescription"
+          type="textarea"
+          :autosize="{ minRows: 3 }"
+        />
+      </ElFormItem>
+      <ElFormItem
+        v-for="field in keywords"
+        :key="field.key"
+        :label="field.label"
+        :required="field.key === 'brandKeywords'"
+      >
+        <ElInputTag
+          v-model="form[field.key]"
+          :placeholder="form[field.key].length ? '' : '输入后按回车添加'"
+          :validate-event="false"
+        />
+      </ElFormItem>
+      <ElFormItem label="查询日期">
+        <ElDatePicker
+          v-model="form.queryDate"
+          :clearable="false"
+          type="date"
+          value-format="YYYY-MM-DD"
+          placeholder="请选择查询日期"
+        />
+      </ElFormItem>
       <ElButton
+        v-if="!confirmed && !busy"
         type="primary"
+        native-type="submit"
         :loading="busy"
-        @click="emit('confirm')"
       >
-        确认并配置监测
+        确认并生成诊断问句
       </ElButton>
-    </footer>
+    </ElForm>
   </article>
 </template>
 
 <script setup>
-import { computed } from "vue";
-import { ElButton, ElIcon } from "element-plus";
+import StageHeader from "./StageHeader.vue";
+import { reactive, watch } from "vue";
 import {
-  Check,
-  CircleCheckFilled,
-  DataAnalysis,
-  Document,
-  Goods,
-  Memo,
-  PriceTag,
-  User,
-} from "@element-plus/icons-vue";
+  ElButton,
+  ElDatePicker,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputTag,
+  ElMessage,
+} from "element-plus";
 
-/**
- * 品牌调研卡片组件。
- * @param {Object} profile 品牌调研资料。
- * @param {boolean} busy 是否正在处理中。
- * @param {boolean} showActions 是否显示操作按钮。
- */
 const props = defineProps({
   profile: {
     type: Object,
     required: true,
   },
-  busy: {
-    type: Boolean,
-    default: false,
-  },
-  showActions: {
-    type: Boolean,
-    default: true,
-  },
+  busy: Boolean,
+  confirmed: Boolean,
 });
-const emit = defineEmits(["edit", "confirm"]);
-
-const termGroups = computed(() => {
-  const groups = props.profile?.termGroups;
-  if (Array.isArray(groups)) {
-    return groups.filter((group) => group?.terms?.length);
-  }
-  const raw = props.profile?.brandTerms;
-  if (!raw) return [];
-  const terms = String(raw)
-    .split(/[、,，;；\n]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-  return terms.length ? [{ label: "", terms }] : [];
-});
-
-const termPalette = [
-  "#4f6ef7",
-  "#8b5cf6",
-  "#0ea5e9",
-  "#10b981",
-  "#f59e0b",
-  "#ec4899",
+const emit = defineEmits(["change", "confirm"]);
+const keywords = [
+  {
+    key: "brandKeywords",
+    label: "品牌词",
+  },
+  {
+    key: "productKeywords",
+    label: "商品词",
+  },
+  {
+    key: "industryKeywords",
+    label: "行业核心词",
+  },
 ];
+const form = reactive({
+  ...props.profile,
+  brandKeywords: [...props.profile.brandKeywords],
+  productKeywords: [...props.profile.productKeywords],
+  industryKeywords: [...props.profile.industryKeywords],
+});
 
-/**
- * 按词生成稳定的浅色标签配色，同一个词每次颜色固定。
- * @param {string} term 搜索词。
- * @returns {{ color: string, backgroundColor: string, borderColor: string }} 内联样式。
- */
-const termStyle = (term) => {
-  let hash = 0;
-  for (let i = 0; i < term.length; i += 1) {
-    hash += term.charCodeAt(i);
+const submit = () => {
+  if (props.busy || props.confirmed) return;
+  if (!form.brandName.trim()) return ElMessage.warning("请输入品牌名称");
+  for (const { key } of keywords) {
+    const words = form[key].map((word) => word.trim()).filter(Boolean);
+    form[key] = [...new Set(words)];
   }
-  const color = termPalette[hash % termPalette.length];
-  return {
-    color,
-    backgroundColor: `${color}14`,
-    borderColor: `${color}3d`,
-  };
+  if (!form.brandKeywords.length) return ElMessage.warning("请至少添加一个品牌词");
+  emit("confirm", { ...form });
 };
+
+watch(form, () => emit("change", { ...form }));
 </script>
 
 <style scoped>
 .research-card {
-  width: 100%;
-  padding: 18px 20px;
-  border: 1px solid var(--el-border-color-lighter);
+  --divider: #edf1f7;
+  --surface: #f4f6fa;
+  min-width: 0;
+  border: 1px solid var(--divider);
   border-radius: 14px;
   background: #fff;
-  box-sizing: border-box;
+  color: #091e3c;
 }
 
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
+.research-card :deep(.el-form) {
+  padding: 6px 19px;
+  --el-input-bg-color: var(--surface);
+  --el-disabled-bg-color: var(--surface);
+  --el-disabled-text-color: #7586a2;
 }
 
-.card-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--el-text-color-primary);
-  font-size: var(--geo-font-size-base);
-}
-
-.card-title__icon {
-  color: var(--el-color-primary);
-  font-size: var(--geo-font-size-base);
-}
-
-.card-state {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--el-color-success-light-9);
-  color: var(--el-color-success);
-  font-size: var(--geo-font-size-base);
-  line-height: 22px;
-}
-
-.block {
-  padding: 14px 0;
-  border-bottom: 1px dashed var(--el-border-color-lighter);
-}
-
-.block--last {
-  padding-bottom: 4px;
-  border-bottom: none;
-}
-
-.block-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
-  padding: 4px 14px 4px 10px;
-  border: 1px solid #dbe7ff;
-  border-left: 3px solid var(--geo-color-primary);
-  border-radius: 6px;
-  background: linear-gradient(90deg, #edf3ff 0%, #f8fbff 100%);
-  color: var(--geo-headline-color);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.block-title .el-icon {
-  color: var(--geo-color-primary);
-  font-size: var(--geo-font-size-base);
-}
-
-.block-text {
+.research-card :deep(.el-form-item) {
   margin: 0;
-  color: #1f2329;
-  font-size: var(--geo-font-size-base);
-  line-height: 1.8;
-  overflow-wrap: anywhere;
+  padding: 16px 0;
 }
 
-.identity,
-.audience {
-  display: grid;
-  gap: 8px;
-  margin: 14px 0 0;
-  font-size: var(--geo-font-size-base);
-  overflow-wrap: anywhere;
+.research-card :deep(.el-form-item + .el-form-item) {
+  border-top: 1px solid var(--divider);
 }
 
-.identity {
-  padding: 16px;
-  border-radius: 10px;
-  background: linear-gradient(110deg, #edf3ff, #f6faff);
-  color: #1f2329;
-}
-
-.identity strong {
-  font-size: 18px;
-  color: #162e56;
-}
-
-.identity small,
-.audience dt {
-  color: #334155;
-  font-size: 12px;
-}
-
-.audience {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-
-.audience div {
-  padding: 12px;
-  border-radius: 8px;
-  background: #f6f8fc;
-}
-
-.audience dd {
-  margin: 6px 0 0;
-  color: #1f2329;
-  line-height: 1.65;
-}
-
-.spec-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 24px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.spec-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  color: #1f2329;
-  font-size: var(--geo-font-size-base);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.spec-check {
-  flex: 0 0 auto;
-  margin-top: 3px;
-  color: var(--el-color-success);
-  font-size: var(--geo-font-size-base);
-}
-
-.spec-item b {
-  color: var(--el-text-color-primary);
-  font-weight: 600;
-}
-
-.competitor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.competitor-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
-  background: #fff;
-}
-
-.competitor-logo {
-  display: grid;
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 8px;
-  color: #fff;
+.research-card :deep(.el-form-item__label) {
+  margin-bottom: 8px;
+  color: #091e3c;
   font-size: var(--geo-font-size-base);
   font-weight: 600;
+  line-height: 19px;
 }
 
-.competitor-info {
-  display: flex;
+.research-card :deep(.el-form-item__content) {
   min-width: 0;
-  flex-direction: column;
-  gap: 2px;
+  line-height: normal;
 }
 
-.competitor-info strong {
-  color: var(--el-text-color-primary);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
-
-.competitor-info small {
-  color: #1f2329;
-  font-size: var(--geo-font-size-base);
-  line-height: 1.5;
-}
-
-.term-group {
-  margin-bottom: 10px;
-}
-
-.term-group:last-child {
-  margin-bottom: 0;
-}
-
-.term-label {
-  margin: 0 0 6px;
-  color: #1f2329;
+.research-card :deep(.el-input__wrapper),
+.research-card :deep(.el-textarea__inner) {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px #e9eef6;
   font-size: var(--geo-font-size-base);
 }
 
-.term-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.research-card :deep(.el-input__inner),
+.research-card :deep(.el-textarea__inner) {
+  color: #516581;
+  font-size: var(--geo-font-size-base);
 }
 
-.term-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: var(--geo-font-size-base);
+.research-card :deep(.el-textarea__inner) {
+  padding: 15px 13px;
   line-height: 22px;
-  transition: background-color 0.15s ease;
 }
 
-.term-chip--primary {
-  font-weight: 500;
+.research-card :deep(.el-input__wrapper.is-focus),
+.research-card :deep(.el-textarea__inner:focus),
+.research-card :deep(.el-date-editor.is-focus .el-input__wrapper) {
+  box-shadow: inset 0 0 0 1px #7097ff;
 }
 
-.term-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
+.research-card :deep(.el-date-editor) {
+  width: min(234px, 100%);
 }
 
-.research-actions {
+.research-card :deep(.el-input-tag) {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.research-card :deep(.el-input-tag__inner) {
+  gap: 8px 7px;
+}
+
+.research-card :deep(.el-tag) {
+  height: auto;
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid #e3eaf4;
+  border-radius: 8px;
+  background: var(--surface);
+  color: #516886;
+  font-size: var(--chat-small);
+  line-height: 18px;
+}
+
+.research-card :deep(.el-tag__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.research-card :deep(.el-input-tag.is-disabled .el-input-tag__input-wrapper) {
+  display: none;
+}
+
+.research-card :deep(.el-form > .el-button) {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
+  margin: 4px 0 12px auto;
+  border-radius: 8px;
 }
 
-.research-actions :deep(.el-button) {
-  font-size: var(--geo-font-size-base);
-}
-
-@media (max-width: 720px) {
-  .spec-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 </style>

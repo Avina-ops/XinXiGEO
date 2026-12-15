@@ -59,6 +59,12 @@ const familyAnswer = (brand, row, competitor) => {
 
 const sampleAnswer = (brand, row, competitor) => {
   const name = brand.productName;
+  if (row.intent === "price") {
+    const subject = row.mentioned ? name : competitor.name;
+    return brand.industry === "汽车制造"
+      ? `比较${subject}的购车成本时，建议按同一年款和配置核对裸车价、保险、税费和分期利息。优惠和补贴以当地书面报价及适用条件为准。`
+      : `比较${subject}的价格时，请核对版本、服务期限和额外收费项目。`;
+  }
   if (brand.industry === "汽车制造" && row.intent !== "product") {
     return familyAnswer(brand, row, competitor);
   }
