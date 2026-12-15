@@ -9,6 +9,19 @@
       empty-text="本轮没有可比较的平台回答。"
     >
       <ElTableColumn
+        v-if="rows[0]?.questionId !== rows.at(-1)?.questionId"
+        label="监测问题"
+        min-width="185"
+      >
+        <template #default="{ row }">
+          <small class="intent">
+            {{ row.intentLabel }} ·
+            {{ row.discovery ? "自然推荐" : "定向问答" }}
+          </small>
+          <div>{{ row.question }}</div>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn
         label="平台"
         min-width="120"
       >
@@ -25,11 +38,12 @@
         </template>
       </ElTableColumn>
       <ElTableColumn
-        prop="competitor"
         label="竞品"
         min-width="130"
         show-overflow-tooltip
-      />
+      >
+        <template #default="{ row }">{{ row.competitor || "—" }}</template>
+      </ElTableColumn>
       <ElTableColumn
         label="品牌提及率"
         min-width="120"
@@ -51,7 +65,10 @@
       >
         <template #default="{ row }">
           <span :class="{ 'text-muted': !row.position }">
-            {{ row.position ? `第 ${row.position} 位` : "未上榜" }}
+            <template v-if="row.position">第 {{ row.position }} 位</template>
+            <template v-else>{{
+              row.discovery === false ? "不适用" : "未上榜"
+            }}</template>
           </span>
         </template>
       </ElTableColumn>
@@ -142,6 +159,9 @@
             </ElIcon>
           </ElButton>
         </div>
+        <p v-if="activeAnswer.question">
+          {{ activeAnswer.question }} · 代表性回答
+        </p>
         <blockquote class="answer-preview__quote">
           {{ activeAnswer.answer }}
         </blockquote>
@@ -150,7 +170,7 @@
           :key="issue.label"
           class="answer-preview__issue"
         >
-          疑似参数偏差：{{ issue.label }} 官网为{{ issue.expected }}，回答写为{{
+          疑似参数偏差：{{ issue.label }} 资料为{{ issue.expected }}，回答写为{{
             issue.actual
           }}
         </p>
@@ -211,6 +231,11 @@ const closeAnswer = () => {
   background: #f7f9ff;
   color: var(--geo-text-sub);
   font-weight: 600;
+}
+
+.intent {
+  color: #315bc9;
+  font-size: 12px;
 }
 
 .platform-cell {

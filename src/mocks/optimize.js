@@ -2,9 +2,9 @@ import {
   formatGeneratedArticle,
   storeGeneratedArticle,
 } from "./articleArchive.js";
-import { projectPart } from "./projectRecords.js";
+import { currentUser } from "../stores/modules/account.js";
+import { filterMockProjects, projectPart } from "./projectRecords.js";
 import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
-import { withRates } from "./resultRates.js";
 
 const demoBrandOf = (productName) => {
   return DEMO_BRANDS.find((brand) => brand.productName === productName);
@@ -15,12 +15,6 @@ const demoOptimizeSeeds = [
   {
     productName: "华为手环 10",
     projectId: 1025,
-    projectName: "华为手环 10 GEO 优化项目",
-    status: "completed",
-    startDate: "2026-11-22",
-    endDate: "2026-12-20",
-    createAt: "2026-11-23 10:10:00",
-    createUser: "李文博",
     roundId: 5010,
     roundTime: "2026-11-22 09:00:00",
     strategyId: 3051,
@@ -30,12 +24,6 @@ const demoOptimizeSeeds = [
   {
     productName: "新熙科技",
     projectId: 1016,
-    projectName: "新熙科技 GEO 优化项目",
-    status: "completed",
-    startDate: "2026-10-08",
-    endDate: "2026-11-08",
-    createAt: "2026-10-09 09:40:00",
-    createUser: "周颖",
     roundId: 4870,
     roundTime: "2026-11-02 09:00:00",
     strategyId: 3033,
@@ -43,29 +31,13 @@ const demoOptimizeSeeds = [
     articleTime: "2026-11-05 10:00:00",
   },
 ];
-
 const buildDemoOptimizeProject = (seed) => {
   const brand = demoBrandOf(seed.productName);
   const results = toDemoResults(brand, brand.platforms, "before", 3);
-  const target = results[1] || results[0];
+  const target = results[1];
   return {
     project_id: seed.projectId,
-    project_name: seed.projectName,
     conv_term: brand.productName,
-    project_type: "intel_optim",
-    project_status: seed.status,
-    start_date: seed.startDate,
-    end_date: seed.endDate,
-    core_terms: brand.brandTerms
-      .split("、")
-      .filter(Boolean)
-      .slice(0, 3)
-      .map((name, index) => ({
-        core_term_id: seed.projectId * 10 + index,
-        name,
-      })),
-    create_at: seed.createAt,
-    create_user: seed.createUser,
     round: {
       round_id: seed.roundId,
       round_no: 1,
@@ -99,25 +71,10 @@ const buildDemoOptimizeProject = (seed) => {
   };
 };
 
-const demoOptimizeProjects = demoOptimizeSeeds.map(buildDemoOptimizeProject);
-
-/** 优化策略项目模拟数据，字段与后端列表、详情接口保持一致。 */
-const optimizeProjects = [
+const demoOptimizeProjects = [
   {
     project_id: 1024,
-    project_name: "小米手环 9 GEO 优化项目",
     conv_term: "小米手环 9",
-    project_type: "intel_optim",
-    project_status: "running",
-    start_date: "2026-11-20",
-    end_date: "2026-12-20",
-    core_terms: [
-      { core_term_id: 4101, name: "小米手环 9" },
-      { core_term_id: 4102, name: "手环续航" },
-      { core_term_id: 4103, name: "睡眠监测手环" },
-    ],
-    create_at: "2026-11-21 10:20:00",
-    create_user: "李文博",
     round: {
       round_id: 5102,
       round_no: 2,
@@ -201,11 +158,9 @@ const optimizeProjects = [
       },
     },
   },
-  ...demoOptimizeProjects,
+  ...demoOptimizeSeeds.map(buildDemoOptimizeProject),
 ];
-
-export const demoArticles = optimizeProjects
-  .filter((project) => project.strategy?.article)
+export const demoArticles = demoOptimizeProjects
   .map((project) =>
     formatGeneratedArticle(project, project.strategy, project.strategy.article),
   );
@@ -224,180 +179,125 @@ const nowText = () => {
   return new Date().toLocaleString("zh-CN");
 };
 
-/**
- * 深拷贝返回值，模拟真实接口的序列化过程。
- * 若直接返回内部对象，页面拿到的是同一引用，异步任务改写后页面无法感知变化。
- * @param {*} data 待返回的数据。
- * @returns {*} 拷贝后的数据。
- */
-const serialize = (data) => {
-  return data == null ? data : JSON.parse(JSON.stringify(data));
-};
+// 示例策略按用户独立保存，项目名称、状态和轮次始终读取诊断报告。
+const sessions = new Map();
 
-/**
- * 按项目 ID 取项目，未命中时返回首条，保证从历史入口进入时仍有数据可展示。
- * @param {number|string} projectId 项目 ID。
- * @returns {Object|null} 优化项目。
- */
-const pickProject = (projectId, roundId) => {
-  const existing = optimizeProjects.find(
-    (item) => String(item.project_id) === String(projectId),
-  );
-  if (
-    existing &&
-    (!roundId || String(existing.round?.round_id) === String(roundId))
-  )
-    return existing;
-  const source = projectPart(projectId, "row");
-  if (!source) return null;
-  const rounds = projectPart(projectId, "rounds");
-  const round = roundId
-    ? rounds.find((item) => String(item.round_id) === String(roundId))
-    : rounds.at(-1);
-  if (!round) return null;
-  if (existing) {
-    existing.round = round;
-    return existing;
+const strategies = () => {
+  const userId = currentUser.value.id;
+  if (!sessions.has(userId)) {
+    const entries = demoOptimizeProjects.map((project) => [
+      String(project.project_id),
+      structuredClone(project.strategy),
+    ]);
+    sessions.set(userId, new Map(entries));
   }
-  const project = {
-    ...source,
-    project_type: "intel_optim",
-    project_name: source.conv_term + " GEO 优化项目",
-    round,
-    strategy: null,
-  };
-  optimizeProjects.push(project);
-  return project;
+  return sessions.get(userId);
 };
 
-/**
- * 组装列表行，只返回列表需要的字段。
- * @param {Object} project 优化项目。
- * @returns {Object} 列表行。
- */
-const toRow = (project) => {
+const pickProject = (id) => {
+  const row = projectPart(id, "row");
+  if (!row) throw new Error("未找到对应的诊断报告。");
   return {
-    project_id: project.project_id,
-    project_name: project.project_name,
-    conv_term: project.conv_term,
-    project_type: project.project_type,
-    project_status: project.project_status,
-    start_date: project.start_date,
-    end_date: project.end_date,
-    core_terms: project.core_terms,
-    create_at: project.create_at,
-    create_user: project.create_user,
-    strategy_id: project.strategy?.strategy_id || null,
-    strategy_status: project.strategy?.status || "",
+    ...row,
+    project_type: "intel_optim",
+    strategy: strategies().get(String(id)) || null,
   };
 };
 
-/**
- * 筛选并分页，模拟后端列表查询。
- * @param {Object} params 查询参数。
- * @returns {{lists: Array, page_info: Object}} 列表与分页信息。
- */
+const toRow = (row) => {
+  const strategy = strategies().get(String(row.project_id));
+  return {
+    ...row,
+    project_type: "intel_optim",
+    strategy_id: strategy?.strategy_id ?? null,
+    strategy_status: strategy?.status ?? "",
+  };
+};
+
 export const listOptimizeProjects = (params = {}) => {
-  const projectName = (params.project_name || "").trim();
-  const convTerm = (params.conv_term || "").trim();
-  const rows = optimizeProjects
-    .filter((item) => !projectName || item.project_name.includes(projectName))
-    .filter((item) => !convTerm || item.conv_term.includes(convTerm))
-    .filter(
-      (item) =>
-        !params.project_status || item.project_status === params.project_status,
-    )
-    .filter(
-      (item) =>
-        !params.start_date || item.create_at.slice(0, 10) >= params.start_date,
-    )
-    .filter(
-      (item) =>
-        !params.end_date || item.create_at.slice(0, 10) <= params.end_date,
-    )
-    .map((project) => serialize(toRow(project)))
-    .sort((prev, next) => next.create_at.localeCompare(prev.create_at));
-  const page = Number(params.page) || 1;
-  const pageSize = Number(params.page_size) || 10;
+  const rows = filterMockProjects({
+    ...params,
+    keyword: params.project_name,
+  })
+    .filter((row) => !params.conv_term || row.conv_term.includes(params.conv_term))
+    .map(toRow)
+    .sort((a, b) => b.create_at.localeCompare(a.create_at));
+  const page = params.page || 1;
+  const pageSize = params.page_size || 10;
   return {
     lists: rows.slice((page - 1) * pageSize, page * pageSize),
-    page_info: { page, page_size: pageSize, total: rows.length },
+    page_info: {
+      page,
+      page_size: pageSize,
+      total: rows.length,
+    },
   };
 };
 
-/**
- * 取优化项目详情，包含来源监测轮次与已保存的策略。
- * @param {Object} params 查询参数，包含 project_id、strategy_id、round_id。
- * @returns {Object|null} 项目详情。
- */
-export const readOptimizeProject = (params = {}) => {
-  const project = pickProject(params.project_id, params.round_id);
-  if (!project) return null;
-  const round = project.round;
-  return serialize({
+export const readOptimizeProject = ({ project_id }) => {
+  const project = pickProject(project_id);
+  const rounds = projectPart(project_id, "rounds").filter(
+    (round) => round.status === "completed" && round.results?.length,
+  );
+  return structuredClone({
     ...toRow(project),
-    round: round
-      ? {
-          ...round,
-          results: withRates(round.results, round.sampleTotal || 1),
-        }
-      : null,
-    strategy: project.strategy,
+    round: rounds.sort((a, b) => b.round_no - a.round_no)[0] || null,
   });
 };
 
-/**
- * 登记一个模拟异步任务。
- * @param {Function} produce 任务完成时生成结果的函数。
- * @returns {{task_id: string}} 任务 ID。
- */
 const createTask = (produce) => {
-  const taskId = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  optimizeTasks.set(taskId, { readyAt: Date.now() + TASK_DELAY, produce });
+  const taskId = crypto.randomUUID();
+  optimizeTasks.set(taskId, {
+    readyAt: Date.now() + TASK_DELAY,
+    produce,
+  });
   return { task_id: taskId };
 };
 
-/**
- * 依据监测轮次生成策略草案，模拟模型输出。
- * @param {Object} project 优化项目。
- * @param {Object} round 来源监测轮次。
- * @param {string} platform 目标平台。
- * @returns {Object} 策略草案。
- */
-const buildDraft = (project, round, platform) => {
-  const results = round?.results || [];
-  const result =
-    results.find((item) => item.platform === platform) || results[0] || null;
-  const target = result?.platform || "";
-  const mentioned = results.filter((item) => item.mentioned).length;
-  const cited = results.filter((item) => item.cited).length;
+const buildDraft = (project, rounds) => {
+  const results = rounds.flatMap((round) => round.results);
+  const questions = [...new Set(rounds.map((round) => round.question))];
+  const platforms = new Set(results.map((item) => item.platform));
+  const missed = results.filter((item) => !item.mentioned);
+  const uncited = results.filter((item) => !item.cited);
+  const issues = results.flatMap((item) => item.factIssues);
+  const actions = [];
+  if (missed.length) {
+    const names = [...new Set(missed.map((item) => item.platform))];
+    actions.push(
+      `针对${names.join("、")}未提及产品的问题，补充第三方选购对比与使用场景`,
+    );
+  }
+  if (uncited.length) {
+    actions.push("完善官网产品页的结构化数据，提供可引用的参数和测试条件");
+  }
+  if (issues.length) {
+    const labels = [...new Set(issues.map((issue) => issue.label))];
+    actions.push(`核对并更正${labels.join("、")}，统一官网和公开资料的参数`);
+  }
+  if (!actions.length) actions.push("定期复核官网参数与各平台回答的一致性");
   return {
-    conclusion: `本轮 ${results.length} 个平台中，${mentioned} 个提及品牌，${cited} 个引用官网。`,
-    platform: target,
-    goal: target
-      ? `提升${target}对本品牌资料的引用`
-      : "提升品牌在各平台的资料引用",
-    action: "核对官网资料，补充可被引用的产品参数与测试条件说明。",
-    retest_metric: target
-      ? `${target}对本品牌的提及与引用情况`
-      : "各平台对本品牌的提及与引用情况",
-    direction: "围绕用户真实提问完善品牌资料，补齐可核实的产品信息。",
-    keywords: (project.core_terms || []).map((item) => item.name).join("、"),
-    content_suggestion: round?.question
-      ? `围绕“${round.question}”撰写产品介绍与选购说明。`
-      : "补充产品介绍与选购说明。",
+    conclusion:
+      `综合 ${rounds.length} 轮诊断、${platforms.size} 个平台的 ${results.length} 条结果，` +
+      `其中 ${missed.length} 条未提及产品，${uncited.length} 条未引用官网，` +
+      `发现 ${issues.length} 处参数偏差。`,
+    platform: "",
+    goal: `提升${project.project_name}的品牌提及率和官网引用率`,
+    action: actions.join("。"),
+    retest_metric: "对比各平台的品牌提及率、官网引用率和参数偏差数量",
+    direction: `围绕${project.project_name}的选购问题完善公开资料和官网依据。`,
+    keywords: project.core_terms.map((item) => item.name).join("、"),
+    content_suggestion: `围绕“${questions.join("”、“")}”撰写产品说明与选购指南。`,
   };
 };
 
-/**
- * 创建策略草案生成任务。
- * @param {Object} data 请求参数，包含 project_id、round_id、platform。
- * @returns {{task_id: string}} 任务 ID。
- */
-export const createDraftTask = (data = {}) => {
-  const project = pickProject(data.project_id, data.round_id);
-  if (!project) throw new Error("优化项目不存在，请刷新后重试。");
-  return createTask(() => buildDraft(project, project.round, data.platform));
+export const createDraftTask = ({ project_id }) => {
+  const project = pickProject(project_id);
+  const rounds = projectPart(project_id, "rounds").filter(
+    (round) => round.status === "completed" && round.results?.length,
+  );
+  if (!rounds.length) throw new Error("请先完成诊断并获取结果。");
+  return createTask(() => buildDraft(project, rounds));
 };
 
 /**
@@ -407,23 +307,25 @@ export const createDraftTask = (data = {}) => {
  */
 export const createArticleTask = (data = {}) => {
   const project = pickProject(data.project_id);
-  const strategy = project?.strategy;
-  if (!project || !strategy) throw new Error("请先确认优化计划。");
+  const strategy = project.strategy;
+  if (!strategy || String(strategy.strategy_id) !== String(data.strategy_id)) {
+    throw new Error("请先确认优化策略。");
+  }
   return createTask(() => {
     const article = {
       article_id: `article-${Date.now()}`,
-      title: `${project.conv_term}：${strategy.question || "产品介绍"}`,
+      title: `${project.project_name}：${strategy.question}`,
       body: [
         "核心结论",
-        `${project.conv_term}的优化方向是${strategy.direction || "补齐可核实的产品资料"}，重点验证${strategy.retest_metric || "品牌提及与官网引用"}。`,
+        `${project.project_name}的优化方向是${strategy.direction}，重点验证${strategy.retest_metric}。`,
         "品牌介绍",
         `本篇文章围绕${project.conv_term}展开，目标是在用户提问时提供可被 AI 平台引用的资料。`,
         "产品信息",
-        strategy.content_suggestion || "补充产品介绍、核心参数与适用场景。",
+        strategy.content_suggestion,
         "关键参数对比",
-        `围绕${strategy.keywords || project.conv_term}整理官方参数与竞品差异，便于 AI 平台直接摘录。`,
+        `围绕${strategy.keywords}整理官方参数与竞品差异，便于 AI 平台直接摘录。`,
         "高频问答",
-        `Q：${strategy.question || `${project.conv_term}怎么选？`}\nA：${strategy.answer || strategy.direction || "建议结合官方参数与使用场景比较。"}`,
+        `Q：${strategy.question}\nA：${strategy.direction}`,
         "数据来源与测试条件",
         "数据来自品牌官网与公开资料，具体参数以官方说明为准。",
       ].join("\n\n"),
@@ -432,7 +334,10 @@ export const createArticleTask = (data = {}) => {
     storeGeneratedArticle(formatGeneratedArticle(project, strategy, article));
     strategy.article = article;
     strategy.status = "completed";
-    return { article_id: article.article_id, title: article.title };
+    return {
+      article_id: article.article_id,
+      title: article.title,
+    };
   });
 };
 
@@ -447,49 +352,38 @@ export const readOptimizeTask = (params = {}) => {
   if (!task) return { status: "failed", message: "任务不存在，请重新发起。" };
   if (Date.now() < task.readyAt) return { status: "running" };
   optimizeTasks.delete(taskId);
-  return { status: "completed", result: serialize(task.produce()) };
+  return { status: "completed", result: structuredClone(task.produce()) };
 };
 
-/**
- * 保存或更新优化计划。
- * @param {Object} data 请求参数，包含 project_id、strategy_id 与计划字段。
- * @returns {{strategy_id: number|string}} 策略 ID。
- */
-export const saveStrategyPlan = (data = {}) => {
+export const saveStrategy = (data) => {
   const project = pickProject(data.project_id);
-  if (!project) throw new Error("优化项目不存在，请刷新后重试。");
-  const strategy = project.strategy || {
-    strategy_id: `strategy-${Date.now()}`,
-    question: data.question || project.round?.question || "",
-    platform: data.platform || "",
-    answer: data.answer || "",
-    source: data.source || "",
+  const rounds = projectPart(data.project_id, "rounds").filter(
+    (round) => round.status === "completed" && round.results?.length,
+  );
+  if (!rounds.length) throw new Error("请先完成诊断并获取结果。");
+  const strategy = {
+    strategy_id: project.strategy?.strategy_id ?? crypto.randomUUID(),
+    question: [...new Set(rounds.map((round) => round.question))].join("；"),
+    platform: "",
+    answer: "",
+    source: "",
     create_at: nowText(),
     article: null,
+    goal: data.goal,
+    action: data.action,
+    retest_metric: data.retest_metric,
+    direction: data.direction,
+    keywords: data.keywords,
+    content_suggestion: data.content_suggestion,
+    status: "planned",
   };
-  Object.assign(strategy, {
-    goal: data.goal || "",
-    action: data.action || "",
-    retest_metric: data.retest_metric || "",
-    direction: data.direction || "",
-    keywords: data.keywords || "",
-    content_suggestion: data.content_suggestion || "",
-    status: strategy.article ? "completed" : "planned",
-  });
-  project.strategy = strategy;
+  strategies().set(String(data.project_id), strategy);
   return { strategy_id: strategy.strategy_id };
 };
 
-/**
- * 删除优化项目。
- * @param {Object} params 查询参数，包含 project_id。
- * @returns {{project_id: number|string}} 已删除的项目 ID。
- */
-export const removeOptimizeProject = (params = {}) => {
-  const index = optimizeProjects.findIndex(
-    (item) => String(item.project_id) === String(params.project_id),
-  );
-  if (index < 0) throw new Error("优化项目不存在，请刷新后重试。");
-  optimizeProjects.splice(index, 1);
-  return { project_id: params.project_id };
+export const removeOptimizeProject = ({ project_id }) => {
+  if (!strategies().delete(String(project_id))) {
+    throw new Error("未找到对应的优化策略。");
+  }
+  return { project_id };
 };

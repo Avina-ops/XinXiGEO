@@ -5,6 +5,9 @@ export const DEMO_BRANDS = [
   {
     productName: "小米手环 9",
     brandName: "小米",
+    audience: "首次购买手环的学生、通勤族和轻运动用户",
+    scenario: "通勤看消息、夜间记录睡眠、周末跑步",
+    demand: "预算 300 元以内，佩戴轻巧，出差一周不用带充电器",
     website: "https://www.mi.com/",
     industry: "智能穿戴",
     brandIntroduction:
@@ -132,6 +135,9 @@ export const DEMO_BRANDS = [
   {
     productName: "华为手环 10",
     brandName: "华为",
+    audience: "关注睡眠规律的上班族和日常健身人群",
+    scenario: "夜间佩戴、晨跑记录、查看每周运动趋势",
+    demand: "夜间佩戴舒适，睡眠趋势清晰，运动数据同步方便",
     website: "https://www.huawei.com/",
     industry: "智能穿戴",
     brandIntroduction:
@@ -257,6 +263,9 @@ export const DEMO_BRANDS = [
   {
     productName: "新熙科技",
     brandName: "新熙科技",
+    audience: "品牌市场负责人、增长团队和内容运营人员",
+    scenario: "新品上市前摸底、竞品追踪、投放后复测",
+    demand: "了解 AI 推荐了谁，定位内容缺口，验证优化前后变化",
     website: "https://www.xinxi-geo.com/",
     industry: "生成式引擎优化服务",
     brandIntroduction:
@@ -441,6 +450,9 @@ export const toDemoProfile = (brand, productName = brand.productName) => {
     brandName: brand.brandName,
     website: brand.website,
     industry: brand.industry,
+    audience: brand.audience,
+    scenario: brand.scenario,
+    demand: brand.demand,
     brandIntroduction: brand.brandIntroduction,
     productResearch: brand.productResearch,
     industryAndCompetitors: brand.industryAndCompetitors,

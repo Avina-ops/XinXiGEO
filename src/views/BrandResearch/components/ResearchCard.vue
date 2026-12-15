@@ -15,6 +15,14 @@
       </span>
     </header>
 
+    <div class="identity">
+      <strong>{{ profile.productName }}</strong>
+      <span>
+        {{ profile.brandName }} · {{ profile.industry || "行业待补充" }}
+      </span>
+      <span>官网 {{ profile.website || "待补充" }}</span>
+    </div>
+
     <section class="block">
       <h3 class="block-title">
         <ElIcon>
@@ -32,12 +40,13 @@
         </ElIcon>
         产品调研信息
       </h3>
+      <p class="block-text">{{ profile.productResearch || "暂未提供" }}</p>
       <ul
-        v-if="specs.length"
+        v-if="profile.productSpecs?.length"
         class="spec-grid"
       >
         <li
-          v-for="item in specs"
+          v-for="item in profile.productSpecs"
           :key="`${item.label}-${item.value}`"
           class="spec-item"
         >
@@ -49,12 +58,29 @@
           </span>
         </li>
       </ul>
-      <p
-        v-else
-        class="block-text"
-      >
-        {{ profile.productResearch || "暂未提供" }}
-      </p>
+    </section>
+
+    <section class="block">
+      <h3 class="block-title">
+        <ElIcon>
+          <User />
+        </ElIcon>
+        潜在客户与选购需求
+      </h3>
+      <dl class="audience">
+        <div>
+          <dt>目标人群</dt>
+          <dd>{{ profile.audience || "待补充" }}</dd>
+        </div>
+        <div>
+          <dt>使用场景</dt>
+          <dd>{{ profile.scenario || "待补充" }}</dd>
+        </div>
+        <div>
+          <dt>核心需求</dt>
+          <dd>{{ profile.demand || "待补充" }}</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="block">
@@ -68,11 +94,11 @@
         {{ profile.industryAndCompetitors || "暂未提供" }}
       </p>
       <ul
-        v-if="competitors.length"
+        v-if="profile.competitors?.length"
         class="competitor-grid"
       >
         <li
-          v-for="item in competitors"
+          v-for="item in profile.competitors"
           :key="item.name"
           class="competitor-item"
         >
@@ -168,6 +194,7 @@ import {
   Goods,
   Memo,
   PriceTag,
+  User,
 } from "@element-plus/icons-vue";
 
 /**
@@ -191,18 +218,6 @@ const props = defineProps({
   },
 });
 const emit = defineEmits(["edit", "confirm"]);
-
-const specs = computed(() => {
-  const list = props.profile?.productSpecs;
-  if (!Array.isArray(list)) return [];
-  return list.filter((item) => item?.label || item?.value);
-});
-
-const competitors = computed(() => {
-  const list = props.profile?.competitors;
-  if (!Array.isArray(list)) return [];
-  return list.filter((item) => item?.name);
-});
 
 const termGroups = computed(() => {
   const groups = props.profile?.termGroups;
@@ -324,11 +339,53 @@ const termStyle = (term) => {
   overflow-wrap: anywhere;
 }
 
+.identity,
+.audience {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: var(--geo-font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.identity {
+  padding: 16px;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #edf3ff, #f6faff);
+  color: #425778;
+}
+
+.identity strong {
+  font-size: 18px;
+  color: #162e56;
+}
+
+.identity small,
+.audience dt {
+  color: #586e93;
+  font-size: 12px;
+}
+
+.audience {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.audience div {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f6f8fc;
+}
+
+.audience dd {
+  margin: 6px 0 0;
+  line-height: 1.65;
+}
+
 .spec-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 24px;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }

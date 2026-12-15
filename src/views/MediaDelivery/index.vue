@@ -3,13 +3,6 @@
     <div class="header-container">
       <div class="header-brand">
         <h1 class="header-title">内容发布</h1>
-        <p class="header-desc">
-          {{
-            isDetail
-              ? "确认投放媒体，并查看文章在各 AI 平台的引用情况。"
-              : "查看审核通过的文章并创建投放，可按文章标题和投放状态筛选。"
-          }}
-        </p>
       </div>
       <div class="header-actions">
         <ElButton
@@ -62,12 +55,12 @@
           <ElFormItem>
             <ElButton
               type="primary"
-              :loading="listLoading"
+              :loading="articleList.loading"
               @click="handleSearch"
               >查询</ElButton
             >
             <ElButton
-              :disabled="listLoading"
+              :disabled="articleList.loading"
               @click="handleReset"
               >重置</ElButton
             >
@@ -75,29 +68,18 @@
         </ElForm>
       </div>
 
-      <p
-        v-if="listError"
-        class="error-bar"
-        role="alert"
-      >
-        <ElIcon>
-          <WarningFilled />
-        </ElIcon>
-        <span>{{ listError }}</span>
-        <ElButton
-          link
-          type="primary"
-          @click="loadArticles"
-          >重试</ElButton
-        >
-      </p>
+      <ErrorBar
+        v-if="articleList.error"
+        :message="articleList.error"
+        @retry="loadArticles"
+      />
 
       <div
-        v-loading="listLoading"
+        v-loading="articleList.loading"
         class="list-container"
       >
         <ElTable
-          :data="articles"
+          :data="articleList.lists"
           row-key="article_id"
           empty-text="暂无可投放文章，请先在内容生产中完成审核。"
         >
@@ -204,9 +186,9 @@
 
         <div class="pagination-wrapper">
           <ElPagination
-            v-model:current-page="pageInfo.page"
-            v-model:page-size="pageInfo.page_size"
-            :total="pageInfo.total"
+            v-model:current-page="articleList.page"
+            v-model:page-size="articleList.page_size"
+            :total="articleList.total"
             :page-sizes="[10, 20, 50]"
             background
             layout="total, sizes, prev, pager, next"
@@ -219,20 +201,12 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, onBeforeUnmount, reactive, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ElButton,
   ElForm,
   ElFormItem,
-  ElIcon,
   ElInput,
   ElOption,
   ElPagination,
@@ -241,7 +215,8 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Back, WarningFilled } from "@element-plus/icons-vue";
+import { Back } from "@element-plus/icons-vue";
+import ErrorBar from "../../components/ErrorBar.vue";
 import DeliveryDetail from "./components/DeliveryDetail.vue";
 import { getArticleList } from "../../apis/content.js";
 
@@ -292,11 +267,16 @@ const channelNames = (row) =>
 const route = useRoute();
 const router = useRouter();
 
-const articles = ref([]);
-const listLoading = ref(false);
-const listError = ref("");
+// 文章列表及分页状态
+const articleList = reactive({
+  lists: [],
+  loading: false,
+  error: "",
+  page: 1,
+  page_size: 10,
+  total: 0,
+});
 const filters = reactive({ keyword: "", stage: "" });
-const pageInfo = reactive({ page: 1, page_size: 10, total: 0 });
 /** 请求序号，连续查询时只有最后一次结果可以更新列表。 */
 let requestId = 0;
 
@@ -309,7 +289,7 @@ const isDetail = computed(() => Boolean(articleId.value));
  * @returns {number} 序号。
  */
 const serialNumber = (index) => {
-  return (pageInfo.page - 1) * pageInfo.page_size + index + 1;
+  return (articleList.page - 1) * articleList.page_size + index + 1;
 };
 
 /**
@@ -319,8 +299,8 @@ const serialNumber = (index) => {
 const buildParams = () => {
   const params = {
     delivery_only: true,
-    page: pageInfo.page,
-    page_size: pageInfo.page_size,
+    page: articleList.page,
+    page_size: articleList.page_size,
   };
   const keyword = filters.keyword.trim();
   if (keyword) params.keyword = keyword;
@@ -330,32 +310,25 @@ const buildParams = () => {
 
 /**
  * 查询可投放文章列表。
- * @returns {Promise<void>} 无返回值。
  */
 const loadArticles = () => {
-  requestId += 1;
-  const currentRequestId = requestId;
-  listLoading.value = true;
-  listError.value = "";
-  return getArticleList(buildParams())
-    .then((resData) => {
+  const currentRequestId = ++requestId;
+  articleList.loading = true;
+  articleList.error = "";
+  getArticleList(buildParams())
+    .then((response) => {
       if (currentRequestId !== requestId) return;
-      if (resData.code !== 200) {
-        listError.value = resData.message || "文章加载失败，请重试。";
-        return;
+      if (response.code === 200) {
+        articleList.lists = response.data.lists;
+        Object.assign(articleList, response.data.page_info);
       }
-      const { lists = [], page_info = {} } = resData.data || {};
-      articles.value = lists;
-      pageInfo.page = page_info.page || pageInfo.page;
-      pageInfo.page_size = page_info.page_size || pageInfo.page_size;
-      pageInfo.total = page_info.total ?? 0;
     })
     .catch(() => {
       if (currentRequestId === requestId)
-        listError.value = "文章加载失败，请重试。";
+        articleList.error = "文章加载失败，请重试。";
     })
     .finally(() => {
-      if (currentRequestId === requestId) listLoading.value = false;
+      if (currentRequestId === requestId) articleList.loading = false;
     });
 };
 
@@ -364,7 +337,7 @@ const loadArticles = () => {
  * @returns {void}
  */
 const handleSearch = () => {
-  pageInfo.page = 1;
+  articleList.page = 1;
   loadArticles();
 };
 
@@ -375,8 +348,7 @@ const handleSearch = () => {
 const handleReset = () => {
   filters.keyword = "";
   filters.stage = "";
-  pageInfo.page = 1;
-  loadArticles();
+  handleSearch();
 };
 
 /**
@@ -396,20 +368,17 @@ const backToList = () => {
   router.push({ path: "/media-delivery" });
 };
 
-onMounted(() => {
-  if (!isDetail.value) loadArticles();
-});
-
 onBeforeUnmount(() => {
   requestId += 1;
 });
 
 // 从详情返回列表时重新查询，避免展示过期数据。
 watch(
-  () => route.query.article,
+  articleId,
   (value) => {
     if (!value) loadArticles();
   },
+  { immediate: true },
 );
 </script>
 

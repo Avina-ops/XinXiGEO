@@ -12,6 +12,9 @@ export const researchProfile = (productName) => {
   return {
     productName: name,
     brandName: name,
+    audience: "正在比较同类产品或服务的潜在客户",
+    scenario: "首次选购、同类对比、购买前核实信息",
+    demand: "了解适用范围、价格与服务保障",
     brandIntroduction: `本次调研围绕“${name}”的产品定位与目标用户展开。`,
     productResearch: `选购“${name}”时可对比功能、使用场景和售后服务。具体参数待品牌方核实。`,
     industryAndCompetitors:

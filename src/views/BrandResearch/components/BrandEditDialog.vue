@@ -40,6 +40,15 @@
       <ElFormItem label="行业">
         <ElInput v-model="form.industry" />
       </ElFormItem>
+      <ElFormItem label="目标人群">
+        <ElInput v-model="form.audience" />
+      </ElFormItem>
+      <ElFormItem label="使用场景">
+        <ElInput v-model="form.scenario" />
+      </ElFormItem>
+      <ElFormItem label="核心需求">
+        <ElInput v-model="form.demand" />
+      </ElFormItem>
       <ElFormItem label="品牌简介">
         <ElInput
           v-model="form.brandIntroduction"
@@ -53,6 +62,13 @@
           type="textarea"
           :rows="2"
         />
+      </ElFormItem>
+      <ElFormItem
+        v-for="spec in form.productSpecs"
+        :key="spec.label"
+        :label="spec.label"
+      >
+        <ElInput v-model="spec.value" />
       </ElFormItem>
       <ElFormItem label="行业及竞品信息">
         <ElInput
@@ -105,6 +121,9 @@ const keys = [
   "brandName",
   "website",
   "industry",
+  "audience",
+  "scenario",
+  "demand",
   "brandIntroduction",
   "productResearch",
   "industryAndCompetitors",
@@ -119,14 +138,6 @@ const rules = {
   brandName: [{ required: true, message: "请填写品牌名称", trigger: "blur" }],
 };
 
-watch(localVisible, (visible) => {
-  if (!visible) return;
-  keys.forEach((key) => {
-    form[key] =
-      props.profile?.[key] ?? (key === "productName" ? props.productName : "");
-  });
-});
-
 const close = () => {
   localVisible.value = false;
 };
@@ -139,6 +150,15 @@ const submit = () => {
     close();
   });
 };
+
+watch(localVisible, (visible) => {
+  if (!visible) return;
+  form.productSpecs = props.profile.productSpecs?.map((spec) => ({ ...spec }));
+  keys.forEach((key) => {
+    form[key] =
+      props.profile?.[key] ?? (key === "productName" ? props.productName : "");
+  });
+});
 </script>
 
 <style scoped>

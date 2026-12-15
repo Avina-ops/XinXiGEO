@@ -1,15 +1,39 @@
 import { currentUser } from "../stores/modules/account.js";
 import { toQuestions } from "../utils/monitorConfig.js";
-import { readProjects } from "./brandMonitor.js";
+import { formatDate } from "../utils/dateFormat.js";
+import {
+  readProject,
+  readProjects,
+  removeStoredProject,
+  startRound,
+} from "./brandMonitor.js";
 import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
 import { withRates } from "./resultRates.js";
 
 /** 示例品牌的项目、资料与监测轮次配置。 */
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+const scheduledDate = formatDate(tomorrow, "YYYY-MM-DD");
+
 const demoSeedProjects = [
+  {
+    projectId: 1026,
+    productName: "新熙科技",
+    status: "pending",
+    startDate: scheduledDate,
+    endDate: scheduledDate,
+    createAt: formatDate(new Date(), "YYYY-MM-DD") + " 00:00:00",
+    createUser: "周颖",
+    rounds: [
+      {
+        id: 5121,
+        time: scheduledDate + " 00:00:00",
+      },
+    ],
+  },
   {
     projectId: 1025,
     productName: "华为手环 10",
-    projectName: "华为手环 10 健康监测项目",
     status: "completed",
     startDate: "2026-11-22",
     endDate: "2026-12-20",
@@ -29,7 +53,6 @@ const demoSeedProjects = [
   {
     projectId: 1016,
     productName: "新熙科技",
-    projectName: "新熙科技 GEO 可见度监测",
     status: "completed",
     startDate: "2026-10-08",
     endDate: "2026-11-08",
@@ -57,8 +80,8 @@ const buildDemoSeed = (seed) => {
   const coreTerms = brand.brandTerms.split("、").filter(Boolean).slice(0, 3);
   const row = {
     project_id: seed.projectId,
-    project_name: seed.projectName,
-    conv_term: brand.productName,
+    project_name: seed.productName,
+    conv_term: brand.brandName,
     project_type: "data_monitor",
     project_status: seed.status,
     start_date: seed.startDate,
@@ -102,14 +125,17 @@ const buildDemoSeed = (seed) => {
     round_time: round.time,
     question: brand.question,
     platforms: brand.platforms,
-    sampleTotal: 3,
-    status: "completed",
-    results: toDemoResults(
-      brand,
-      brand.platforms,
-      index === 0 ? "before" : "after",
-      2,
-    ),
+    sampleTotal: config.sample_count,
+    status: seed.status,
+    results:
+      seed.status === "completed"
+        ? toDemoResults(
+            brand,
+            brand.platforms,
+            index === 0 ? "before" : "after",
+            config.sample_count,
+          )
+        : [],
   }));
   return { row, profile, config, rounds };
 };
@@ -120,8 +146,8 @@ const demoSeeds = demoSeedProjects.map(buildDemoSeed);
 const mockProjectRows = [
   {
     project_id: 1024,
-    project_name: "小米手环 9 续航与功能监测",
-    conv_term: "小米手环 9",
+    project_name: "小米手环 9",
+    conv_term: "小米",
     project_type: "data_monitor",
     project_status: "running",
     start_date: "2026-11-20",
@@ -132,20 +158,6 @@ const mockProjectRows = [
       { core_term_id: 3002, name: "手环续航" },
       { core_term_id: 3003, name: "运动手环推荐" },
     ],
-    create_at: "2026-11-18 10:24:00",
-    create_user: "李文博",
-  },
-  ...demoSeeds.map((seed) => seed.row),
-];
-
-/** 项目详情模拟数据，按项目 ID 返回，字段与详情接口保持一致。 */
-const mockProjectDetails = [
-  {
-    project_id: 1024,
-    project_name: "小米手环 9 续航与功能监测",
-    conv_term: "小米手环 9",
-    project_type: "data_monitor",
-    project_status: "running",
     create_at: "2026-11-18 10:24:00",
     create_user: "李文博",
   },
@@ -214,7 +226,7 @@ const mockMonitorRounds = {
         demoBrandOf("小米手环 9"),
         ["DeepSeek", "豆包", "Kimi"],
         "after",
-        2,
+        3,
       ),
     },
     {
@@ -329,11 +341,11 @@ const mockMonitorRounds = {
     {
       round_id: 5120,
       round_no: 4,
-      round_time: "2026-12-11 09:00:00",
+      round_time: formatDate(new Date(), "YYYY-MM-DD HH:mm:ss"),
       question: "小米手环 9 的续航和睡眠监测表现怎么样？",
       platforms: ["DeepSeek", "豆包", "Kimi"],
       sampleTotal: 3,
-      status: "pending",
+      status: "running",
       results: [],
     },
   ],
@@ -342,30 +354,28 @@ const mockMonitorRounds = {
   ),
 };
 
-/** 未匹配到项目时使用的模拟项目 ID，保证各接口回显同一项目。 */
+/** 将用户保存的监测项目映射为报告接口字段。 */
 const storedRecord = (project, user) => {
-  const brand = project.brand || {};
-  const config = project.monitor || {};
-  const rounds = (project.rounds || []).map((round, index) => ({
+  const { brand, monitor: config } = project;
+  const rounds = project.rounds.map((round, index) => ({
     round_id: round.id,
     round_no: index + 1,
     round_time: round.time,
     question: round.question,
-    platforms: round.platforms || config.platforms,
+    platforms: round.platforms,
     sampleTotal: round.sampleTotal,
-    results: withRates(round.results, round.sampleTotal || 1),
+    results: round.results,
     status: round.pending
       ? "pending"
       : round.status === "monitoring"
         ? "running"
         : "completed",
   }));
-  const product = brand.productName || brand.brandName || "品牌项目";
   return {
     row: {
       project_id: project.id,
-      project_name: product + "监控",
-      conv_term: product,
+      project_name: brand.productName,
+      conv_term: brand.brandName,
       project_type: "data_monitor",
       project_status: rounds.at(-1)?.status || "draft",
       start_date: config.startDate,
@@ -375,14 +385,15 @@ const storedRecord = (project, user) => {
         .split(/[、，,]/)
         .filter(Boolean)
         .map((name) => ({ core_term_id: name, name })),
-      create_at: (project.rounds?.[0]?.recordedAt || "")
-        .replace("T", " ")
-        .slice(0, 19),
-      create_user: user?.phone || user?.username || "",
+      create_at: formatDate(
+        new Date(project.rounds[0].recordedAt),
+        "YYYY-MM-DD HH:mm:ss",
+      ),
+      create_user: user.username,
     },
     profile: {
       brand_name: brand.brandName,
-      product_name: product,
+      product_name: brand.productName,
       website: brand.website,
       brand_introduction: brand.brandIntroduction,
       product_research: brand.productResearch,
@@ -412,27 +423,108 @@ const storedRecords = () => {
     : [];
 };
 
-export const projectPart = (id, part) => {
-  const saved = storedRecords().find(
-    (record) => String(record.row.project_id) === String(id),
-  );
-  if (saved) return saved[part];
-  if (part === "row")
-    return (
-      mockProjectDetails.find((row) => String(row.project_id) === String(id)) ||
-      null
+// 内置示例按用户保存在当前页面内存中，刷新后恢复。
+const demoSessions = new Map();
+
+const demoRecords = () => {
+  const userId = currentUser.value?.id;
+  if (!demoSessions.has(userId)) {
+    const records = mockProjectRows.map((row) => {
+      const id = row.project_id;
+      return structuredClone({
+        row,
+        profile: mockBrandProfiles[id],
+        config: mockMonitorConfigs[id],
+        rounds: mockMonitorRounds[id].map((round) => ({
+          ...round,
+          results: withRates(round.results, round.sampleTotal),
+        })),
+        readyAt: row.project_status === "running" ? Date.now() + 30000 : 0,
+      });
+    });
+    demoSessions.set(userId, records);
+  }
+  const records = demoSessions.get(userId);
+  for (const record of records) {
+    if (!record.readyAt || record.readyAt > Date.now()) continue;
+    const round = record.rounds.find((item) => item.status === "running");
+    round.results = toDemoResults(
+      demoBrandOf(record.profile.product_name),
+      round.platforms,
+      "after",
+      round.sampleTotal,
     );
-  if (part === "profile") return mockBrandProfiles[id] || null;
-  if (part === "config") return mockMonitorConfigs[id] || null;
-  return mockMonitorRounds[id] || [];
+    round.status = "completed";
+    record.row.project_status = "completed";
+    record.readyAt = 0;
+  }
+  return records;
+};
+
+const findDemo = (id) =>
+  demoRecords().find((record) => String(record.row.project_id) === String(id));
+
+export const projectPart = (id, part) => {
+  const demo = findDemo(id);
+  if (demo) return structuredClone(demo[part]);
+  const user = currentUser.value;
+  const project = user && readProject(user.id, id);
+  if (!project) return part === "rounds" ? [] : null;
+  return storedRecord(project, user)[part];
+};
+
+export const readMonitorProject = ({ userId, projectId }) => {
+  const demo = findDemo(projectId);
+  if (!demo) {
+    const project = readProject(userId, projectId);
+    if (!project) throw new Error("未找到监测项目，请返回列表刷新。");
+    return project;
+  }
+  return {
+    id: demo.row.project_id,
+    brand: demoBrandOf(demo.profile.product_name),
+    monitor: {
+      questions: demo.config.questions,
+      platforms: demo.config.platforms,
+      sampleCount: demo.config.sample_count,
+    },
+    events: [],
+  };
+};
+
+export const startMonitorRound = (data) => {
+  const demo = findDemo(data.projectId);
+  if (!demo) return startRound(data.userId, data);
+  if (demo.row.project_status !== "completed") {
+    throw new Error("当前诊断尚未结束。");
+  }
+  demo.row.round_count++;
+  demo.row.project_status = "running";
+  demo.rounds.push({
+    round_id: data.roundId,
+    round_no: demo.row.round_count,
+    round_time: formatDate(new Date(), "YYYY-MM-DD HH:mm:ss"),
+    question: demo.config.questions[0].text,
+    platforms: demo.config.platforms,
+    sampleTotal: demo.config.sample_count,
+    status: "running",
+    results: [],
+  });
+  demo.readyAt = Date.now() + 6000;
+  return readMonitorProject(data);
+};
+
+export const removeProjectRecord = (id) => {
+  const demo = findDemo(id);
+  if (!demo) return removeStoredProject(currentUser.value.id, id);
+  const records = demoRecords();
+  records.splice(records.indexOf(demo), 1);
 };
 
 export const filterMockProjects = (params) => {
   const keyword = (params.keyword || "").trim();
-  return [
-    ...storedRecords().map((record) => record.row),
-    ...mockProjectRows,
-  ].filter((item) => {
+  const rows = [...storedRecords(), ...demoRecords()].map(({ row }) => row);
+  return rows.filter((item) => {
     const keywordMatched = !keyword || item.project_name.includes(keyword);
     const statusMatched =
       !params.project_status || item.project_status === params.project_status;

@@ -147,7 +147,7 @@ const makeReports = (before, after, strategy) => {
       summary: `共 ${results.length} 个平台参与，品牌提及率 ${rates.brandMentionRate ?? "—"}%，官网引用率 ${rates.officialCiteRate ?? "—"}%，作为本轮优化的对比基线。`,
     });
   }
-  if (strategy.completedAt || strategy.plan) {
+  if (strategy.completedAt) {
     reports.push({
       id: `${strategy.id}-exec`,
       label: "优化执行记录",
@@ -156,10 +156,7 @@ const makeReports = (before, after, strategy) => {
       question: strategy.question || before?.question || "",
       platformCount: 0,
       rates: { brandMentionRate: null, officialCiteRate: null },
-      summary:
-        strategy.plan?.action ||
-        strategy.action ||
-        "按已确认的优化计划更新品牌资料与内容。",
+      summary: strategy.action || "按已确认的优化策略更新品牌资料与内容。",
     });
   }
   if (after) {
@@ -297,7 +294,7 @@ const buildResult = (project, strategy) => {
       comparison.question ||
       project.monitor?.questions?.[0]?.text ||
       "暂无监控问题",
-    goal: strategy.goal || strategy.plan?.goal || "暂无优化目标",
+    goal: strategy.goal || "暂无优化目标",
     platform: strategy.platform || "",
     status: after ? "已复测" : "待复测",
     completedAt: strategy.completedAt || before?.recordedAt || "",

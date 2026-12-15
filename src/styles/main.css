@@ -327,6 +327,87 @@ body {
   background: var(--platform-color);
 }
 
+/* 详情页通用区块：元信息、分组卡片与字段 */
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
+}
+.detail-meta strong {
+  color: #1e293b;
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+}
+
+.detail-hint {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--el-text-color-secondary);
+  font-size: var(--geo-font-size-base);
+}
+
+.panel-card {
+  padding: 16px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: #fff;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--el-border-color-lighter);
+}
+.panel-head strong {
+  color: var(--el-text-color-primary);
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.panel-status {
+  flex: 0 0 auto;
+  color: var(--el-color-success);
+  font-size: var(--geo-font-size-base);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.field-label {
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
+  font-weight: 600;
+}
+.field-text {
+  margin: 0;
+  color: var(--el-text-color-regular);
+  font-size: var(--geo-font-size-base);
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.step-hint {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--el-fill-color-lighter);
+  color: var(--el-text-color-secondary);
+  font-size: var(--geo-font-size-base);
+}
+
 .sidebar-container {
   border-right: 1px solid #e8ebf2;
 }

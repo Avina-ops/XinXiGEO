@@ -6,13 +6,7 @@
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>内容生产</h1>
-        <p>
-          {{
-            selected
-              ? "优化计划执行后生成的文章草稿，可预览内容并回溯来源策略。"
-              : "查看优化项目执行计划后生成的文章草稿。"
-          }}
-        </p>
+        <p class="header-desc">优化策略执行后生成的文章草稿，可预览内容并回溯来源策略。</p>
       </div>
       <ElButton
         v-if="detailRequested"
@@ -26,23 +20,11 @@
       </ElButton>
     </header>
 
-    <p
+    <ErrorBar
       v-if="error"
-      class="error-bar"
-      role="alert"
-    >
-      <ElIcon>
-        <WarningFilled />
-      </ElIcon>
-      <span>{{ error }}</span>
-      <ElButton
-        link
-        type="primary"
-        @click="load"
-      >
-        重试
-      </ElButton>
-    </p>
+      :message="error"
+      @retry="load"
+    />
 
     <article
       v-if="selected"
@@ -433,7 +415,7 @@
           {{
             detailRequested
               ? "未找到文章，可能尚未生成完成。"
-              : "暂无文章，请先在优化策略中执行计划并生成文章。"
+              : "暂无文章，请先在优化策略中生成文章。"
           }}
         </p>
       </div>
@@ -442,7 +424,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, toRefs, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ElButton,
@@ -460,8 +442,8 @@ import {
   Files,
   OfficeBuilding,
   TrendCharts,
-  WarningFilled,
 } from "@element-plus/icons-vue";
+import ErrorBar from "../../components/ErrorBar.vue";
 import {
   getArticleList,
   getArticleDetail,
@@ -487,18 +469,39 @@ const CHECK_LABELS = { passed: "通过", failed: "待改进" };
 
 const router = useRouter();
 const route = useRoute();
-const articles = ref([]);
-const selected = ref(null);
-const citation = ref(null);
-const loading = ref(false);
-const error = ref("");
-const saving = ref(false);
-const reviewComment = ref("");
-const editing = ref(false);
-const savingEdit = ref(false);
-const editTitle = ref("");
-const editBlocks = ref([]);
-const pendingBlockTitle = ref("");
+
+// 文章列表与详情数据
+const articleState = reactive({
+  articles: [],
+  selected: null,
+  citation: null,
+  loading: false,
+  error: "",
+});
+const { articles, selected, citation, loading, error } = toRefs(articleState);
+
+// 审核操作状态
+const reviewState = reactive({
+  saving: false,
+  comment: "",
+});
+const { saving, comment: reviewComment } = toRefs(reviewState);
+
+// 正文编辑表单
+const editState = reactive({
+  editing: false,
+  saving: false,
+  title: "",
+  blocks: [],
+  pendingTitle: "",
+});
+const {
+  editing,
+  saving: savingEdit,
+  title: editTitle,
+  blocks: editBlocks,
+  pendingTitle: pendingBlockTitle,
+} = toRefs(editState);
 const articleBlocks = computed(() => parseArticle(selected.value?.body));
 /** 当前导出与自检使用的标题，编辑态取表单值。 */
 const activeTitle = computed(() =>
@@ -564,12 +567,6 @@ const detailRequested = computed(() =>
 );
 let requestId = 0;
 
-const dataOf = (response) => {
-  if (response.code !== 200)
-    throw new Error(response.message || "请求失败，请重试。");
-  return response.data;
-};
-
 const load = () => {
   const id = ++requestId;
   loading.value = true;
@@ -586,22 +583,26 @@ const load = () => {
   const request = detailRequested.value
     ? getArticleDetail(params)
     : getArticleList();
-  return request
-    .then(dataOf)
-    .then((data) => {
-      if (id !== requestId) return;
+  return request.then((response) => {
+    if (id !== requestId) return;
+    if (response.code === 200) {
+      const data = response.data;
       if (!detailRequested.value) {
         articles.value = data.lists;
         return;
       }
       selected.value = data;
-      if (data)
-        return getArticleCitationStats({ article_id: data.article_id })
-          .then(dataOf)
-          .then((stats) => {
-            if (id === requestId) citation.value = stats;
-          });
-    })
+      if (data) {
+        return getArticleCitationStats({ article_id: data.article_id }).then(
+          (statsResponse) => {
+            if (id === requestId && statsResponse.code === 200) {
+              citation.value = statsResponse.data;
+            }
+          },
+        );
+      }
+    }
+  })
     .catch((cause) => {
       if (id === requestId)
         error.value = cause.message || "文章读取失败，请重试。";
@@ -615,17 +616,18 @@ const review = (decision) => {
   if (saving.value || !selected.value) return;
   const id = requestId;
   saving.value = true;
-  return reviewArticle({
+  reviewArticle({
     article_id: selected.value.article_id,
     decision,
     comment: reviewComment.value,
   })
-    .then(dataOf)
-    .then((article) => {
+    .then((response) => {
       if (id !== requestId) return;
-      selected.value = article;
-      reviewComment.value = "";
-      ElMessage.success(article.status);
+      if (response.code === 200) {
+        selected.value = response.data;
+        reviewComment.value = "";
+        ElMessage.success(response.data.status);
+      }
     })
     .catch((cause) => {
       if (id === requestId)
@@ -635,18 +637,6 @@ const review = (decision) => {
       saving.value = false;
     });
 };
-
-watch(
-  () => route.fullPath,
-  () => {
-    reviewComment.value = "";
-    load();
-  },
-  { immediate: true },
-);
-onBeforeUnmount(() => {
-  requestId++;
-});
 
 /**
  * 计算引用条形图宽度，按当前最高引用次数等比缩放。
@@ -694,14 +684,14 @@ const appendBlock = (title) => {
 
 /**
  * 保存标题与正文，保存成功后文章回到草稿状态并重新进入审核。
- * @returns {Promise<void>} 无返回值。
+ * @returns {void}
  */
 const saveEdit = () => {
-  if (savingEdit.value || !selected.value) return Promise.resolve();
+  if (savingEdit.value || !selected.value) return;
   const title = editTitle.value.trim();
   if (!title) {
     ElMessage.warning("请填写文章标题。");
-    return Promise.resolve();
+    return;
   }
   const blocks = editBlocks.value
     .map((block) => ({
@@ -711,23 +701,24 @@ const saveEdit = () => {
     .filter((block) => block.title || block.text);
   if (!blocks.some((block) => block.text)) {
     ElMessage.warning("正文不能为空。");
-    return Promise.resolve();
+    return;
   }
   const id = requestId;
   savingEdit.value = true;
-  return updateArticle({
+  updateArticle({
     article_id: selected.value.article_id,
     title,
     body: serializeArticle(blocks),
   })
-    .then(dataOf)
-    .then((article) => {
+    .then((response) => {
       if (id !== requestId) return;
-      selected.value = { ...selected.value, ...article };
-      reviewComment.value = "";
-      editing.value = false;
-      pendingBlockTitle.value = "";
-      ElMessage.success("已保存，请重新提交审核。");
+      if (response.code === 200) {
+        selected.value = { ...selected.value, ...response.data };
+        reviewComment.value = "";
+        editing.value = false;
+        pendingBlockTitle.value = "";
+        ElMessage.success("已保存，请重新提交审核。");
+      }
     })
     .catch((cause) => {
       if (id === requestId)
@@ -798,7 +789,7 @@ const openArticle = (item) => {
 };
 
 /**
- * 跳转回文章对应的优化计划详情。
+ * 跳转回文章对应的优化策略详情。
  * @returns {void}
  */
 const openStrategy = () => {
@@ -810,6 +801,19 @@ const openStrategy = () => {
     },
   });
 };
+
+onBeforeUnmount(() => {
+  requestId++;
+});
+
+watch(
+  () => route.fullPath,
+  () => {
+    reviewComment.value = "";
+    load();
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
@@ -860,19 +864,6 @@ const openStrategy = () => {
 
 .ghost-btn :deep(.el-icon + span) {
   margin-left: 5px;
-}
-
-.error-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--el-color-danger-light-7);
-  border-radius: 10px;
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-  font-size: var(--geo-font-size-base);
 }
 
 .panel-card {

@@ -7,7 +7,7 @@ const POLL_INTERVAL = 1000;
 /**
  * 轮询异步任务状态，直到任务完成或失败。
  * 组件卸载时停止轮询，避免离开页面后仍继续请求。
- * @returns {{polling: import("vue").Ref<boolean>, run: Function, stop: Function}} 轮询状态与控制方法。
+ * @returns {{polling: import("vue").Ref<boolean>, run: Function}} 轮询状态与控制方法。
  */
 const useTaskPolling = () => {
   const polling = ref(false);
@@ -38,11 +38,9 @@ const useTaskPolling = () => {
         getOptimizeTaskStatus({ task_id: taskId })
           .then((resData) => {
             if (disposed || current !== sequence) return;
-            const data = resData.data || {};
-            if (resData.code !== 200 || data.status === "failed") {
-              stop();
-              reject(new Error(data.message || "任务执行失败，请重试。"));
-              return;
+            const data = resData.data;
+            if (data.status === "failed") {
+              throw new Error(data.message || "任务执行失败，请重试。");
             }
             if (data.status === "completed") {
               stop();
@@ -67,7 +65,7 @@ const useTaskPolling = () => {
     stop();
   });
 
-  return { polling, run, stop };
+  return { polling, run };
 };
 
 export default useTaskPolling;

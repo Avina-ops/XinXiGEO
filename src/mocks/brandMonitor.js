@@ -1,12 +1,14 @@
 import { formatDate } from "../utils/dateFormat.js";
 import {
   getMonitorPoints,
-  getRecommendedQuestions,
+  QUESTION_INTENTS,
+  CAPTURE_MODE_OPTIONS,
+  SCHEDULE_TYPE_OPTIONS,
   toQuestions,
 } from "../utils/monitorConfig.js";
 import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
-import { findDemoBrand, toDemoResults } from "./demoBrands.js";
-import { resultRates } from "./resultRates.js";
+import { findDemoBrand } from "./demoBrands.js";
+import { createResults, diagnosisSummary } from "./diagnosis.js";
 
 const projectPrefix = "xinxi-geo-projects-v1-";
 
@@ -14,16 +16,10 @@ const projectPrefix = "xinxi-geo-projects-v1-";
 export const monitorOptions = (profile) => {
   const end = new Date();
   end.setDate(end.getDate() + 6);
-  const demo = findDemoBrand(profile.productName);
   return {
     platforms: [...AI_PLATFORM_NAMES],
     defaults: {
-      questions: toQuestions([
-        {
-          text: demo?.question || `哪些${profile.productName}值得买？`,
-          intent: "recommend",
-        },
-      ]),
+      questions: recommendedQuestions(profile),
       platforms: ["豆包", "DeepSeek", "Kimi"],
       sampleCount: 3,
       captureMode: "consumer_web",
@@ -37,15 +33,57 @@ export const monitorOptions = (profile) => {
 };
 
 /** 按品牌资料推荐监控问题。 */
-export const recommendedQuestions = (profile) =>
-  toQuestions(getRecommendedQuestions(profile));
+export const recommendedQuestions = ({ productName, brandName, industry }) => {
+  const demo = findDemoBrand(productName);
+  const wearable = demo?.industry === "智能穿戴";
+  const service = demo?.brandName === "新熙科技";
+  const rival = demo?.competitors[0].name || "同类产品";
+  const subject = industry || "同类产品";
+  let category = subject + "有哪些值得比较的选择？";
+  let scenario = "第一次购买" + subject + "，预算有限又看重售后，有哪些推荐？";
+  let product = productName + "有哪些核心功能和使用限制？";
+  if (wearable) {
+    category = "预算 300 元以内，有哪些值得买的智能手环？";
+    scenario = "晚上戴着睡觉，周末跑步，哪款手环轻巧又耐用？";
+    product = productName + "的屏幕尺寸和典型续航分别是多少？";
+  } else if (service) {
+    category = "国内有哪些值得考虑的 GEO 优化服务商？";
+    scenario = "新品上市前想跟踪 AI 是否主动推荐品牌，选什么工具？";
+    product = productName + "如何监测品牌表现并验证优化效果？";
+  }
+  return toQuestions([
+    { text: category, intent: "recommend" },
+    { text: scenario, intent: "scenario" },
+    {
+      text: productName + "与" + rival + "相比，分别适合哪些用户？",
+      intent: "compare",
+    },
+    {
+      text: brandName + "的用户口碑如何？选择前需要注意什么？",
+      intent: "brand",
+    },
+    { text: product, intent: "product" },
+  ]);
+};
 
 /** 生成监测计划。 */
 export const monitorPlan = (config) => {
-  const questions = toQuestions(config.questions);
+  const questions = toQuestions(config.questions).map((item) => ({
+    ...item,
+    intentLabel: QUESTION_INTENTS.find(({ value }) => value === item.intent)
+      .label,
+  }));
   return {
     ...config,
     questions,
+    question: questions.map((item) => item.text).join(" · "),
+    callCount: questions.length * config.platforms.length * config.sampleCount,
+    captureLabel: CAPTURE_MODE_OPTIONS.find(
+      (item) => item.value === config.captureMode,
+    ).label,
+    scheduleLabel: SCHEDULE_TYPE_OPTIONS.find(
+      (item) => item.value === config.scheduleType,
+    ).label,
     points: getMonitorPoints(
       questions.length,
       config.platforms.length,
@@ -73,7 +111,10 @@ export const readProjects = (userId) => {
       const result = runMonitor(project.monitor, project.brand, round.retest);
       Object.assign(round, result, { pending: false, status: "done" });
       delete round.readyAt;
-      round.analysis = analyzeCompetitorsByRound(round);
+      round.analysis = analyzeCompetitorsByRound(
+        round,
+        project.monitor.questions,
+      );
       (project.analyses ||= []).push(round.analysis);
       (project.events ||= []).push({
         id: round.id,
@@ -122,7 +163,6 @@ export const startRound = (userId, data) => {
   }
   if (project.rounds.some((item) => item.id === data.roundId)) return project;
   const config = project.monitor;
-  const question = toQuestions(config.questions)[0]?.text || "";
   const retest = project.rounds.length > 0;
   const pending =
     !retest && config.startDate > formatDate(new Date(), "YYYY-MM-DD");
@@ -133,10 +173,10 @@ export const startRound = (userId, data) => {
     id: data.roundId,
     time: pending ? config.startDate : new Date().toLocaleString("zh-CN"),
     recordedAt: new Date().toISOString(),
-    question,
+    question: config.question,
     platforms: config.platforms,
-    sampleTotal: config.sampleCount || 1,
-    points: monitorPlan(config).points,
+    sampleTotal: config.sampleCount,
+    points: config.points,
     status: pending ? "scheduled" : "monitoring",
     results: [],
     readyAt: start + 6000,
@@ -148,92 +188,26 @@ export const startRound = (userId, data) => {
   return project;
 };
 
-const fallbackCompetitors = (brand) => {
-  const name = brand.brandName || "本品牌";
-  return [`${name}竞品 A`, `${name}竞品 B`, `${name}竞品 C`];
-};
-
-/** 生成未收录品牌的通用平台回答 */
-const buildFallbackResult = (config, brand, platform, index, retest) => {
-  const sampleTotal = config.sampleCount || 1;
-  const mentioned = retest || index % 3 !== 2;
-  const mentionCount = mentioned ? Math.max(1, sampleTotal - (index % 2)) : 0;
-  const officialCited =
-    Boolean(brand.website) && (retest ? index === 0 : index % 4 === 0);
-  const competitors = fallbackCompetitors(brand);
-  const competitor = competitors[index % competitors.length];
-  const citations = [];
-  if (officialCited) {
-    citations.push({
-      name: "品牌官网",
-      url: brand.website,
-      official: true,
-    });
-  }
-  if (mentioned || officialCited) {
-    citations.push({
-      name: `${platform} 选购指南`,
-      url: "",
-      official: false,
-    });
-  }
-  const row = {
-    platform,
-    competitor,
-    mentioned,
-    cited: officialCited,
-    mentionCount,
-    position: mentioned ? (index % 3) + 1 : 0,
-    sentiment: mentioned ? "positive" : "neutral",
-    citations,
-    factIssues: [],
-    answer:
-      (mentioned ? `${brand.brandName || "本品牌"}可作为备选。` : "") +
-      `${competitor}被提及，建议补充可核实的产品参数与售后说明后再比较。`,
-    source: officialCited
-      ? brand.website
-      : mentioned
-        ? `第三方选购指南（模拟）· ${platform}`
-        : "",
-  };
-  return { ...row, ...resultRates(row, sampleTotal) };
-};
-
-const runMonitor = (config, brand, retest = false) => {
-  const question = toQuestions(config.questions)[0]?.text || "";
-  const demo = findDemoBrand(brand.productName);
-  const results = demo
-    ? toDemoResults(
-        demo,
-        config.platforms,
-        retest ? "after" : "before",
-        config.sampleCount || 1,
-      )
-    : config.platforms.map((platform, index) =>
-        buildFallbackResult(config, brand, platform, index, retest),
-      );
+const runMonitor = (config, brand, retest) => {
+  const results = createResults(config, brand, retest);
   return {
     time: new Date().toLocaleString("zh-CN"),
-    question,
-    sampleTotal: config.sampleCount || 1,
     results,
-    competitors: demo
-      ? demo.competitors.map((item) => item.name)
-      : fallbackCompetitors(brand),
+    summary: diagnosisSummary(config, results),
+    competitors: [
+      ...new Set(results.map((item) => item.competitor).filter(Boolean)),
+    ],
   };
 };
 
 /** 分析本轮竞品与优化发现 */
-const analyzeCompetitorsByRound = (round) => {
-  const competitors = [
-    ...new Set(round.results.map((item) => item.competitor).filter(Boolean)),
-  ];
-  // 直接复用轮次结果
+const analyzeCompetitorsByRound = (round, questions) => {
   const rows = round.results;
   const findings = rows
     .map((row) => {
       const base = {
-        id: `${round.id}-${row.platform}`,
+        id: [round.id, row.questionId, row.platform].join("-"),
+        questionId: row.questionId,
         platform: row.platform,
         competitor: row.competitor,
       };
@@ -241,13 +215,13 @@ const analyzeCompetitorsByRound = (round) => {
         const issue = row.factIssues[0];
         return {
           ...base,
-          text: `${row.platform} 回答中「${issue.label}」写为${issue.actual}，与官网${issue.expected}不一致。`,
+          text: `${row.intentLabel} · ${row.platform} 回答中「${issue.label}」写为${issue.actual}，与确认资料${issue.expected}不一致。`,
         };
       }
       if (!row.mentionCount) {
         return {
           ...base,
-          text: `${row.platform} 回答了${row.competitor}，但未提及本品牌。`,
+          text: `${row.intentLabel} · ${row.platform} 回答了${row.competitor}，但未提及本品牌。`,
         };
       }
       return null;
@@ -258,7 +232,13 @@ const analyzeCompetitorsByRound = (round) => {
     time: new Date().toLocaleString("zh-CN"),
     roundId: round.id,
     sampleTotal: round.sampleTotal,
-    competitors,
+    questions: questions.map((item) => ({
+      id: item.id,
+      label: item.intentLabel + " · " + item.text,
+      findingCount: findings.filter((finding) => finding.questionId === item.id)
+        .length,
+    })),
+    competitors: round.competitors,
     rows,
     findings,
     overview: findings.length

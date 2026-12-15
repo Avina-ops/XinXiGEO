@@ -1,25 +1,19 @@
 <template>
+  <!-- 项目详情页 -->
   <section class="project-detail">
     <p
-      v-if="detailLoading"
+      v-if="detailLoading && !detail"
       class="detail-meta"
     >
-      正在加载项目信息…
+      正在加载诊断报告…
     </p>
-    <p
+    <!-- 项目详情错误提示 -->
+    <ErrorBar
       v-else-if="detailError"
-      class="error-bar"
-      role="alert"
-    >
-      <span>{{ detailError }}</span>
-      <ElButton
-        link
-        type="primary"
-        @click="loadDetail"
-      >
-        重试
-      </ElButton>
-    </p>
+      :message="detailError"
+      @retry="loadDetail"
+    />
+    <!-- 项目详情元数据 -->
     <p
       v-else-if="detail"
       class="detail-meta"
@@ -38,349 +32,264 @@
       <span>创建时间：{{ formatDateTime(detail.create_at) }}</span>
     </p>
 
-    <div class="chat-panel">
+    <!-- 项目详情诊断报告 -->
+    <div
+      v-if="detail && !detailError"
+      class="chat-panel"
+    >
       <div class="chat-heading">
-        <div class="chat-heading-title">
-          <strong>品牌分析助手</strong>
-          <span class="chat-heading-sub">GEO 调研 · 监测 · 优化一体化</span>
-        </div>
-        <span class="history-badge">历史记录</span>
+        <strong>诊断报告</strong>
+        <!-- 诊断报告切换选项，显示创建过程或诊断结果 -->
+        <ElRadioGroup
+          v-model="section"
+          @change="loadProcess"
+        >
+          <ElRadioButton value="process">创建过程</ElRadioButton>
+          <ElRadioButton value="results">诊断结果</ElRadioButton>
+        </ElRadioGroup>
       </div>
 
       <div
-        ref="chatLog"
+        v-if="section === 'process'"
         class="chat-log"
       >
-        <div class="msg-row">
-          <span
-            class="msg-avatar"
-            aria-hidden="true"
+        <p class="field-text">输入产品/品牌：{{ detail.project_name }}</p>
+        <article class="panel-card">
+          <header class="panel-head">
+            <strong>品牌资料</strong>
+            <span
+              v-if="profile"
+              class="panel-status"
+            >
+              已确认
+            </span>
+          </header>
+          <p
+            v-if="profileLoading"
+            class="step-hint"
           >
-            GEO
-          </span>
-          <div class="msg-body">
-            <div class="bubble">
-              你好，我是新熙GEO
-              品牌分析助手。告诉我你想调研的产品，我来帮你梳理品牌简介、产品信息、行业竞品和相关搜索词。
+            正在加载品牌资料…
+          </p>
+          <ErrorBar
+            v-else-if="profileError"
+            :message="profileError"
+            @retry="loadProfile"
+          />
+          <template v-else-if="profile">
+            <div class="field">
+              <span class="field-label">品牌简介</span>
+              <p class="field-text">
+                {{ profile.brand_introduction || "暂未提供" }}
+              </p>
             </div>
-          </div>
-        </div>
-
-        <div class="msg-row msg-row--user">
-          <div class="bubble">{{ productName }}</div>
-        </div>
-
-        <div class="msg-row">
-          <span
-            class="msg-avatar"
-            aria-hidden="true"
-          >
-            GEO
-          </span>
-          <div class="msg-body">
-            <article class="panel-card">
-              <header class="panel-head">
-                <strong>品牌资料</strong>
+            <div class="field">
+              <span class="field-label">产品调研</span>
+              <p class="field-text">
+                {{ profile.product_research || "暂未提供" }}
+              </p>
+            </div>
+            <div class="field">
+              <span class="field-label">行业及竞品</span>
+              <p class="field-text">
+                {{ profile.industry_and_competitors || "暂未提供" }}
+              </p>
+            </div>
+            <div class="field">
+              <span class="field-label">相关搜索词</span>
+              <p class="field-text">
+                {{ profile.brand_terms || "暂未提供" }}
+              </p>
+            </div>
+            <div
+              v-if="profile.product_specs?.length"
+              class="field"
+            >
+              <span class="field-label">产品参数</span>
+              <p class="field-specs">
                 <span
-                  v-if="profile"
-                  class="panel-status"
+                  v-for="spec in profile.product_specs"
+                  :key="spec.label"
                 >
-                  已确认
+                  {{ spec.label }}：{{ spec.value }}
                 </span>
-              </header>
-              <p
-                v-if="profileLoading"
-                class="step-hint"
-              >
-                正在加载品牌资料…
               </p>
-              <p
-                v-else-if="profileError"
-                class="error-bar"
-                role="alert"
+            </div>
+            <p
+              v-if="profile.website"
+              class="field-link"
+            >
+              官网：
+              <a
+                :href="profile.website"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <span>{{ profileError }}</span>
-                <ElButton
-                  link
-                  type="primary"
-                  @click="loadProfile"
-                >
-                  重试
-                </ElButton>
-              </p>
-              <template v-else-if="profile">
-                <div class="field">
-                  <span class="field-label">品牌简介</span>
-                  <p class="field-text">
-                    {{ profile.brand_introduction || "暂未提供" }}
-                  </p>
-                </div>
-                <div class="field">
-                  <span class="field-label">产品调研</span>
-                  <p class="field-text">
-                    {{ profile.product_research || "暂未提供" }}
-                  </p>
-                </div>
-                <div class="field">
-                  <span class="field-label">行业及竞品</span>
-                  <p class="field-text">
-                    {{ profile.industry_and_competitors || "暂未提供" }}
-                  </p>
-                </div>
-                <div class="field">
-                  <span class="field-label">相关搜索词</span>
-                  <p class="field-text">
-                    {{ profile.brand_terms || "暂未提供" }}
-                  </p>
-                </div>
-                <div
-                  v-if="profile.product_specs?.length"
-                  class="field"
-                >
-                  <span class="field-label">产品参数</span>
-                  <p class="field-specs">
-                    <span
-                      v-for="spec in profile.product_specs"
-                      :key="spec.label"
-                    >
-                      {{ spec.label }}：{{ spec.value }}
-                    </span>
-                  </p>
-                </div>
+                {{ profile.website }}
+              </a>
+            </p>
+          </template>
+        </article>
+        <article class="panel-card">
+          <header class="panel-head">
+            <strong>监测计划</strong>
+            <span
+              v-if="config?.questions?.length && config?.platforms?.length"
+              class="panel-status"
+            >
+              已确认
+            </span>
+          </header>
+          <p
+            v-if="configLoading"
+            class="step-hint"
+          >
+            正在加载监测配置…
+          </p>
+          <ErrorBar
+            v-else-if="configError"
+            :message="configError"
+            @retry="loadConfig"
+          />
+          <template v-else-if="config">
+            <div class="field">
+              <span class="field-label">监测问题</span>
+              <template v-if="config.questions?.length">
                 <p
-                  v-if="profile.website"
-                  class="field-link"
+                  v-for="question in config.questions"
+                  :key="question.id"
+                  class="field-text"
                 >
-                  官网：
-                  <a
-                    :href="profile.website"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {{ profile.website }}
-                  </a>
+                  {{ question.text }}
                 </p>
               </template>
-            </article>
-          </div>
-        </div>
-
-        <div class="msg-row msg-row--user">
-          <div class="bubble">确认品牌资料，配置监测</div>
-        </div>
-
-        <div class="msg-row">
-          <span
-            class="msg-avatar"
-            aria-hidden="true"
-          >
-            GEO
-          </span>
-          <div class="msg-body">
-            <article class="panel-card">
-              <header class="panel-head">
-                <strong>本轮监测项目计划</strong>
-                <span
-                  v-if="config?.questions?.length"
-                  class="panel-status"
-                >
-                  已确认
-                </span>
-              </header>
               <p
-                v-if="configLoading"
-                class="step-hint"
+                v-else
+                class="field-text"
               >
-                正在加载监测配置…
+                还未配置监测问题
+              </p>
+            </div>
+            <div class="field">
+              <span class="field-label">监测平台</span>
+              <p
+                v-if="!config.platforms?.length"
+                class="field-text"
+              >
+                还未配置监测平台
               </p>
               <p
-                v-else-if="configError"
-                class="error-bar"
-                role="alert"
+                v-else
+                class="field-platforms"
               >
-                <span>{{ configError }}</span>
-                <ElButton
-                  link
-                  type="primary"
-                  @click="loadConfig"
-                >
-                  重试
-                </ElButton>
+                <PlatformChips :platforms="config.platforms" />
               </p>
-              <template v-else-if="config">
-                <div class="field">
-                  <span class="field-label">监测问题</span>
-                  <template v-if="config.questions?.length">
-                    <p
-                      v-for="question in config.questions"
-                      :key="question.id"
-                      class="field-text"
-                    >
-                      {{ question.text }}
-                    </p>
-                  </template>
-                  <p
-                    v-else
-                    class="field-text"
-                  >
-                    还未配置监测问题
-                  </p>
-                </div>
-                <div class="field">
-                  <span class="field-label">监测平台</span>
-                  <p
-                    v-if="!config.platforms?.length"
-                    class="field-text"
-                  >
-                    还未选择监测平台
-                  </p>
-                  <p
-                    v-else
-                    class="field-platforms"
-                  >
-                    <span
-                      v-for="name in config.platforms"
-                      :key="name"
-                      class="platform-chip"
-                      :style="{ '--platform-color': platformColor(name) }"
-                    >
-                      <span class="platform-chip__dot"></span>{{ name }}
-                    </span>
-                  </p>
-                </div>
-                <div class="field">
-                  <span class="field-label">监测周期</span>
-                  <p class="field-text">
-                    {{ formatDateRange(config.start_date, config.end_date) }}
-                  </p>
-                </div>
-              </template>
-            </article>
-          </div>
-        </div>
+            </div>
+            <div class="field">
+              <span class="field-label">监测周期</span>
+              <p class="field-text">
+                {{ formatDateRange(config.start_date, config.end_date) }}
+              </p>
+            </div>
+          </template>
+        </article>
+      </div>
 
-        <div class="msg-row msg-row--user">
-          <div class="bubble">确认监测配置并执行</div>
-        </div>
-
+      <!-- 项目详情诊断结果 -->
+      <div
+        v-else
+        class="chat-log"
+      >
         <p
-          v-if="roundsLoading"
+          v-if="roundList.loading && !roundList.lists.length"
           class="detail-hint"
         >
           正在加载监测轮次…
         </p>
+        <ErrorBar
+          v-else-if="roundList.error"
+          :message="roundList.error"
+          @retry="loadRounds"
+        />
         <p
-          v-else-if="roundsError"
-          class="error-bar"
-          role="alert"
-        >
-          <span>{{ roundsError }}</span>
-          <ElButton
-            link
-            type="primary"
-            @click="loadRounds"
-          >
-            重试
-          </ElButton>
-        </p>
-        <p
-          v-else-if="!rounds.length"
+          v-else-if="!roundList.lists.length"
           class="detail-hint"
         >
-          该项目暂无监测轮次记录。
+          暂无诊断轮次。
         </p>
-
-        <template
-          v-for="round in rounds"
+        <article
+          v-for="round in roundList.lists"
           :key="round.round_id"
+          class="panel-card"
         >
-          <div class="msg-row">
-            <span
-              class="msg-avatar"
-              aria-hidden="true"
+          <header class="panel-head">
+            <strong>第 {{ round.round_no }} 轮诊断</strong>
+            <ElTag
+              :type="getProjectStatus(round.status)?.tagType || 'info'"
+              size="small"
+              round
             >
-              GEO
-            </span>
-            <div class="msg-body">
-              <article class="panel-card">
-                <header class="panel-head">
-                  <strong>第 {{ round.round_no }} 轮监测</strong>
-                  <ElTag
-                    :type="getProjectStatus(round.status)?.tagType || 'info'"
-                    size="small"
-                    round
-                  >
-                    {{ getProjectStatus(round.status)?.text || "—" }}
-                  </ElTag>
-                </header>
-                <p class="field-text">
-                  {{ formatDateTime(round.round_time) }} · 监测问题：{{
-                    round.question
-                  }}
-                </p>
-                <p
-                  v-if="round.platforms?.length"
-                  class="field-platforms"
-                >
-                  <span
-                    v-for="name in round.platforms"
-                    :key="name"
-                    class="platform-chip"
-                    :style="{ '--platform-color': platformColor(name) }"
-                  >
-                    <span class="platform-chip__dot"></span>{{ name }}
-                  </span>
-                </p>
+              {{ getProjectStatus(round.status)?.text || "—" }}
+            </ElTag>
+          </header>
+          <p class="field-text">
+            {{ formatDateTime(round.round_time) }} · 监测问题：{{
+              round.question
+            }}
+          </p>
+          <p
+            v-if="round.platforms?.length"
+            class="field-platforms"
+          >
+            <PlatformChips :platforms="round.platforms" />
+          </p>
 
-                <p
-                  v-if="round.status === 'running'"
-                  class="step-hint"
-                >
-                  正在监测各平台回答，本轮完成后展示结果。
-                </p>
-                <p
-                  v-else-if="round.status === 'pending'"
-                  class="step-hint"
-                >
-                  开始日期未到，本轮监测待开始。
-                </p>
-                <MonitorResultTable
-                  v-else
-                  class="round-table"
-                  :rows="round.results || []"
-                />
-              </article>
-            </div>
-          </div>
-        </template>
+          <p
+            v-if="round.status === 'running'"
+            class="step-hint"
+          >
+            正在诊断各平台回答，本轮完成后展示结果。
+          </p>
+          <p
+            v-else-if="round.status === 'pending'"
+            class="step-hint"
+          >
+            开始日期未到，本轮监测待开始。
+          </p>
+          <MonitorResultTable
+            v-else-if="round.status === 'completed'"
+            class="round-table"
+            :rows="round.results || []"
+          />
+        </article>
 
         <div
-          v-if="rounds.length"
+          v-if="!roundList.error && (!roundList.loading || roundList.lists.length)"
           class="detail-actions"
         >
           <div class="detail-actions__copy">
-            <p class="detail-actions__title">本轮监测已完成</p>
+            <p class="detail-actions__title">{{ progressTitle }}</p>
             <p class="detail-actions__hint">
-              可基于本轮结果创建优化计划，或继续发起下一轮监测。
+              {{
+                canOptimize
+                  ? "可根据已完成的诊断结果制定优化策略。"
+                  : "请先完成诊断并获取结果。"
+              }}
             </p>
           </div>
           <div class="detail-actions__buttons">
             <ElButton
-              :disabled="monitoring"
+              type="primary"
               @click="goOptimize"
             >
-              创建优化计划
+              制定优化策略
             </ElButton>
             <ElButton
-              type="primary"
-              plain
               :loading="monitoring"
-              :disabled="monitoring"
+              :disabled="latestRound?.status !== 'completed'"
               @click="continueMonitoring"
             >
               继续下一轮监测
             </ElButton>
-            <ElButton @click="backToList">查看项目记录</ElButton>
           </div>
         </div>
       </div>
@@ -389,9 +298,15 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import { ElButton, ElMessage, ElTag } from "element-plus";
+import {
+  ElButton,
+  ElMessage,
+  ElRadioButton,
+  ElRadioGroup,
+  ElTag,
+} from "element-plus";
 import { getProjectStatus } from "../../../utils/projectStatus.js";
 import {
   getProjectBrandProfile,
@@ -403,270 +318,181 @@ import {
   getBrandMonitorProject,
   startBrandMonitorRound,
 } from "../../../apis/brand.js";
+import { useReportSection } from "../../../hooks/useReportSection.js";
 import { currentUser } from "../../../stores/modules/account.js";
-import { platformColor } from "../../../utils/platformTheme.js";
 import { formatDateRange, formatDateTime } from "../../../utils/dateFormat.js";
+import ErrorBar from "../../../components/ErrorBar.vue";
 import MonitorResultTable from "../../../components/MonitorResultTable.vue";
+import PlatformChips from "../../../components/PlatformChips.vue";
 
+/**
+ * 项目详情页
+ * @param projectId 项目 ID
+ */
 const props = defineProps({
-  /** 当前回看的项目 ID。 */
-  projectId: { type: [String, Number], required: true },
+  projectId: {
+    type: [String, Number],
+    required: true,
+  },
 });
 
 const router = useRouter();
-const chatLog = ref(null);
-const monitoring = ref(false);
-let refreshTimer = null;
-const detail = ref(null);
-const detailLoading = ref(false);
-const detailError = ref("");
 
-const profile = ref(null);
-const profileLoading = ref(false);
-const profileError = ref("");
+const section = ref("results"); // 诊断报告切换选项，显示创建过程或诊断结果
+let disposed = false; // 组件卸载时设置为 true，避免重复请求
+const monitoring = ref(false); // 继续下一轮监测按钮是否正在加载中
+let refreshTimer = null; // 用于定时刷新诊断轮次的定时器
 
-const config = ref(null);
-const configLoading = ref(false);
-const configError = ref("");
+const {
+  data: detail,
+  loading: detailLoading,
+  error: detailError,
+  load: loadDetail,
+} = useReportSection(getProjectDetail, props.projectId, "诊断报告");
 
-const rounds = ref([]);
-const roundsLoading = ref(false);
-const roundsError = ref("");
+// 项目详情品牌资料
+const {
+  data: profile,
+  loading: profileLoading,
+  error: profileError,
+  load: loadProfile,
+} = useReportSection(getProjectBrandProfile, props.projectId, "品牌资料");
 
-const productName = computed(
-  () => profile.value?.product_name || detail.value?.conv_term || "未命名项目",
+// 项目详情监测配置
+const {
+  data: config,
+  loading: configLoading,
+  error: configError,
+  load: loadConfig,
+} = useReportSection(getProjectMonitorConfig, props.projectId, "监测配置");
+
+// 诊断轮次列表
+const roundList = reactive({
+  lists: [],
+  loading: false,
+  error: "",
+});
+const latestRound = computed(() => roundList.lists[0]);
+const canOptimize = computed(() =>
+  roundList.lists.some(
+    (round) => round.status === "completed" && round.results?.length,
+  ),
 );
+const progressTitle = computed(() => {
+  const round = latestRound.value;
+  if (!round) return "暂无诊断结果";
+  if (round.status === "completed") return "本轮诊断已完成";
+  return getProjectStatus(round.status)?.text || "—";
+});
 
-/** 滚动到底部 */
-const scrollToBottom = () => {
-  nextTick(() => {
-    const log = chatLog.value;
-    if (log) log.scrollTop = log.scrollHeight;
-  });
+const loadProcess = (value) => {
+  if (value !== "process") return;
+  if (!profile.value) loadProfile();
+  if (!config.value) loadConfig();
 };
 
-/**
- * 加载项目基本信息。
- * @returns {Promise<void>} 无返回值。
- */
-const loadDetail = () => {
-  detailLoading.value = true;
-  detailError.value = "";
-  return getProjectDetail({ project_id: props.projectId })
-    .then((resData) => {
-      if (resData.code !== 200) {
-        detailError.value = resData.message || "项目信息加载失败，请重试。";
-        return;
-      }
-      detail.value = resData.data || null;
-    })
-    .catch(() => {
-      detailError.value = "项目信息加载失败，请重试。";
-    })
-    .finally(() => {
-      detailLoading.value = false;
-    });
-};
-
-/**
- * 加载品牌资料。
- * @returns {Promise<void>} 无返回值。
- */
-const loadProfile = () => {
-  profileLoading.value = true;
-  profileError.value = "";
-  return getProjectBrandProfile({ project_id: props.projectId })
-    .then((resData) => {
-      if (resData.code !== 200) {
-        profileError.value = resData.message || "品牌资料加载失败，请重试。";
-        return;
-      }
-      profile.value = resData.data || null;
-      scrollToBottom();
-    })
-    .catch(() => {
-      profileError.value = "品牌资料加载失败，请重试。";
-    })
-    .finally(() => {
-      profileLoading.value = false;
-    });
-};
-
-/**
- * 加载监测配置。
- * @returns {Promise<void>} 无返回值。
- */
-const loadConfig = () => {
-  configLoading.value = true;
-  configError.value = "";
-  return getProjectMonitorConfig({ project_id: props.projectId })
-    .then((resData) => {
-      if (resData.code !== 200) {
-        configError.value = resData.message || "监测配置加载失败，请重试。";
-        return;
-      }
-      config.value = resData.data || null;
-    })
-    .catch(() => {
-      configError.value = "监测配置加载失败，请重试。";
-    })
-    .finally(() => {
-      configLoading.value = false;
-    });
-};
-
-/**
- * 加载监测轮次记录。
- * @returns {Promise<void>} 无返回值。
- */
 const loadRounds = () => {
-  roundsLoading.value = true;
-  roundsError.value = "";
+  if (roundList.loading) return;
+  clearTimeout(refreshTimer);
+  roundList.loading = true;
+  roundList.error = "";
   return getProjectMonitorRounds({ project_id: props.projectId })
-    .then((resData) => {
-      if (resData.code !== 200) {
-        roundsError.value = resData.message || "监测轮次加载失败，请重试。";
-        return;
+    .then((response) => {
+      if (disposed) return;
+      if (response.code === 200) {
+        const wasRunning = latestRound.value?.status === "running";
+        roundList.lists = response.data.lists;
+        if (latestRound.value?.status === "running") {
+          refreshTimer = setTimeout(loadRounds, 1500);
+        } else if (wasRunning) {
+          loadDetail();
+        }
       }
-      const lists = resData.data?.lists || [];
-      // 按轮次正序展示
-      rounds.value = [...lists].sort((a, b) => a.round_no - b.round_no);
-      scrollToBottom();
     })
-    .catch(() => {
-      roundsError.value = "监测轮次加载失败，请重试。";
+    .catch((error) => {
+      roundList.error = error.message || "诊断轮次加载失败，请重试。";
     })
     .finally(() => {
-      roundsLoading.value = false;
+      roundList.loading = false;
     });
 };
 
-/** 分别加载三段记录 */
-const loadAll = () => {
-  loadDetail();
-  loadProfile();
-  loadConfig();
-  loadRounds();
-};
-
-/** 基于当前项目创建优化计划。 */
 const goOptimize = () => {
+  if (!canOptimize.value) {
+    ElMessage.warning("请先完成诊断并获取结果。");
+    return;
+  }
   router.push({
     path: "/optimization",
     query: { project: props.projectId },
   });
 };
 
-/** 返回项目列表。 */
-const backToList = () => {
-  router.push("/projects");
-};
-
-/** 轮询单轮监测直到完成，随后刷新轮次列表。 */
-const scheduleRoundRefresh = () => {
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => {
-    getBrandMonitorProject({
-      userId: currentUser.value?.id,
-      projectId: props.projectId,
-    })
-      .then((resData) => {
-        const pending = (resData.data?.rounds || []).some(
-          (item) => item.status === "monitoring",
-        );
-        loadRounds();
-        if (pending) scheduleRoundRefresh();
-        else {
-          monitoring.value = false;
-          ElMessage.success("新一轮监测已完成。");
-        }
-      })
-      .catch(() => {
-        monitoring.value = false;
-      });
-  }, 1500);
-};
-
-/** 在当前项目直接发起下一轮监测。 */
 const continueMonitoring = () => {
-  if (monitoring.value) return;
-  const userId = currentUser.value?.id;
-  if (!userId) {
-    ElMessage.warning("请先登录后再继续监测。");
-    return;
-  }
+  if (monitoring.value || latestRound.value?.status !== "completed") return;
   monitoring.value = true;
-  getBrandMonitorProject({ userId, projectId: props.projectId })
-    .then((resData) => {
-      const project = resData.data;
-      if (!project) throw new Error("项目不存在，请返回列表刷新后重试。");
-      return startBrandMonitorRound({
-        userId,
-        projectId: project.id,
-        roundId: crypto.randomUUID(),
-        config: project.monitor,
-        brand: project.brand,
-        events: project.events || [],
-      });
+  const userId = currentUser.value.id;
+  getBrandMonitorProject({
+    userId,
+    projectId: props.projectId,
+  })
+    .then((response) => {
+      if (disposed) return;
+      if (response.code === 200) {
+        const project = response.data;
+        return startBrandMonitorRound({
+          userId,
+          projectId: project.id,
+          roundId: crypto.randomUUID(),
+          config: project.monitor,
+          brand: project.brand,
+          events: project.events,
+        });
+      }
     })
-    .then((resData) => {
-      if (resData.code !== 200)
-        throw new Error(resData.message || "发起监测失败，请重试。");
-      loadRounds();
-      scheduleRoundRefresh();
+    .then((response) => {
+      if (disposed || !response) return;
+      if (response.code === 200) {
+        return Promise.all([loadDetail(), loadRounds()]);
+      }
     })
     .catch((error) => {
+      ElMessage.error(error.message || "发起监测失败，请重试。");
+    })
+    .finally(() => {
       monitoring.value = false;
-      ElMessage.error(error?.message || "发起监测失败，请重试。");
     });
 };
 
-onMounted(loadAll);
-onUnmounted(() => clearTimeout(refreshTimer));
-watch(
-  () => props.projectId,
-  (value) => {
-    if (value) loadAll();
-  },
-);
+onMounted(() => {
+  loadDetail();
+  loadRounds();
+});
+
+onUnmounted(() => {
+  disposed = true;
+  clearTimeout(refreshTimer);
+});
 </script>
 
 <style scoped>
 .project-detail {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--geo-page-margin);
   width: 100%;
 }
 
-.detail-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-  color: var(--geo-text-sub);
-  font-size: var(--geo-font-size-base);
-}
-
-.detail-meta strong {
-  color: #1e293b;
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
-
 .detail-hint {
-  margin: 12px 0 0 46px;
+  margin: 12px 0 0;
   padding: 10px 14px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 10px;
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
+  background: none;
 }
 
 .chat-panel {
   display: flex;
   flex-direction: column;
+  height: clamp(420px, calc(100vh - 250px), 820px);
   height: clamp(420px, calc(100dvh - 250px), 820px);
   overflow: hidden;
   border-radius: var(--geo-card-radius);
@@ -684,100 +510,13 @@ watch(
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
-.chat-heading-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-}
-
-.chat-heading-title strong {
-  color: var(--el-text-color-primary);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
-
-.chat-heading-sub {
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
-}
-
-.history-badge {
-  flex: 0 0 auto;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #eef4ff;
-  color: #2f6bff;
-  font-size: var(--geo-font-size-base);
-  line-height: 18px;
-  white-space: nowrap;
-}
-
 .chat-log {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 18px 20px 20px;
+  padding: 8px var(--geo-padding) var(--geo-padding);
   overflow-y: auto;
   line-height: 1.65;
   overflow-wrap: anywhere;
-}
-
-.msg-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.msg-row--user {
-  justify-content: flex-end;
-}
-
-.msg-avatar {
-  display: grid;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #4c8dff, #2f6bff);
-  box-shadow: 0 4px 10px rgb(47 107 255 / 22%);
-  color: #fff;
-  font-size: var(--geo-font-size-base);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.msg-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.bubble {
-  width: 100%;
-  padding: 11px 15px;
-  border-radius: 10px;
-  background: #f5f7fa;
-  color: var(--el-text-color-regular);
-  font-size: var(--geo-font-size-base);
-  white-space: pre-line;
-}
-
-.msg-body > .bubble {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.msg-row--user .bubble {
-  width: fit-content;
-  max-width: 100%;
-  background: #eaf1ff;
-  color: #1e3a8a;
-  text-align: right;
 }
 
 .detail-actions {
@@ -786,7 +525,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 12px 0 0 46px;
+  margin: 12px 0 0;
   padding: 12px 14px;
   border: 1px solid #e3ebff;
   border-radius: 12px;
@@ -815,62 +554,17 @@ watch(
 
 .detail-actions__buttons {
   display: flex;
-  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .panel-card {
-  padding: 16px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 12px;
-  background: #fff;
+  margin-top: 12px;
+  padding: var(--geo-padding);
 }
 
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px dashed var(--el-border-color-lighter);
-}
-
-.panel-head strong {
-  color: var(--el-text-color-primary);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
-
-.panel-status {
-  color: var(--el-color-success);
-  font-size: var(--geo-font-size-base);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 10px;
-}
-
-.field:last-child {
+.panel-card .field:last-of-type {
   margin-bottom: 0;
-}
-
-.field-label {
-  color: var(--geo-text-sub);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-}
-
-.field-text {
-  margin: 0;
-  color: var(--el-text-color-regular);
-  font-size: var(--geo-font-size-base);
-  line-height: 1.7;
-  white-space: pre-line;
 }
 
 .field-specs {
@@ -899,16 +593,11 @@ watch(
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0 0 10px;
+  margin: 0;
 }
 
 .step-hint {
   margin: 8px 0 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--el-fill-color-lighter);
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
 }
 
 .round-table {

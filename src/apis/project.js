@@ -1,8 +1,9 @@
 import request from "../utils/request.js";
-
-import { filterMockProjects, projectPart } from "../mocks/projectRecords.js";
-import { removeStoredProject } from "../mocks/brandMonitor.js";
-import { currentUser } from "../stores/modules/account.js";
+import {
+  filterMockProjects,
+  projectPart,
+  removeProjectRecord,
+} from "../mocks/projectRecords.js";
 
 /**
  * 获取品牌项目记录列表。
@@ -12,16 +13,31 @@ import { currentUser } from "../stores/modules/account.js";
  */
 export const getProjectList = (params = {}, opt = {}) => {
   // return request({ url: "/projects", method: "get", params: { ...params }, opt });
-  const lists = filterMockProjects(params);
-  const page = Number(params.page) || 1;
-  const pageSize = Number(params.page_size) || 10;
-  return Promise.resolve({
-    code: 200,
-    data: {
-      lists: lists.slice((page - 1) * pageSize, page * pageSize),
-      page_info: { page, page_size: pageSize, total: lists.length },
-    },
+  return Promise.resolve().then(() => {
+    const lists = filterMockProjects(params);
+    const page = Number(params.page) || 1;
+    const pageSize = Number(params.page_size) || 10;
+    return {
+      code: 200,
+      data: {
+        lists: lists.slice((page - 1) * pageSize, page * pageSize),
+        page_info: {
+          page,
+          page_size: pageSize,
+          total: lists.length,
+        },
+      },
+    };
   });
+};
+
+const readReportPart = (projectId, part) => {
+  const data = projectPart(projectId, part);
+  if (!data) throw new Error("未找到诊断报告，请返回列表刷新。");
+  return {
+    code: 200,
+    data,
+  };
 };
 
 /**
@@ -32,10 +48,7 @@ export const getProjectList = (params = {}, opt = {}) => {
  */
 export const getProjectDetail = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}`, method: "get", opt });
-  return Promise.resolve({
-    code: 200,
-    data: projectPart(params.project_id, "row"),
-  });
+  return Promise.resolve().then(() => readReportPart(params.project_id, "row"));
 };
 
 /**
@@ -46,10 +59,9 @@ export const getProjectDetail = (params = {}, opt = {}) => {
  */
 export const getProjectBrandProfile = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/brand-profile`, method: "get", opt });
-  return Promise.resolve({
-    code: 200,
-    data: projectPart(params.project_id, "profile"),
-  });
+  return Promise.resolve().then(() =>
+    readReportPart(params.project_id, "profile"),
+  );
 };
 
 /**
@@ -60,10 +72,9 @@ export const getProjectBrandProfile = (params = {}, opt = {}) => {
  */
 export const getProjectMonitorConfig = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/monitor-config`, method: "get", opt });
-  return Promise.resolve({
-    code: 200,
-    data: projectPart(params.project_id, "config"),
-  });
+  return Promise.resolve().then(() =>
+    readReportPart(params.project_id, "config"),
+  );
 };
 
 /**
@@ -74,9 +85,13 @@ export const getProjectMonitorConfig = (params = {}, opt = {}) => {
  */
 export const getProjectMonitorRounds = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}/monitor-rounds`, method: "get", opt });
-  return Promise.resolve({
-    code: 200,
-    data: { lists: projectPart(params.project_id, "rounds") },
+  return Promise.resolve().then(() => {
+    const lists = projectPart(params.project_id, "rounds");
+    lists.sort((a, b) => b.round_no - a.round_no);
+    return {
+      code: 200,
+      data: { lists },
+    };
   });
 };
 
@@ -88,10 +103,11 @@ export const getProjectMonitorRounds = (params = {}, opt = {}) => {
  */
 export const deleteProject = (params = {}, opt = {}) => {
   // return request({ url: `/projects/${params.project_id}`, method: "delete", opt });
-  if (currentUser.value)
-    removeStoredProject(currentUser.value.id, params.project_id);
-  return Promise.resolve({
-    code: 200,
-    data: { project_id: params.project_id },
+  return Promise.resolve().then(() => {
+    removeProjectRecord(params.project_id);
+    return {
+      code: 200,
+      data: { project_id: params.project_id },
+    };
   });
 };

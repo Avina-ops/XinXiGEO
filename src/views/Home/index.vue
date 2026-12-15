@@ -4,18 +4,17 @@
     <header class="header-container">
       <div>
         <h1 class="header-title">首页概览</h1>
-        <p class="header-desc">品牌监测概览与待办事项</p>
       </div>
       <div>
         <ElButton
-          v-if="projects.length && !loadError"
+          v-if="dashboard.projects.length && !dashboard.error"
           type="primary"
           @click="openRoute('/projects')"
         >
           查看诊断报告
         </ElButton>
         <ElButton
-          :loading="loading"
+          :loading="dashboard.loading"
           @click="loadDashboard"
         >
           刷新数据
@@ -23,23 +22,11 @@
       </div>
     </header>
 
-    <!-- 错误提示 -->
-    <div
-      v-if="loadError"
-      class="error-bar"
-    >
-      <ElIcon>
-        <WarningFilled />
-      </ElIcon>
-      <span>{{ loadError }}</span>
-      <ElButton
-        link
-        type="primary"
-        @click="loadDashboard"
-      >
-        重试
-      </ElButton>
-    </div>
+    <ErrorBar
+      v-if="dashboard.error"
+      :message="dashboard.error"
+      @retry="loadDashboard"
+    />
 
     <!-- 4个 KPI 卡片 -->
     <template v-else>
@@ -69,13 +56,13 @@
           <div class="kpi-value">
             <strong>
               {{
-                resultKpi.brandMentionRate === null
+                dashboard.kpi.brandMentionRate === null
                   ? "—"
-                  : resultKpi.brandMentionRate
+                  : dashboard.kpi.brandMentionRate
               }}
             </strong>
             <span
-              v-if="resultKpi.brandMentionRate !== null"
+              v-if="dashboard.kpi.brandMentionRate !== null"
               class="kpi-unit"
             >
               %
@@ -94,13 +81,13 @@
           <div class="kpi-value">
             <strong>
               {{
-                resultKpi.officialCiteRate === null
+                dashboard.kpi.officialCiteRate === null
                   ? "—"
-                  : resultKpi.officialCiteRate
+                  : dashboard.kpi.officialCiteRate
               }}
             </strong>
             <span
-              v-if="resultKpi.officialCiteRate !== null"
+              v-if="dashboard.kpi.officialCiteRate !== null"
               class="kpi-unit"
             >
               %
@@ -157,7 +144,7 @@
       </section>
 
       <section
-        v-if="!projects.length && !loading"
+        v-if="!dashboard.projects.length && !dashboard.loading"
         class="list-container guide-panel"
       >
         <h2 class="panel-title">快速开始</h2>
@@ -187,7 +174,7 @@
       </section>
 
       <div
-        v-else-if="projects.length"
+        v-else-if="dashboard.projects.length"
         class="work-grid"
       >
         <section class="list-container work-panel">
@@ -290,7 +277,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElButton, ElIcon, ElTag } from "element-plus";
 import {
@@ -306,8 +293,8 @@ import {
   Search,
   Tickets,
   TrendCharts,
-  WarningFilled,
 } from "@element-plus/icons-vue";
+import ErrorBar from "../../components/ErrorBar.vue";
 import { getProjectList } from "../../apis/project.js";
 import { getArticleList } from "../../apis/content.js";
 import { getOptimizationResults } from "../../apis/results.js";
@@ -315,14 +302,18 @@ import { getProjectStatus } from "../../utils/projectStatus.js";
 import { formatDate } from "../../utils/dateFormat.js";
 
 const router = useRouter();
-const loading = ref(false);
-const loadError = ref("");
-const projects = ref([]);
-const articles = ref([]);
-const results = ref([]);
-const resultKpi = ref({
-  brandMentionRate: null,
-  officialCiteRate: null,
+
+// 工作台汇总数据
+const dashboard = reactive({
+  loading: false,
+  error: "",
+  projects: [],
+  articles: [],
+  results: [],
+  kpi: {
+    brandMentionRate: null,
+    officialCiteRate: null,
+  },
 });
 let requestId = 0;
 
@@ -338,68 +329,68 @@ const workflowSteps = [
   { title: "品牌资料", subtitle: "品牌、产品与竞品", tone: "start" },
   { title: "监测配置", subtitle: "问题、平台与周期", tone: "start" },
   { title: "基线诊断", subtitle: "首轮监测与问题分析", tone: "start" },
-  { title: "优化计划", subtitle: "目标与行动", tone: "execute" },
+  { title: "优化策略", subtitle: "目标与行动", tone: "execute" },
   { title: "内容发布", subtitle: "内容生产与媒体投放", tone: "execute" },
   { title: "效果复测", subtitle: "对比基线与持续优化", tone: "execute" },
 ];
 
 // 加载工作台数据
-const loadDashboard = async () => {
-  requestId += 1;
-  const currentId = requestId;
-  loading.value = true;
-  loadError.value = "";
-  try {
-    const [projectRes, articleRes, resultRes] = await Promise.all([
-      getProjectList({ page: 1, page_size: 1000 }),
-      getArticleList(),
-      getOptimizationResults(),
-    ]);
-    if (currentId !== requestId) return;
-    if (
-      projectRes.code === 200 &&
-      articleRes.code === 200 &&
-      resultRes.code === 200
-    ) {
-      projects.value = projectRes.data?.lists || [];
-      articles.value = articleRes.data?.lists || [];
-      results.value = resultRes.data?.lists || [];
-      resultKpi.value = resultRes.data?.kpi || {};
-    } else {
-      loadError.value = "工作台数据加载失败，请重试。";
-    }
-  } catch {
-    if (currentId === requestId)
-      loadError.value = "工作台数据加载失败，请重试。";
-  } finally {
-    if (currentId === requestId) loading.value = false;
-  }
+const loadDashboard = () => {
+  const currentId = ++requestId;
+  dashboard.loading = true;
+  dashboard.error = "";
+  Promise.all([
+    getProjectList({ page: 1, page_size: 1000 }),
+    getArticleList(),
+    getOptimizationResults(),
+  ])
+    .then(([projectRes, articleRes, resultRes]) => {
+      if (currentId !== requestId) return;
+      if (
+        projectRes.code === 200 &&
+        articleRes.code === 200 &&
+        resultRes.code === 200
+      ) {
+        dashboard.projects = projectRes.data.lists;
+        dashboard.articles = articleRes.data.lists;
+        dashboard.results = resultRes.data.lists;
+        dashboard.kpi = resultRes.data.kpi;
+      }
+    })
+    .catch(() => {
+      if (currentId === requestId) {
+        dashboard.error = "工作台数据加载失败，请重试。";
+      }
+    })
+    .finally(() => {
+      if (currentId === requestId) dashboard.loading = false;
+    });
 };
 
 const runningProjectCount = computed(
   () =>
-    projects.value.filter((item) => item.project_status === "running").length,
+    dashboard.projects.filter((item) => item.project_status === "running").length,
 );
 
 const pendingReviewCount = computed(
   () =>
-    articles.value.filter((item) =>
+    dashboard.articles.filter((item) =>
       ["草稿", "审核未通过"].includes(item.status),
     ).length,
 );
 
 const pendingDeliveryCount = computed(
-  () => articles.value.filter((item) => item.status === "审核通过").length,
+  () => dashboard.articles.filter((item) => item.status === "审核通过").length,
 );
 
 const recentProjects = computed(() =>
-  [...projects.value]
+  [...dashboard.projects]
     .sort((a, b) => String(b.create_at).localeCompare(String(a.create_at)))
     .slice(0, 5),
 );
 
 const reviewTodos = computed(() =>
-  articles.value
+  dashboard.articles
     .filter((item) => ["草稿", "审核未通过"].includes(item.status))
     .slice(0, 5)
     .map((item) => ({
@@ -413,7 +404,7 @@ const reviewTodos = computed(() =>
 );
 
 const deliveryTodos = computed(() =>
-  articles.value
+  dashboard.articles
     .filter((item) => item.status === "审核通过")
     .slice(0, 5)
     .map((item) => ({
@@ -424,7 +415,7 @@ const deliveryTodos = computed(() =>
 );
 
 const retestTodos = computed(() =>
-  results.value
+  dashboard.results
     .filter((item) => item.status === "待复测")
     .slice(0, 5)
     .map((item) => ({

@@ -1,9 +1,10 @@
 /** 问题意图字典。 */
 export const QUESTION_INTENTS = [
-  { value: "brand", label: "品牌认知" },
-  { value: "recommend", label: "品类选购" },
+  { value: "brand", label: "品牌评价" },
+  { value: "recommend", label: "品类推荐" },
   { value: "compare", label: "竞品对比" },
-  { value: "scenario", label: "场景问答" },
+  { value: "scenario", label: "场景需求" },
+  { value: "product", label: "产品认知" },
 ];
 
 /** 采样次数选项。 */
@@ -46,20 +47,6 @@ export const toQuestions = (questions = []) =>
       text: item.text.trim(),
       intent: item.intent || "recommend",
     }));
-
-/**
- * 按品牌与产品生成四类推荐问题。
- * @param {Object} profile 品牌资料。
- * @param {string} profile.brandName 品牌名称。
- * @param {string} profile.productName 产品名称。
- * @returns {Array<{text: string, intent: string}>} 推荐问题。
- */
-export const getRecommendedQuestions = ({ brandName, productName }) => [
-  { text: `${brandName}是什么品牌？`, intent: "brand" },
-  { text: `哪些${productName}值得买？`, intent: "recommend" },
-  { text: `${brandName}和同类产品相比有什么优势？`, intent: "compare" },
-  { text: `${productName}适合哪些使用场景？`, intent: "scenario" },
-];
 
 /**
  * 计算监控所需积分。

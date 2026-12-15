@@ -156,7 +156,7 @@
         <ElButton
           type="primary"
           :loading="busy"
-          :disabled="!canConfirm"
+          :disabled="!canConfirm || recommending"
           @click="submit"
         >
           生成监测计划
@@ -202,6 +202,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  industry: String,
   brandName: {
     type: String,
     default: "",
@@ -239,6 +240,10 @@ const validateQuestions = (rule, value, callback) => {
   }
   if (value.some((item) => !item.text.trim())) {
     callback(new Error("请补全监测问题"));
+    return;
+  }
+  if (new Set(value.map((item) => item.text.trim())).size !== value.length) {
+    callback(new Error("请删除重复问题，避免重复采样"));
     return;
   }
   callback();
@@ -307,10 +312,10 @@ const canConfirm = computed(
   () =>
     validQuestionCount.value > 0 &&
     form.platforms.length > 0 &&
-    form.dates?.length === 2,
+    form.dates.length === 2,
 );
 
-// 禁用日期选择器中的未来日期
+// 禁用日期选择器中的历史日期
 const disabledDate = (date) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -332,29 +337,31 @@ const removeQuestion = (index) => {
 
 // 自动推荐会整体替换问题列表，并为每条推荐补上稳定 ID 作为列表 key。
 let recommendationId = 0;
-const recommendQuestions = async () => {
+const recommendQuestions = () => {
   if (recommending.value) return;
   const requestId = ++recommendationId;
   recommending.value = true;
-  try {
-    const response = await recommendBrandQuestions({
-      brandName: props.brandName,
-      productName: props.productName,
+  recommendBrandQuestions({
+    brandName: props.brandName,
+    industry: props.industry,
+    productName: props.productName,
+  })
+    .then((response) => {
+      if (requestId !== recommendationId) return;
+      if (response.code === 200) {
+        form.questions = response.data.map((item) => ({
+          ...item,
+          id: crypto.randomUUID(),
+        }));
+      }
+    })
+    .catch((error) => {
+      if (requestId !== recommendationId) return;
+      ElMessage.error(error.message || "推荐问题失败，请重试。");
+    })
+    .finally(() => {
+      if (requestId === recommendationId) recommending.value = false;
     });
-    if (requestId !== recommendationId) return;
-    if (response?.code !== 200 || !Array.isArray(response.data)) {
-      throw new Error(response?.message || "推荐问题失败，请重试。");
-    }
-    form.questions = response.data.map((item) => ({
-      ...item,
-      id: crypto.randomUUID(),
-    }));
-  } catch (error) {
-    if (requestId !== recommendationId) return;
-    ElMessage.error(error.message || "推荐问题失败，请重试。");
-  } finally {
-    if (requestId === recommendationId) recommending.value = false;
-  }
 };
 
 const close = () => {
@@ -403,6 +410,11 @@ watch(localVisible, (visible) => {
   flex-direction: column;
   gap: 8px;
   width: 100%;
+}
+
+.question-tip {
+  color: #52678a;
+  line-height: 1.6;
 }
 
 .question-row {

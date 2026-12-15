@@ -4,10 +4,6 @@
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>AI 推荐诊断</h1>
-        <p>
-          潜在客户向 AI 咨询你这类产品时，AI
-          会不会提到你？推荐了谁？依据是什么？
-        </p>
       </div>
       <ElButton
         class="restart-btn"
@@ -44,7 +40,9 @@
           </span>
           <div class="msg-body">
             <div class="bubble">
-              你好，我是新熙GEO品牌分析助手。告诉我你想诊断的产品或品牌，我来帮你梳理品牌简介、产品信息、行业竞品和相关搜索词。
+              你好，我是新熙GEO品牌分析助手。告诉我你想诊断的产品或品牌，我来帮你梳理产品卖点、目标客群和竞争对手，再模拟消费者提问，看看
+              AI 如何推荐。 潜在客户向 AI 咨询你这类产品时，AI
+              会不会提到你？推荐了谁？依据是什么？
             </div>
           </div>
         </div>
@@ -108,6 +106,7 @@
             <div
               v-else
               class="msg-row"
+              :data-message="message.id"
             >
               <span
                 class="msg-avatar"
@@ -135,7 +134,7 @@
                   v-else-if="message.kind === 'round'"
                   :round="message.data"
                   :index="message.index"
-                  @create-strategy="openStrategy(turn, message.data, $event)"
+                  @create-strategy="openStrategy(turn)"
                 />
                 <div
                   v-else
@@ -214,9 +213,9 @@
             <div class="turn-action-row">
               <ElButton
                 :disabled="loading"
-                @click="optimizeLatest(turn)"
+                @click="openStrategy(turn)"
               >
-                为全部问题平台创建
+                制定优化策略
               </ElButton>
               <ElButton
                 type="primary"
@@ -228,9 +227,14 @@
               </ElButton>
               <ElButton
                 type="primary"
-                @click="router.push('/projects')"
+                @click="
+                  router.push({
+                    path: '/projects',
+                    query: { project: turn.project.id },
+                  })
+                "
               >
-                查看项目记录
+                查看完整诊断报告
               </ElButton>
             </div>
           </div>
@@ -304,6 +308,7 @@
       :busy="loading"
       v-model:visible="configVisible"
       :brand-name="activeTurn?.profile?.brandName"
+      :industry="activeTurn?.profile?.industry"
       :product-name="activeTurn?.profile?.productName"
       :options="options"
       @confirm="confirmMonitor"
@@ -361,13 +366,13 @@ const guideSteps = [
   {
     icon: Document,
     title: "确认产品/品牌资料",
-    desc: "品牌、产品、竞品、搜索词",
+    desc: "核实卖点、客群与竞品",
   },
   { icon: Setting, title: "监测配置", desc: "设置问题与监测周期" },
   {
     icon: TrendCharts,
     title: "查看诊断结果",
-    desc: "查看提及率、顺位和引用来源",
+    desc: "查看自然推荐表现和回答依据",
   },
 ];
 
@@ -460,13 +465,6 @@ const message = (title, text, extra = {}) => {
   };
 };
 
-const responseData = (response) => {
-  if (response?.code !== 200 || response.data == null) {
-    throw new Error(response?.message || "未取得业务数据，请重试。");
-  }
-  return response.data;
-};
-
 const exchange = (turn, text, pending, request, apply) => {
   if (loading.value || disposed) return;
   if (text) turn.messages.push(message("用户操作", text, { role: "user" }));
@@ -476,9 +474,8 @@ const exchange = (turn, text, pending, request, apply) => {
   scrollToBottom();
   return Promise.resolve()
     .then(request)
-    .then(responseData)
-    .then((data) => {
-      if (!disposed) apply(data);
+    .then((response) => {
+      if (!disposed && response.code === 200) apply(response.data);
     })
     .catch((error) => {
       if (disposed) return;
@@ -488,7 +485,13 @@ const exchange = (turn, text, pending, request, apply) => {
     .finally(() => {
       loading.value = false;
       turn.pending = "";
-      scrollToBottom();
+      nextTick(() => {
+        const latest = turn.messages.at(-1);
+        const card = chatLog.value?.querySelector(
+          `[data-message="${latest.id}"]`,
+        );
+        card?.scrollIntoView({ block: "start" });
+      });
     });
 };
 
@@ -544,6 +547,7 @@ const openConfig = (turn) => {
       getBrandMonitorOptions({
         productName: turn.profile.productName,
         brandName: turn.profile.brandName,
+        industry: turn.profile.industry,
       }),
     (data) => {
       options.value = data;
@@ -562,7 +566,7 @@ const confirmMonitor = (config) => {
     (plan) => {
       turn.editableProfileId = null;
       turn.messages.push(
-        message("本轮监测项目计划", plan.questions[0]?.text || "", {
+        message("本轮监测项目计划", plan.question, {
           kind: "plan",
           data: plan,
         }),
@@ -633,33 +637,10 @@ const scheduleRefresh = (turn, entry) => {
   }, 1500);
 };
 
-/**
- * 为全部问题平台创建一份综合优化计划。
- * 不带具体 platform，优化计划页会以整轮结果生成覆盖全部平台的计划。
- * @param {Object} turn 当前对话轮次。
- * @returns {void}
- */
-const optimizeLatest = (turn) => {
-  const round = turn.project.rounds.at(-1);
-  if (!round?.results?.length) return;
+const openStrategy = (turn) => {
   router.push({
     path: "/optimization",
-    query: {
-      project: turn.project.id,
-      round: round.id,
-      scope: "all",
-    },
-  });
-};
-
-const openStrategy = (turn, round, result) => {
-  router.push({
-    path: "/optimization",
-    query: {
-      project: turn.project.id,
-      round: round.id,
-      platform: result.platform,
-    },
+    query: { project: turn.project.id },
   });
 };
 
@@ -717,6 +698,7 @@ onBeforeUnmount(() => {
 .chat-panel {
   display: flex;
   flex-direction: column;
+  height: clamp(420px, calc(100vh - 195px), 820px);
   height: clamp(420px, calc(100dvh - 195px), 820px);
   overflow: clip;
   border: 1px solid #e8edf5;

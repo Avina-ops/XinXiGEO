@@ -13,20 +13,43 @@
       </span>
     </header>
     <div class="round-meta">
-      <p class="round-question">监测问题：{{ round.question }}</p>
+      <section
+        v-if="round.summary"
+        class="diagnosis"
+      >
+        <strong>诊断摘要 · 模拟数据</strong>
+        <p>
+          {{ round.summary.questionCount }} 个问题 ·
+          {{ round.summary.platformCount }} 个平台 ·
+          {{ round.summary.total }} 条有效回答
+        </p>
+        <dl class="metrics">
+          <div
+            v-for="metric in round.summary.metrics"
+            :key="metric.label"
+          >
+            <dt>{{ metric.label }}</dt>
+            <dd>{{ metric.value }}</dd>
+            <small>{{ metric.detail }}</small>
+          </div>
+        </dl>
+        <p>
+          前三项仅统计不含本品牌及产品名的品类和场景问题，共
+          {{ round.summary.samples }} 条回答。官网引用率统计全部可追踪引用的回答。
+        </p>
+        <div class="insight">{{ round.summary.insight }}</div>
+      </section>
+      <p
+        v-else
+        class="round-question"
+      >
+        监测问题：{{ round.question }}
+      </p>
       <div class="round-platforms">
         <span class="platforms-label">监测平台：</span>
-        <span
-          v-for="name in platforms"
-          :key="name"
-          class="platform-chip"
-          :style="{ '--platform-color': platformColor(name) }"
-        >
-          <span class="platform-chip__dot"></span>
-          {{ name }}
-        </span>
+        <PlatformChips :platforms="platforms" />
         <span class="platforms-note">
-          每平台采样 {{ round.sampleTotal }} 次
+          每题每平台采样 {{ round.sampleTotal }} 次
         </span>
       </div>
     </div>
@@ -53,7 +76,7 @@
       <CompetitorPanel
         v-else-if="round.analysis"
         :analysis="round.analysis"
-        @create-strategy="emit('create-strategy', $event)"
+        @create-strategy="emit('create-strategy')"
       />
     </div>
   </article>
@@ -62,7 +85,7 @@
 <script setup>
 import { computed } from "vue";
 import CompetitorPanel from "./CompetitorPanel.vue";
-import { platformColor } from "../../../utils/platformTheme.js";
+import PlatformChips from "../../../components/PlatformChips.vue";
 
 const props = defineProps({
   round: { type: Object, required: true },
@@ -90,6 +113,51 @@ const statusClass = computed(() => ({
 </script>
 
 <style scoped>
+.diagnosis {
+  font-size: var(--geo-font-size-base);
+  line-height: 1.6;
+}
+
+.diagnosis p,
+.metrics small {
+  margin: 6px 0;
+  color: #61728c;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.metrics div {
+  padding: 12px;
+  border: 1px solid #e5ecf8;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.metrics dd {
+  margin: 4px 0;
+  color: #2856d7;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.metrics div:last-child dd {
+  color: #ae590a;
+}
+
+.insight {
+  padding: 10px 14px;
+  margin: 12px 0;
+  border-radius: 8px;
+  color: #244786;
+  background: #edf4ff;
+  overflow-wrap: anywhere;
+}
+
 .round-card {
   position: relative;
   overflow: hidden;
@@ -188,26 +256,6 @@ const statusClass = computed(() => ({
 .platforms-note {
   color: var(--el-text-color-secondary);
   font-size: var(--geo-font-size-base);
-}
-
-.platform-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border: 1px solid var(--platform-color);
-  border-radius: 10px;
-  color: var(--platform-color);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-  line-height: 18px;
-}
-
-.platform-chip__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--platform-color);
 }
 
 .pending,

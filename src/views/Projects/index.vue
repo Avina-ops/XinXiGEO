@@ -1,19 +1,13 @@
 <template>
+  <!-- 项目列表 -->
   <section class="projects-page">
     <div class="header-container">
-      <div class="header-brand">
+      <div>
         <h1 class="header-title">
-          {{ isDetail ? "品牌项目详情" : "品牌项目" }}
+          {{ isDetail ? "AI 推荐诊断报告详情" : "AI 推荐诊断报告" }}
         </h1>
-        <p class="header-desc">
-          {{
-            isDetail
-              ? "按品牌调研、监测配置、监测轮次三个步骤回看项目数据。"
-              : "查看已创建的品牌监测项目，可按项目名称、状态和创建时间筛选。"
-          }}
-        </p>
       </div>
-      <div class="header-actions">
+      <div>
         <ElButton
           v-if="isDetail"
           :icon="Back"
@@ -26,16 +20,20 @@
           type="primary"
           :icon="Plus"
           @click="goCreate"
-          >新建品牌项目</ElButton
         >
+          发起新诊断
+        </ElButton>
       </div>
     </div>
 
+    <!-- 项目详情页 -->
     <ProjectDetail
       v-if="isDetail"
+      :key="projectId"
       :project-id="projectId"
     />
 
+    <!-- 项目列表筛选 -->
     <template v-else>
       <div class="search-container">
         <ElForm
@@ -82,44 +80,36 @@
           <ElFormItem>
             <ElButton
               type="primary"
-              :loading="listLoading"
+              :loading="projectList.loading"
               @click="handleSearch"
-              >查询</ElButton
             >
+              查询
+            </ElButton>
             <ElButton
-              :disabled="listLoading"
+              :disabled="projectList.loading"
               @click="handleReset"
-              >重置</ElButton
             >
+              重置
+            </ElButton>
           </ElFormItem>
         </ElForm>
       </div>
 
-      <p
-        v-if="listError"
-        class="error-bar"
-        role="alert"
-      >
-        <ElIcon>
-          <WarningFilled />
-        </ElIcon>
-        <span>{{ listError }}</span>
-        <ElButton
-          link
-          type="primary"
-          @click="loadProjects"
-          >重试</ElButton
-        >
-      </p>
+      <ErrorBar
+        v-if="projectList.error"
+        :message="projectList.error"
+        @retry="loadProjects"
+      />
 
+      <!-- 项目列表表格 -->
       <div
-        v-loading="listLoading"
+        v-loading="projectList.loading"
         class="list-container"
       >
         <ElTable
-          :data="projects"
+          :data="projectList.lists"
           row-key="project_id"
-          empty-text="没有符合条件的项目记录。"
+          empty-text="没有符合条件的诊断报告"
         >
           <ElTableColumn
             label="序号"
@@ -216,8 +206,9 @@
                 link
                 type="primary"
                 @click="openDetail(row)"
-                >回看</ElButton
               >
+                详情
+              </ElButton>
               <ElButton
                 link
                 type="danger"
@@ -233,9 +224,9 @@
 
         <div class="pagination-wrapper">
           <ElPagination
-            v-model:current-page="pageInfo.page"
-            v-model:page-size="pageInfo.page_size"
-            :total="pageInfo.total"
+            v-model:current-page="projectList.page"
+            v-model:page-size="projectList.page_size"
+            :total="projectList.total"
             :page-sizes="[10, 20, 50]"
             background
             layout="total, sizes, prev, pager, next"
@@ -248,21 +239,13 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ElButton,
   ElDatePicker,
   ElForm,
   ElFormItem,
-  ElIcon,
   ElInput,
   ElMessage,
   ElMessageBox,
@@ -273,7 +256,8 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Back, Plus, WarningFilled } from "@element-plus/icons-vue";
+import { Back, Plus } from "@element-plus/icons-vue";
+import ErrorBar from "../../components/ErrorBar.vue";
 import ProjectDetail from "./components/ProjectDetail.vue";
 import { deleteProject, getProjectList } from "../../apis/project.js";
 import {
@@ -285,12 +269,26 @@ import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 const route = useRoute();
 const router = useRouter();
 
-const projects = ref([]);
-const listLoading = ref(false);
-const listError = ref("");
+/** 列表加载失败提示。 */
+const LIST_ERROR_TEXT = "诊断报告加载失败，请重试。";
+
+// 项目列表及分页状态
+const projectList = reactive({
+  lists: [],
+  loading: false,
+  error: "",
+  page: 1,
+  page_size: 10,
+  total: 0,
+});
 const deletingId = ref(null);
-const filters = reactive({ keyword: "", project_status: "", date_range: [] });
-const pageInfo = reactive({ page: 1, page_size: 10, total: 0 });
+
+// 项目列表筛选条件
+const filters = reactive({
+  keyword: "",
+  project_status: "",
+  date_range: [],
+});
 /** 请求序号，连续查询时只有最后一次结果可以更新列表。 */
 let requestId = 0;
 
@@ -303,7 +301,7 @@ const isDetail = computed(() => Boolean(projectId.value));
  * @returns {number} 序号。
  */
 const serialNumber = (index) => {
-  return (pageInfo.page - 1) * pageInfo.page_size + index + 1;
+  return (projectList.page - 1) * projectList.page_size + index + 1;
 };
 
 /**
@@ -311,7 +309,10 @@ const serialNumber = (index) => {
  * @returns {Object} 查询参数。
  */
 const buildParams = () => {
-  const params = { page: pageInfo.page, page_size: pageInfo.page_size };
+  const params = {
+    page: projectList.page,
+    page_size: projectList.page_size,
+  };
   const keyword = filters.keyword.trim();
   const [startDate, endDate] = filters.date_range || [];
   if (keyword) params.keyword = keyword;
@@ -322,33 +323,28 @@ const buildParams = () => {
 };
 
 /**
- * 查询品牌项目列表。
- * @returns {Promise<void>} 无返回值。
+ * 查询诊断报告列表。
+ * @returns {void}
  */
 const loadProjects = () => {
-  requestId += 1;
-  const currentRequestId = requestId;
-  listLoading.value = true;
-  listError.value = "";
-  return getProjectList(buildParams())
-    .then((resData) => {
+  const currentRequestId = ++requestId;
+  projectList.loading = true;
+  projectList.error = "";
+  getProjectList(buildParams())
+    .then((response) => {
       if (currentRequestId !== requestId) return;
-      if (resData.code !== 200) {
-        listError.value = resData.message || "项目记录加载失败，请重试。";
-        return;
+      if (response.code === 200) {
+        projectList.lists = response.data.lists;
+        Object.assign(projectList, response.data.page_info);
       }
-      const { lists = [], page_info = {} } = resData.data || {};
-      projects.value = lists;
-      pageInfo.page = page_info.page || pageInfo.page;
-      pageInfo.page_size = page_info.page_size || pageInfo.page_size;
-      pageInfo.total = page_info.total ?? 0;
     })
-    .catch(() => {
-      if (currentRequestId === requestId)
-        listError.value = "项目记录加载失败，请重试。";
+    .catch((error) => {
+      if (currentRequestId === requestId) {
+        projectList.error = error.message || LIST_ERROR_TEXT;
+      }
     })
     .finally(() => {
-      if (currentRequestId === requestId) listLoading.value = false;
+      if (currentRequestId === requestId) projectList.loading = false;
     });
 };
 
@@ -357,7 +353,7 @@ const loadProjects = () => {
  * @returns {void}
  */
 const handleSearch = () => {
-  pageInfo.page = 1;
+  projectList.page = 1;
   loadProjects();
 };
 
@@ -369,8 +365,7 @@ const handleReset = () => {
   filters.keyword = "";
   filters.project_status = "";
   filters.date_range = [];
-  pageInfo.page = 1;
-  loadProjects();
+  handleSearch();
 };
 
 /**
@@ -379,7 +374,10 @@ const handleReset = () => {
  * @returns {void}
  */
 const openDetail = (row) => {
-  router.push({ path: "/projects", query: { project: row.project_id } });
+  router.push({
+    path: "/projects",
+    query: { project: row.project_id },
+  });
 };
 
 /**
@@ -391,7 +389,7 @@ const backToList = () => {
 };
 
 /**
- * 前往新建品牌项目页面。
+ * 发起新诊断。
  * @returns {void}
  */
 const goCreate = () => {
@@ -405,8 +403,10 @@ const goCreate = () => {
  */
 const handleDelete = (row) => {
   if (deletingId.value) return;
+  deletingId.value = row.project_id;
   ElMessageBox.confirm(
-    `删除后该项目的调研资料与监测轮次不可恢复，是否删除“${row.project_name}”？`,
+    `删除“${row.project_name}”将移除品牌资料、监测配置和全部诊断轮次。` +
+      "内置示例刷新页面后恢复，自己创建的项目无法恢复。确认删除？",
     "删除项目",
     {
       confirmButtonText: "确认删除",
@@ -414,58 +414,50 @@ const handleDelete = (row) => {
       type: "warning",
     },
   )
-    .then(() => {
-      deletingId.value = row.project_id;
-      return deleteProject({ project_id: row.project_id })
-        .then((resData) => {
-          if (resData.code !== 200) {
-            ElMessage.error(resData.message || "删除失败，请重试。");
-            return null;
-          }
-          ElMessage.success("项目已删除。");
-          return loadProjects();
-        })
-        .catch(() => {
-          ElMessage.error("删除失败，请重试。");
-        })
-        .finally(() => {
-          deletingId.value = null;
-        });
+    .then(() => deleteProject({ project_id: row.project_id }))
+    .then((response) => {
+      if (response.code === 200) {
+        ElMessage.success("项目已删除。");
+        if (projectList.lists.length === 1 && projectList.page > 1) {
+          projectList.page--;
+        }
+        loadProjects();
+      }
     })
-    .catch(() => {});
+    .catch((error) => {
+      if (error !== "cancel" && error !== "close") {
+        ElMessage.error(error.message || "删除失败，请重试。");
+      }
+    })
+    .finally(() => {
+      deletingId.value = null;
+    });
 };
-
-onMounted(() => {
-  if (!isDetail.value) loadProjects();
-});
-
-// 从详情返回列表时重新查询，避免展示过期数据。
-watch(
-  () => route.query.project,
-  (value) => {
-    if (!value) loadProjects();
-  },
-);
 
 onBeforeUnmount(() => {
   requestId += 1;
 });
+
+// 从详情返回列表时重新查询，避免展示过期数据。
+watch(
+  projectId,
+  (value) => {
+    if (!value) loadProjects();
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
 .projects-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--geo-page-margin);
   width: 100%;
 }
 
 .projects-page .header-container {
   margin-bottom: 0;
-}
-
-.header-brand {
-  min-width: 0;
 }
 
 .cell-strong {

@@ -1,53 +1,44 @@
 <template>
+  <!-- 效果复测详情页 -->
   <div
-    v-loading="loading"
+    v-loading="report.loading"
     class="result-detail"
   >
-    <p
-      v-if="error"
-      class="error-bar"
-      role="alert"
-    >
-      <ElIcon>
-        <WarningFilled />
-      </ElIcon>
-      <span>{{ error }}</span>
-      <ElButton
-        link
-        type="primary"
-        @click="load"
-        >重试</ElButton
-      >
-    </p>
+    <ErrorBar
+      v-if="report.error"
+      :message="report.error"
+      @retry="load"
+    />
 
     <p
-      v-else-if="!loading && !current"
+      v-else-if="!report.loading && !report.data"
       class="empty-detail"
     >
       暂无对应的优化报告。
     </p>
 
-    <template v-if="current">
+    <template v-if="report.data">
+      <!-- 效果复测详情卡片 -->
       <section class="detail-card">
         <header class="detail-head">
           <div class="detail-head__copy">
             <span class="detail-eyebrow">
-              {{ current.status }} · 完成于 {{ current.completedAtText }}
+              {{ report.data.status }} · 完成于 {{ report.data.completedAtText }}
             </span>
             <h2>
               <span class="field-label">监控问句</span>
-              {{ current.question }}
+              {{ report.data.question }}
             </h2>
             <p>
               <span class="field-label">监控品牌</span>
-              {{ current.brand }}
-              <template v-if="current.platform">
-                · {{ current.platform }}
+              {{ report.data.brand }}
+              <template v-if="report.data.platform">
+                · {{ report.data.platform }}
               </template>
             </p>
           </div>
           <span
-            v-if="current.summary.hasAfter"
+            v-if="report.data.summary.hasAfter"
             class="after-badge"
           >
             优化后
@@ -55,7 +46,7 @@
         </header>
 
         <div
-          v-if="current.summary.hasAfter"
+          v-if="report.data.summary.hasAfter"
           class="after-banner"
         >
           <span class="after-banner__title">
@@ -68,7 +59,7 @@
             <span>
               品牌提及率
               <strong>
-                {{ rateText(current.summary.afterRates.brandMentionRate) }}
+                {{ rateText(report.data.summary.afterRates.brandMentionRate) }}
               </strong>
               <em :class="{ 'is-up': mentionDelta > 0 }">
                 {{ deltaLabel(mentionDelta, true) }}
@@ -77,7 +68,7 @@
             <span>
               官网引用率
               <strong>
-                {{ rateText(current.summary.afterRates.officialCiteRate) }}
+                {{ rateText(report.data.summary.afterRates.officialCiteRate) }}
               </strong>
               <em :class="{ 'is-up': citeDelta > 0 }">
                 {{ deltaLabel(citeDelta, true) }}
@@ -96,58 +87,59 @@
         <div class="stat-grid">
           <div class="stat-card">
             <span>监测平台</span>
-            <strong>{{ current.summary.platformCount }}</strong>
-            <small v-if="current.summary.hasAfter">
-              基线 {{ current.summary.baselineCount }}
+            <strong>{{ report.data.summary.platformCount }}</strong>
+            <small v-if="report.data.summary.hasAfter">
+              基线 {{ report.data.summary.baselineCount }}
             </small>
           </div>
           <div class="stat-card stat-card--after">
             <span>{{
-              current.summary.hasAfter
+              report.data.summary.hasAfter
                 ? "品牌提及率（优化后）"
                 : "基线品牌提及率"
             }}</span>
             <strong>
               {{
                 rateText(
-                  current.summary.hasAfter
-                    ? current.summary.afterRates.brandMentionRate
-                    : current.summary.beforeRates.brandMentionRate,
+                  report.data.summary.hasAfter
+                    ? report.data.summary.afterRates.brandMentionRate
+                    : report.data.summary.beforeRates.brandMentionRate,
                 )
               }}
             </strong>
-            <small v-if="current.summary.hasAfter">
+            <small v-if="report.data.summary.hasAfter">
               优化前
-              {{ rateText(current.summary.beforeRates.brandMentionRate) }}
+              {{ rateText(report.data.summary.beforeRates.brandMentionRate) }}
             </small>
           </div>
           <div class="stat-card stat-card--after">
             <span>{{
-              current.summary.hasAfter
+              report.data.summary.hasAfter
                 ? "官网引用率（优化后）"
                 : "基线官网引用率"
             }}</span>
             <strong>
               {{
                 rateText(
-                  current.summary.hasAfter
-                    ? current.summary.afterRates.officialCiteRate
-                    : current.summary.beforeRates.officialCiteRate,
+                  report.data.summary.hasAfter
+                    ? report.data.summary.afterRates.officialCiteRate
+                    : report.data.summary.beforeRates.officialCiteRate,
                 )
               }}
             </strong>
-            <small v-if="current.summary.hasAfter">
+            <small v-if="report.data.summary.hasAfter">
               优化前
-              {{ rateText(current.summary.beforeRates.officialCiteRate) }}
+              {{ rateText(report.data.summary.beforeRates.officialCiteRate) }}
             </small>
           </div>
           <div class="stat-card">
             <span>投放媒体</span>
-            <strong>{{ current.summary.mediaCount }}</strong>
+            <strong>{{ report.data.summary.mediaCount }}</strong>
           </div>
         </div>
       </section>
 
+      <!-- 阶段性报告卡片 -->
       <section class="detail-card section">
         <h3 class="section-title">
           <ElIcon>
@@ -157,7 +149,7 @@
         </h3>
         <ElTimeline class="report-timeline">
           <ElTimelineItem
-            v-for="report in current.reports"
+            v-for="report in report.data.reports"
             :key="report.id"
             :timestamp="report.time"
             placement="top"
@@ -196,6 +188,7 @@
         </ElTimeline>
       </section>
 
+      <!-- 优化前后同题对比卡片 -->
       <section class="detail-card section">
         <h3 class="section-title">
           <ElIcon>
@@ -204,20 +197,20 @@
           优化前后同题对比
         </h3>
         <p class="section-note">
-          {{ current.comparison.question }} · 优化前
-          {{ current.comparison.beforeTime }}
-          <template v-if="current.comparison.afterTime">
-            → 优化后 {{ current.comparison.afterTime }}</template
+          {{ report.data.comparison.question }} · 优化前
+          {{ report.data.comparison.beforeTime }}
+          <template v-if="report.data.comparison.afterTime">
+            → 优化后 {{ report.data.comparison.afterTime }}</template
           >
         </p>
         <p
-          v-if="!current.summary.hasAfter"
+          v-if="!report.data.summary.hasAfter"
           class="section-note"
         >
           优化后的同题复测尚未完成，以下仅展示优化前的基线回答，复测完成后会自动补齐对比。
         </p>
         <ElTable
-          :data="current.comparison.platforms"
+          :data="report.data.comparison.platforms"
           size="small"
           class="detail-table"
         >
@@ -229,20 +222,20 @@
                   <p>
                     {{ row.before?.answer || "该平台暂无优化前的有效回答。" }}
                   </p>
-                  <span class="answer-source"
-                    >来源：{{ row.before?.source || "暂无" }}</span
-                  >
+                  <span class="answer-source">
+                    来源：{{ row.before?.source || "暂无" }}
+                  </span>
                 </div>
                 <div class="answer-col answer-col--after">
-                  <span class="answer-label answer-label--after"
-                    >优化后回答</span
-                  >
+                  <span class="answer-label answer-label--after">
+                    优化后回答
+                  </span>
                   <p>
                     {{ row.after?.answer || "该平台暂无可对比的优化后回答。" }}
                   </p>
-                  <span class="answer-source"
-                    >来源：{{ row.after?.source || "暂无" }}</span
-                  >
+                  <span class="answer-source">
+                    来源：{{ row.after?.source || "暂无" }}
+                  </span>
                 </div>
               </div>
             </template>
@@ -307,13 +300,14 @@
           </ElTableColumn>
         </ElTable>
         <p
-          v-if="!current.comparison.platforms.length"
+          v-if="!report.data.comparison.platforms.length"
           class="section-note"
         >
           暂无可对比的平台回答。
         </p>
       </section>
 
+      <!-- 关键词与引用趋势图表 -->
       <section class="detail-card section">
         <h3 class="section-title">
           <ElIcon>
@@ -326,7 +320,7 @@
             <h4>关键词覆盖（命中平台数）</h4>
             <ul class="trend-list">
               <li
-                v-for="item in current.keywords"
+                v-for="item in report.data.keywords"
                 :key="item.word"
               >
                 <span class="trend-word">{{ item.word }}</span>
@@ -347,7 +341,7 @@
             <h4>各平台官网引用率</h4>
             <ul class="trend-list">
               <li
-                v-for="item in current.citations"
+                v-for="item in report.data.citations"
                 :key="item.platform"
               >
                 <span class="trend-word">
@@ -377,6 +371,7 @@
         </div>
       </section>
 
+      <!-- 媒体覆盖汇总表格 -->
       <section class="detail-card section">
         <h3 class="section-title">
           <ElIcon>
@@ -385,8 +380,8 @@
           媒体覆盖汇总
         </h3>
         <ElTable
-          v-if="current.media.length"
-          :data="current.media"
+          v-if="report.data.media.length"
+          :data="report.data.media"
           size="small"
           class="detail-table"
         >
@@ -416,6 +411,7 @@
         </p>
       </section>
 
+      <!-- 操作按钮 -->
       <footer class="detail-actions">
         <ElButton @click="openStrategy">查看优化策略</ElButton>
         <ElButton
@@ -429,7 +425,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
   ElButton,
@@ -446,23 +442,21 @@ import {
   Promotion,
   Right,
   TrendCharts,
-  WarningFilled,
 } from "@element-plus/icons-vue";
+import ErrorBar from "../../../components/ErrorBar.vue";
 import { getOptimizationResultDetail } from "../../../apis/results.js";
 import { platformColor } from "../../../utils/platformTheme.js";
 
-/** 把接口返回的百分比格式化为展示文案。 */
-const rateText = (rate) => {
-  return rate === null || rate === undefined ? "—" : `${rate}%`;
-};
-
+/**
+ * 优化结果详情组件。
+ * @param {string|number} projectId 项目 ID。
+ * @param {string|number} strategyId 策略 ID。
+ */
 const props = defineProps({
-  /** 项目 ID。 */
   projectId: {
     type: [String, Number],
     default: "",
   },
-  /** 策略 ID。 */
   strategyId: {
     type: [String, Number],
     default: "",
@@ -470,99 +464,83 @@ const props = defineProps({
 });
 
 const router = useRouter();
-const current = ref(null);
-const loading = ref(false);
-const error = ref("");
+
+// 优化结果详情
+const report = reactive({
+  data: null,
+  loading: false,
+  error: "",
+});
 let requestId = 0;
 
-const mentionDelta = computed(() => {
-  const summary = current.value?.summary;
+// 计算优化前后指标增量
+const getRateDelta = (key) => {
+  const summary = report.data?.summary;
   if (!summary?.hasAfter) return null;
-  const { beforeRates, afterRates } = summary;
-  if (
-    beforeRates.brandMentionRate === null ||
-    afterRates.brandMentionRate === null
-  )
-    return null;
-  return afterRates.brandMentionRate - beforeRates.brandMentionRate;
-});
+  const before = summary.beforeRates[key];
+  const after = summary.afterRates[key];
+  if (before === null || after === null) return null;
+  return after - before;
+};
+const mentionDelta = computed(() => getRateDelta("brandMentionRate"));
+const citeDelta = computed(() => getRateDelta("officialCiteRate"));
 
-const citeDelta = computed(() => {
-  const summary = current.value?.summary;
-  if (!summary?.hasAfter) return null;
-  const { beforeRates, afterRates } = summary;
-  if (
-    beforeRates.officialCiteRate === null ||
-    afterRates.officialCiteRate === null
-  )
-    return null;
-  return afterRates.officialCiteRate - beforeRates.officialCiteRate;
-});
+/** 把接口返回的百分比格式化为展示文案。 */
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
+};
 
+// 加载优化结果详情
 const load = () => {
   const id = ++requestId;
-  loading.value = true;
-  error.value = "";
-  current.value = null;
-  return getOptimizationResultDetail({
+  report.loading = true;
+  report.error = "";
+  report.data = null;
+  getOptimizationResultDetail({
     project_id: props.projectId,
     strategy_id: props.strategyId,
   })
-    .then((resData) => {
+    .then((response) => {
       if (id !== requestId) return;
-      if (resData.code !== 200)
-        throw new Error(resData.message || "读取报告失败，请重试。");
-      current.value = resData.data;
+      if (response.code === 200) report.data = response.data;
     })
-    .catch((cause) => {
-      if (id === requestId)
-        error.value = cause.message || "读取报告失败，请重试。";
+    .catch((error) => {
+      if (id === requestId) {
+        report.error = error.message || "读取报告失败，请重试。";
+      }
     })
     .finally(() => {
-      if (id === requestId) loading.value = false;
+      if (id === requestId) report.loading = false;
     });
 };
 
-/**
- * 格式化增量，百分点带 % 后缀。
- * @param {number|null} value 增量值。
- * @param {boolean} [asPoints] 是否为百分点。
- * @returns {string} 展示文案。
- */
+// 格式化增量，百分点带 pt 后缀
 const deltaLabel = (value, asPoints = false) => {
   if (value === null || value === undefined) return "—";
   const unit = asPoints ? "pt" : "";
   return value > 0 ? `+${value}${unit}` : `${value}${unit}`;
 };
 
-/**
- * 跳转到当前结果对应的优化计划详情。
- * @returns {void}
- */
+// 跳转到当前结果对应的优化策略详情
 const openStrategy = () => {
-  if (!current.value) return;
+  if (!report.data) return;
   router.push({
     path: "/optimization",
     query: {
-      project: current.value.projectId,
-      strategy: current.value.strategyId,
+      project: report.data.projectId,
+      strategy: report.data.strategyId,
     },
   });
 };
 
-/**
- * 跳转到当前结果对应的项目记录。
- * @returns {void}
- */
+// 跳转到当前结果对应的项目记录
 const openProject = () => {
-  if (!current.value) return;
+  if (!report.data) return;
   router.push({
     path: "/projects",
-    query: { project: current.value.projectId },
+    query: { project: report.data.projectId },
   });
 };
-
-onMounted(load);
 
 onBeforeUnmount(() => {
   requestId++;
@@ -571,9 +549,8 @@ onBeforeUnmount(() => {
 // 路由参数变化时重新加载报告。
 watch(
   () => [props.projectId, props.strategyId],
-  () => {
-    load();
-  },
+  load,
+  { immediate: true },
 );
 </script>
 
@@ -583,19 +560,6 @@ watch(
   flex-direction: column;
   gap: 16px;
   width: 100%;
-}
-
-.error-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--el-color-danger-light-7);
-  border-radius: 10px;
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-  font-size: var(--geo-font-size-base);
 }
 
 .empty-detail {

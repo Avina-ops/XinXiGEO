@@ -23,6 +23,7 @@
             v-for="question in config.questions"
             :key="question.id"
           >
+            <span class="intent">{{ question.intentLabel }}</span>
             {{ question.text }}
           </li>
         </ol>
@@ -30,17 +31,20 @@
       <div class="plan-section">
         <div class="section-heading">监测平台</div>
         <div class="plan-platforms">
-          <span
-            v-for="name in config.platforms"
-            :key="name"
-            class="platform-chip"
-            :style="{ '--platform-color': platformColor(name) }"
-          >
-            <span class="platform-chip__dot"></span>{{ name }}
-          </span>
+          <PlatformChips :platforms="config.platforms" />
         </div>
       </div>
       <div class="plan-summary">
+        <div class="summary-item">
+          <span>采集模式 · 周期</span>
+          <strong>
+            {{ config.captureLabel }} · {{ config.scheduleLabel }}
+          </strong>
+        </div>
+        <div class="summary-item">
+          <span>本轮预计调用</span>
+          <strong>{{ config.callCount }} 次 · 演示约 6 秒</strong>
+        </div>
         <div class="summary-item">
           <span>采样次数</span>
           <strong>每题每平台 {{ config.sampleCount }} 次</strong>
@@ -59,7 +63,7 @@
 </template>
 
 <script setup>
-import { platformColor } from "../../../utils/platformTheme.js";
+import PlatformChips from "../../../components/PlatformChips.vue";
 
 defineProps({
   config: {
@@ -133,6 +137,15 @@ defineProps({
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.intent {
+  display: inline-block;
+  margin: 3px 6px 3px 0;
+  padding: 1px 7px;
+  background: #edf3ff;
+  color: #315bc9;
+  border-radius: 5px;
+}
+
 .plan-questions li::marker {
   color: #8ca4c8;
 }

@@ -1,5 +1,5 @@
 /** 优化行动类别字典，顺序即检查清单展示顺序。 */
-export const ACTION_CATEGORIES = [
+const ACTION_CATEGORIES = [
   { value: "official_tech", label: "官网技术/结构改造" },
   { value: "official_content", label: "官网内容补全" },
   { value: "third_party", label: "第三方信源投放" },
@@ -60,7 +60,7 @@ const PROGRESS_KEY = "xinxi-geo-strategy-action-progress-v1";
  * @param {string} text 行动文案。
  * @returns {string} 类别值。
  */
-export const detectActionCategory = (text) => {
+const detectActionCategory = (text) => {
   const content = String(text || "").toLowerCase();
   const hit = CATEGORY_RULES.find((rule) =>
     rule.keywords.some((keyword) => content.includes(keyword)),
@@ -93,65 +93,39 @@ const hashText = (text) => {
   return value.toString(36);
 };
 
-/**
- * 归一化策略的行动清单。
- * 优先使用接口返回的数组；接口仅返回文本时按标点派生，便于前端先跑通业务。
- * @param {Object} strategy 策略对象。
- * @param {Array<{id?: string, text?: string, category?: string, done?: boolean}>} [strategy.actions] 行动清单。
- * @param {string} [strategy.action] 行动描述文本。
- * @returns {Array<{id: string, text: string, category: string, done: boolean}>} 归一化后的清单。
- */
-export const toActions = (strategy = {}) => {
-  const fromApi = Array.isArray(strategy?.actions) && strategy.actions.length;
-  const source = fromApi
-    ? strategy.actions.map((item) => ({
-        id: item?.id,
-        text: item?.text,
-        category: item?.category,
-        done: item?.done,
-      }))
-    : splitActionText(strategy?.action).map((text) => ({ text }));
+/** 将策略接口的行动文本拆成清单，同一项在重新排序后保留勾选进度。 */
+export const toActions = (action) => {
   const usedIds = new Map();
-  return source
-    .map((item) => {
-      const text = String(item.text || "").trim();
-      if (!text) return null;
-      let id = String(item.id || `action_${hashText(text)}`);
-      // 文案重复时补序号，保证同一条清单内 ID 唯一。
-      const repeated = usedIds.get(id) || 0;
-      usedIds.set(id, repeated + 1);
-      if (repeated) id = `${id}_${repeated + 1}`;
-      return {
-        id,
-        text,
-        category: ACTION_LABELS[item.category]
-          ? item.category
-          : detectActionCategory(text),
-        done: Boolean(item.done),
-      };
-    })
-    .filter(Boolean);
+  return splitActionText(action).map((text) => {
+    const key = hashText(text);
+    const count = usedIds.get(key) || 0;
+    usedIds.set(key, count + 1);
+    return {
+      id: count ? `action_${key}_${count + 1}` : `action_${key}`,
+      text,
+      category: detectActionCategory(text),
+    };
+  });
 };
 
 /**
  * 读取指定策略已勾选的行动 ID。
- * 未记录过进度时返回 null，与“记录过但全部取消”的空数组区分开；
- * 非法 JSON 或结构不符时同样返回 null。
+ * 未记录、非法 JSON 或结构不符时返回空数组。
  * @param {string} strategyId 策略 ID。
- * @returns {Array<string>|null} 已完成行动的 ID 列表。
+ * @returns {Array<string>} 已完成行动的 ID 列表。
  */
 export const readActionProgress = (strategyId) => {
-  if (!strategyId) return null;
+  if (!strategyId) return [];
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return null;
+    if (!raw) return [];
     const store = JSON.parse(raw);
-    if (!store || typeof store !== "object") return null;
+    if (!store || typeof store !== "object") return [];
     const list = store[String(strategyId)];
-    if (!Array.isArray(list)) return null;
+    if (!Array.isArray(list)) return [];
     return list.filter((item) => typeof item === "string");
   } catch {
-    return null;
+    return [];
   }
 };
 

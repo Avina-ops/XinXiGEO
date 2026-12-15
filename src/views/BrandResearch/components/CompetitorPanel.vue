@@ -1,21 +1,42 @@
 <template>
   <article class="competitor-card">
+    <div class="question-picker">
+      <strong>逐题查看</strong>
+      <ElSelect
+        v-model="questionId"
+        aria-label="选择监测问题"
+      >
+        <ElOption
+          v-for="item in analysis.questions"
+          :key="item.id"
+          :value="item.id"
+          :label="
+            item.findingCount
+              ? item.label + '（' + item.findingCount + ' 项发现）'
+              : item.label
+          "
+        />
+      </ElSelect>
+    </div>
     <div class="result-wrap">
-      <MonitorResultTable :rows="analysis.rows" />
+      <MonitorResultTable
+        :key="questionId"
+        :rows="rows"
+      />
     </div>
 
     <div
-      v-if="analysis.findings.length"
+      v-if="findings.length"
       class="findings"
     >
       <h4 class="findings-title">
         <ElIcon>
           <MagicStick />
         </ElIcon>
-        诊断发现
+        当前问题的诊断发现
       </h4>
       <div
-        v-for="finding in analysis.findings"
+        v-for="finding in findings"
         :key="finding.id"
         class="finding"
       >
@@ -23,9 +44,9 @@
         <ElButton
           link
           type="primary"
-          @click="emit('create-strategy', finding)"
+          @click="emit('create-strategy')"
         >
-          创建策略
+          制定优化策略
         </ElButton>
       </div>
     </div>
@@ -33,19 +54,43 @@
 </template>
 
 <script setup>
-import { ElButton, ElIcon } from "element-plus";
+import { computed, ref } from "vue";
+import { ElButton, ElIcon, ElOption, ElSelect } from "element-plus";
 import { MagicStick } from "@element-plus/icons-vue";
 import MonitorResultTable from "../../../components/MonitorResultTable.vue";
 
-defineProps({
+/**
+ * 竞争对手分析面板
+ * @param {Object} analysis - 竞争对手分析数据
+ */
+const props = defineProps({
   analysis: { type: Object, required: true },
 });
 const emit = defineEmits(["create-strategy"]);
+
+const questionId = ref(props.analysis.questions[0].id);
+const rows = computed(() =>
+  props.analysis.rows.filter((row) => row.questionId === questionId.value),
+);
+const findings = computed(() =>
+  props.analysis.findings.filter(
+    (item) => item.questionId === questionId.value,
+  ),
+);
 </script>
 
 <style scoped>
 .competitor-card {
   width: 100%;
+}
+
+.question-picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: var(--geo-font-size-base);
 }
 
 .result-wrap {

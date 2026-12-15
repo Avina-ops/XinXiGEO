@@ -35,8 +35,8 @@ const request = ({ url, method = "get", params, data, opt = {} }) => {
     body: data ? JSON.stringify(data) : undefined,
   }).then((response) =>
     response.json().then((result) => {
-      if (!response.ok) throw new Error(result.message || "请求失败");
-      return result;
+      if (response.ok && result.code === 200) return result;
+      throw new Error(result.message || "请求失败");
     }),
   );
 };

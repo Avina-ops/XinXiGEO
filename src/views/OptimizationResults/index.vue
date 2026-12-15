@@ -1,18 +1,12 @@
 <template>
+  <!-- 效果复测详情页 -->
   <section
     class="results-page"
-    v-loading="loading"
+    v-loading="resultList.loading"
   >
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>{{ isDetail ? "效果复测详情" : "效果复测" }}</h1>
-        <p>
-          {{
-            isDetail
-              ? "对比优化前后的平台表现，重点查看优化后的复测结果。"
-              : "按项目查看优化前后的监测表现、阶段性报告、关键词与引用趋势以及媒体覆盖汇总。"
-          }}
-        </p>
       </div>
       <ElButton
         v-if="isDetail"
@@ -23,36 +17,27 @@
       </ElButton>
     </header>
 
+    <!-- 效果复测详情页 -->
     <ResultDetail
       v-if="isDetail"
       :project-id="detail.projectId"
       :strategy-id="detail.strategyId"
     />
 
+    <!-- 效果复测列表页 -->
     <template v-else>
-      <p
-        v-if="error"
-        class="error-bar"
-        role="alert"
-      >
-        <ElIcon>
-          <WarningFilled />
-        </ElIcon>
-        <span>{{ error }}</span>
-        <ElButton
-          link
-          type="primary"
-          @click="load"
-          >重试</ElButton
-        >
-      </p>
+      <ErrorBar
+        v-if="resultList.error"
+        :message="resultList.error"
+        @retry="load"
+      />
 
       <div
-        v-if="results.length"
+        v-if="resultList.lists.length"
         class="table-card"
       >
         <ElTable
-          :data="results"
+          :data="resultList.lists"
           row-key="id"
           class="result-table"
         >
@@ -104,8 +89,9 @@
               <b
                 v-else
                 class="ratio__single"
-                >{{ rateText(row.summary.beforeRates.brandMentionRate) }}</b
               >
+                {{ rateText(row.summary.beforeRates.brandMentionRate) }}
+              </b>
             </template>
           </ElTableColumn>
 
@@ -128,8 +114,9 @@
               <b
                 v-else
                 class="ratio__single"
-                >{{ rateText(row.summary.beforeRates.officialCiteRate) }}</b
               >
+                {{ rateText(row.summary.beforeRates.officialCiteRate) }}
+              </b>
             </template>
           </ElTableColumn>
 
@@ -153,50 +140,54 @@
                 link
                 type="primary"
                 @click="openDetail(row)"
-                >查看结果</ElButton
               >
+                查看结果
+              </ElButton>
             </template>
           </ElTableColumn>
         </ElTable>
       </div>
 
+      <!-- 暂无优化结果提示 -->
       <div
-        v-else-if="!loading && !error"
+        v-else-if="!resultList.loading && !resultList.error"
         class="empty-state"
       >
         <ElIcon>
           <Trophy />
         </ElIcon>
-        <p>暂无优化结果，执行优化计划后可在此查看。</p>
+        <p>暂无优化结果，执行优化策略后可在此查看。</p>
       </div>
     </template>
   </section>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElButton, ElIcon, ElTable, ElTableColumn } from "element-plus";
-import { Back, Right, Trophy, WarningFilled } from "@element-plus/icons-vue";
+import { Back, Right, Trophy } from "@element-plus/icons-vue";
+import ErrorBar from "../../components/ErrorBar.vue";
 import { getOptimizationResults } from "../../apis/results.js";
 import ResultDetail from "./components/ResultDetail.vue";
 
-/** 把接口返回的百分比格式化为展示文案。 */
-const rateText = (rate) => {
-  return rate === null || rate === undefined ? "—" : `${rate}%`;
-};
-
 const route = useRoute();
 const router = useRouter();
-const results = ref([]);
-const loading = ref(false);
-const error = ref("");
-let listRequest = 0;
 
+// 优化结果列表
+const resultList = reactive({
+  lists: [],
+  loading: false,
+  error: "",
+});
+let requestId = 0;
+
+// 是否是详情页
 const isDetail = computed(() => {
   return Boolean(route.query.project && route.query.strategy);
 });
 
+// 详情页参数
 const detail = computed(() => {
   return {
     projectId: route.query.project || "",
@@ -204,6 +195,7 @@ const detail = computed(() => {
   };
 });
 
+// 打开详情页
 const openDetail = (row) => {
   router.push({
     path: "/optimization-results",
@@ -214,32 +206,38 @@ const openDetail = (row) => {
   });
 };
 
+// 返回列表页
 const backToList = () => {
   router.push({ path: "/optimization-results" });
 };
 
+// 把接口返回的百分比格式化为展示文案
+const rateText = (rate) => {
+  return rate === null || rate === undefined ? "—" : `${rate}%`;
+};
+
+// 加载优化结果
 const load = () => {
-  const id = ++listRequest;
-  loading.value = true;
-  error.value = "";
-  return getOptimizationResults()
-    .then((resData) => {
-      if (id !== listRequest) return;
-      if (resData.code !== 200)
-        throw new Error(resData.message || "读取优化结果失败，请重试。");
-      results.value = resData.data.lists;
+  const id = ++requestId;
+  resultList.loading = true;
+  resultList.error = "";
+  getOptimizationResults()
+    .then((response) => {
+      if (id !== requestId) return;
+      if (response.code === 200) resultList.lists = response.data.lists;
     })
-    .catch((cause) => {
-      if (id === listRequest)
-        error.value = cause.message || "读取优化结果失败，请重试。";
+    .catch((error) => {
+      if (id === requestId) {
+        resultList.error = error.message || "读取优化结果失败，请重试。";
+      }
     })
     .finally(() => {
-      if (id === listRequest) loading.value = false;
+      if (id === requestId) resultList.loading = false;
     });
 };
 
 onBeforeUnmount(() => {
-  listRequest++;
+  requestId++;
 });
 
 onMounted(load);
@@ -266,19 +264,6 @@ onMounted(load);
   color: #8a94a6;
   font-size: var(--geo-font-size-base);
   line-height: 1.6;
-}
-
-.error-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--el-color-danger-light-7);
-  border-radius: 10px;
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
-  font-size: var(--geo-font-size-base);
 }
 
 .table-card {

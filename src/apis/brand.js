@@ -3,10 +3,12 @@ import {
   simulateResponse,
   monitorOptions,
   monitorPlan,
-  readProject,
   recommendedQuestions,
-  startRound,
 } from "../mocks/brandMonitor.js";
+import {
+  readMonitorProject,
+  startMonitorRound,
+} from "../mocks/projectRecords.js";
 import request from "../utils/request.js";
 
 /**
@@ -46,10 +48,10 @@ export const previewBrandMonitorPlan = (data) => {
 
 export const startBrandMonitorRound = (data) => {
   // return request({ url: `/api/brands/projects/${data.projectId}/rounds`, method: "post", data });
-  return simulateResponse(() => startRound(data.userId, data));
+  return simulateResponse(() => startMonitorRound(data));
 };
 
 export const getBrandMonitorProject = (params) => {
   // return request({ url: `/api/brands/projects/${params.projectId}`, method: "get", params });
-  return simulateResponse(() => readProject(params.userId, params.projectId));
+  return simulateResponse(() => readMonitorProject(params));
 };

@@ -3,23 +3,11 @@
     v-loading="loading"
     class="delivery-detail"
   >
-    <p
+    <ErrorBar
       v-if="error"
-      class="error-bar"
-      role="alert"
-    >
-      <ElIcon>
-        <WarningFilled />
-      </ElIcon>
-      <span>{{ error }}</span>
-      <ElButton
-        link
-        type="primary"
-        @click="load"
-      >
-        重试
-      </ElButton>
-    </p>
+      :message="error"
+      @retry="load"
+    />
 
     <article
       v-if="article"
@@ -333,7 +321,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, toRefs, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
   ElButton,
@@ -353,8 +341,8 @@ import {
   Link,
   Promotion,
   TrendCharts,
-  WarningFilled,
 } from "@element-plus/icons-vue";
+import ErrorBar from "../../../components/ErrorBar.vue";
 import {
   getArticleCitationStats,
   getArticleDetail,
@@ -416,16 +404,27 @@ const props = defineProps({
 const emit = defineEmits(["back"]);
 
 const router = useRouter();
-const article = ref(null);
-const citation = ref(null);
-const channelGroups = ref([]);
-const selectedCodes = ref([]);
-const urlDrafts = reactive({});
-const urlErrors = reactive({});
-const savingCode = ref("");
-const loading = ref(false);
-const saving = ref(false);
-const error = ref("");
+
+// 文章详情数据
+const detail = reactive({
+  article: null,
+  citation: null,
+  channelGroups: [],
+  loading: false,
+  error: "",
+});
+const { article, citation, channelGroups, loading, error } = toRefs(detail);
+
+// 渠道选择与链接表单
+const delivery = reactive({
+  selectedCodes: [],
+  urlDrafts: {},
+  urlErrors: {},
+  savingCode: "",
+  saving: false,
+});
+const { selectedCodes, urlDrafts, urlErrors, savingCode, saving } =
+  toRefs(delivery);
 /** 请求序号，连续切换文章时只有最后一次结果可以更新界面。 */
 let requestId = 0;
 
@@ -454,8 +453,6 @@ const hitTotal = computed(() => {
 
 /**
  * 用文章数据重置链接输入框与字段错误。
- * @param {Object|null} row 文章对象。
- * @returns {void}
  */
 const syncDrafts = (row) => {
   Object.keys(urlDrafts).forEach((key) => delete urlDrafts[key]);
@@ -466,26 +463,24 @@ const syncDrafts = (row) => {
 };
 
 /**
- * 依次读取文章详情、引用统计与可选投放渠道。
- * @returns {Promise<void>} 无返回值。
+ * 读取文章详情、引用统计与可选投放渠道。
  */
 const load = () => {
-  requestId += 1;
-  const currentRequestId = requestId;
+  const currentRequestId = ++requestId;
   loading.value = true;
   error.value = "";
   selectedCodes.value = [];
-  return Promise.all([
+  Promise.all([
     getArticleDetail({ article_id: props.articleId }),
     getArticleCitationStats({ article_id: props.articleId }),
     getDeliveryChannels(),
   ])
     .then(([detailRes, citationRes, channelRes]) => {
       if (currentRequestId !== requestId) return;
-      const failed = [detailRes, citationRes, channelRes].find(
-        (res) => res.code !== 200,
+      const succeed = [detailRes, citationRes, channelRes].every(
+        (res) => res.code === 200,
       );
-      if (failed) throw new Error(failed.message || "文章读取失败，请重试。");
+      if (!succeed) throw new Error("文章读取失败，请重试。");
       if (!detailRes.data) throw new Error("未找到该文章，可能已被删除。");
       article.value = detailRes.data;
       citation.value = citationRes.data;
@@ -503,7 +498,7 @@ const load = () => {
 
 /**
  * 确认投放，成功后清空已选渠道并重新拉取引用统计。
- * @returns {Promise<void>} 无返回值。
+ * @returns {void}
  */
 const handlePublish = () => {
   if (saving.value || !selectedCodes.value.length) return;
@@ -511,7 +506,7 @@ const handlePublish = () => {
   const chosen = [...selectedCodes.value];
   const currentRequestId = requestId;
   saving.value = true;
-  return ElMessageBox.confirm(
+  ElMessageBox.confirm(
     `确认把文章投放至 ${chosen.length} 个渠道吗？投放后渠道不可撤回，链接可随时回填。`,
     "确认投放",
     {
@@ -529,18 +524,18 @@ const handlePublish = () => {
     })
     .then((resData) => {
       if (currentRequestId !== requestId) return;
-      if (resData.code !== 200)
-        throw new Error(resData.message || "投放失败，请重试。");
-      article.value = resData.data;
-      selectedCodes.value = [];
-      syncDrafts(resData.data);
-      ElMessage.success("投放完成，请回填各渠道的发布链接。");
-      return getArticleCitationStats({ article_id: props.articleId }).then(
-        (statsRes) => {
-          if (currentRequestId === requestId && statsRes.code === 200)
-            citation.value = statsRes.data;
-        },
-      );
+      if (resData.code === 200) {
+        article.value = resData.data;
+        selectedCodes.value = [];
+        syncDrafts(resData.data);
+        ElMessage.success("投放完成，请回填各渠道的发布链接。");
+        return getArticleCitationStats({ article_id: props.articleId }).then(
+          (statsRes) => {
+            if (currentRequestId === requestId && statsRes.code === 200)
+              citation.value = statsRes.data;
+          },
+        );
+      }
     })
     .catch((cause) => {
       if (currentRequestId !== requestId) return;
@@ -555,7 +550,7 @@ const handlePublish = () => {
 /**
  * 保存单个渠道的发布链接，失败信息显示在该渠道下方。
  * @param {Object} channel 渠道对象。
- * @returns {Promise<void>} 无返回值。
+ * @returns {void}
  */
 const handleSaveUrl = (channel) => {
   const code = channel.channel_code;
@@ -569,18 +564,18 @@ const handleSaveUrl = (channel) => {
   delete urlErrors[code];
   const currentRequestId = requestId;
   savingCode.value = code;
-  return updateDeliveryUrl({
+  updateDeliveryUrl({
     article_id: props.articleId,
     channel_code: code,
     published_url: value,
   })
     .then((resData) => {
-      if (resData.code !== 200)
-        throw new Error(resData.message || "链接保存失败，请重试。");
       if (currentRequestId !== requestId) return;
-      article.value = resData.data;
-      if (urlDrafts[code].trim() === value) urlDrafts[code] = value;
-      ElMessage.success("发布链接已保存。");
+      if (resData.code === 200) {
+        article.value = resData.data;
+        if (urlDrafts[code].trim() === value) urlDrafts[code] = value;
+        ElMessage.success("发布链接已保存。");
+      }
     })
     .catch((cause) => {
       if (currentRequestId !== requestId) return;
