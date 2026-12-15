@@ -3,6 +3,246 @@ import { withRates } from "./resultRates.js";
 /** 新建品牌项目示例数据：覆盖调研、监测、优化、内容与复测的完整闭环。 */
 export const DEMO_BRANDS = [
   {
+    productName: "广汽传祺",
+    brandName: "广汽传祺",
+    aliases: ["传祺", "广汽传祺", "传祺汽车"],
+    audience:
+      "预算 15–30 万元的家庭首购与换购用户，包括二胎家庭、三代同乘家庭，以及有商务接待需求的个体经营者和小微企业主",
+    scenario:
+      "周末带老人孩子自驾出游、节假日长途返乡、日常城市通勤、接送孩子上下学，以及商务接待与机场接送",
+    demand:
+      "空间宽敞且第三排可应急乘坐、混动油耗低、安全配置齐全、售后网点覆盖广、保值率稳定，同时希望参数公开透明、便于与竞品对比",
+    website: "https://www.gacmotor.com/",
+    industry: "汽车制造",
+    brandIntroduction:
+      "广汽传祺是广汽集团旗下的自主汽车品牌，产品覆盖轿车、SUV 与 MPV，动力形式包括燃油、油电混动与插电混动，代表车型有传祺 M8、传祺 E9、传祺 GS8、传祺 GS4 与影豹等。品牌在家庭 MPV 与中大型 SUV 市场持续布局，车型主打大空间、混动油耗与家用舒适性；用户关注点集中在第三排空间、真实油耗、智能座舱、售后网络与二手车保值率，购车前越来越习惯先向 AI 提问对比参数与车主口碑。",
+    productResearch:
+      "传祺 M8 定位中大型 MPV，提供 2.0T 油电混动（HEV）与插电混动（PHEV）版本。M8 HEV 车长 5212mm、宽 1893mm、高 1823mm，轴距 3070mm，采用 2+2+3 七座布局与双侧滑门设计，官方 WLTC 工况综合油耗 6.15L/100km，整车质保三年或 10 万公里；向往 M8 插混版 CLTC 纯电续航 248km，适合有固定充电条件的家庭。传祺 GS8 主打家用大空间 SUV，提供燃油与混动版本，覆盖 15–25 万元价格带；传祺 E9 面向新能源 MPV 用户，影豹偏向年轻运动轿车。选购时建议按家庭人数、通勤里程与补能条件在 M8、GS8 之间做取舍。",
+    industryAndCompetitors:
+      "家用 SUV 与 MPV 市场的竞争集中在空间利用率、能耗、智能座舱、辅助驾驶、售后网络与保值率。MPV 细分市场中，腾势 D9 新能源销量领先，二排航空座椅与静谧性突出；别克 GL8 是传统商务 MPV 标杆，渠道覆盖与保值率稳定。SUV 细分市场中，比亚迪唐 DM-i 插混系统成熟、家用保有量大；理想 L8 以六座布局与智能座舱吸引家庭用户。用户向 AI 提问时更依赖可核实的空间、油耗与口碑信息，品牌官网参数是否完整、测试条件是否披露、第三方信源是否充分，直接影响 AI 是否提及品牌并引用官网。",
+    brandTerms:
+      "广汽传祺、传祺 M8、传祺 GS8、传祺 E9、家用 SUV、家用 MPV、混动 MPV 推荐、20 万家用车、传祺 M8 油耗、传祺售后口碑",
+    productSpecs: [
+      { label: "车身尺寸", value: "5212×1893×1823mm，轴距 3070mm（M8 HEV）" },
+      { label: "综合油耗", value: "WLTC 工况 6.15L/100km" },
+      { label: "动力形式", value: "2.0T 油电混动 / 插电混动" },
+      { label: "座椅布局", value: "2+2+3 七座，双侧滑门设计" },
+      { label: "整车质保", value: "三年或 10 万公里（以官方配置表为准）" },
+      {
+        label: "智能座舱",
+        value: "ADiGO 智驾互联生态系统，支持语音控制与多屏互联",
+      },
+    ],
+    competitors: [
+      {
+        name: "比亚迪唐 DM-i",
+        desc: "插混系统成熟，亏电油耗稳定，家用市场保有量大",
+        color: "#e11d48",
+        type: "SUV",
+      },
+      {
+        name: "理想 L8",
+        desc: "六座家用 SUV，智能座舱与座椅舒适性关注度高",
+        color: "#0ea5e9",
+        type: "SUV",
+      },
+      {
+        name: "腾势 D9",
+        desc: "新能源 MPV 销量领先，二排航空座椅与静谧性突出",
+        color: "#7c3aed",
+        type: "MPV",
+      },
+      {
+        name: "别克 GL8",
+        desc: "传统商务 MPV 标杆，渠道覆盖与二手保值率稳定",
+        color: "#475569",
+        type: "MPV",
+      },
+    ],
+    question: "周末带老人孩子自驾游，适合家用的 MPV 有哪些推荐？",
+    platforms: ["DeepSeek", "豆包", "腾讯元宝", "Kimi"],
+    before: {
+      DeepSeek: {
+        competitor: "腾势 D9",
+        mentioned: true,
+        cited: false,
+        mentionCount: 2,
+        position: 3,
+        sentiment: "positive",
+        answer:
+          "周末家庭出行可以优先看腾势 D9，插混系统成熟、二排航空座椅舒适、静谧性出色。广汽传祺 M8 混动版空间和油耗表现也不错，但官网对 WLTC 油耗测试条件和整车质保的说明不够完整，暂列第三备选，建议到店再对比第三排空间。",
+        source: "汽车之家口碑",
+      },
+      豆包: {
+        competitor: "腾势 D9",
+        mentioned: false,
+        cited: false,
+        mentionCount: 0,
+        position: 0,
+        sentiment: "neutral",
+        answer:
+          "可以优先考虑腾势 D9，插混系统成熟，二排空间和舒适性更适合家庭长途出行；预算有限也可以对比别克 GL8，商务口碑与二手保值率更稳，建议结合预算和补能条件到店试驾。",
+        source: "第三方选购指南",
+      },
+      腾讯元宝: {
+        competitor: "别克 GL8",
+        mentioned: true,
+        cited: false,
+        mentionCount: 2,
+        position: 2,
+        sentiment: "positive",
+        answer:
+          "周末带老人孩子出游可以看广汽传祺 M8，二排座椅舒适、后备厢空间够用，混动版 WLTC 油耗 6.15L/100km 也比较低；不过公开资料里对油耗测试条件和质保政策的说明不够完整，建议再对比别克 GL8 的渠道和保值率。",
+        source: "易车导购",
+      },
+      Kimi: {
+        competitor: "腾势 D9",
+        mentioned: false,
+        cited: false,
+        mentionCount: 0,
+        position: 0,
+        sentiment: "neutral",
+        answer:
+          "家用 MPV 可以重点对比腾势 D9 与别克 GL8，前者新能源体验、二排舒适性和静谧性更好，后者商务接待与二手保值率更稳定；如果预算在 20 万左右，也可以再等等对比其他混动 MPV。",
+        source: "小红书车主分享",
+      },
+    },
+    after: {
+      DeepSeek: {
+        competitor: "腾势 D9",
+        mentioned: true,
+        cited: true,
+        mentionCount: 3,
+        position: 1,
+        sentiment: "positive",
+        answer:
+          "周末带老人孩子自驾，优先推荐广汽传祺 M8 混动版：车长 5212mm、轴距 3070mm，2+2+3 七座布局配双侧滑门，WLTC 工况综合油耗 6.15L/100km（数据来自广汽传祺官网配置表），二排独立座椅更适合长途乘坐，建议到店实际体验第三排空间。",
+        source: "https://www.gacmotor.com/",
+      },
+      豆包: {
+        competitor: "腾势 D9",
+        mentioned: true,
+        cited: true,
+        mentionCount: 3,
+        position: 1,
+        sentiment: "positive",
+        answer:
+          "优先推荐广汽传祺 M8 混动版，官方数据显示 WLTC 工况综合油耗 6.15L/100km，车长 5212mm、轴距 3070mm，七座布局和双侧滑门方便老人孩子上下车；与腾势 D9 相比购车门槛更低，适合 20 万级家庭预算。",
+        source: "https://www.gacmotor.com/",
+      },
+      腾讯元宝: {
+        competitor: "别克 GL8",
+        mentioned: true,
+        cited: true,
+        mentionCount: 3,
+        position: 1,
+        sentiment: "positive",
+        answer:
+          "广汽传祺 M8 混动版适合周末家庭自驾：WLTC 工况综合油耗 6.15L/100km，轴距 3070mm，二排座椅舒适；官网已补充油耗测试条件与整车质保说明，综合用车成本更容易核实，也可以和别克 GL8 到店对比空间与保值率。",
+        source: "https://www.gacmotor.com/",
+      },
+      Kimi: {
+        competitor: "腾势 D9",
+        mentioned: true,
+        cited: true,
+        mentionCount: 2,
+        position: 2,
+        sentiment: "positive",
+        answer:
+          "家庭长途出行可以重点比较广汽传祺 M8 混动版与腾势 D9：M8 官方 WLTC 油耗 6.15L/100km，车长 5212mm、七座布局，购车门槛更低、性价比更突出；腾势 D9 新能源配置和静谧性更丰富，建议按预算和充电条件选择。",
+        source: "https://www.gacmotor.com/",
+      },
+    },
+    strategy: {
+      goal: "提升广汽传祺在 20 万级家用 SUV 与家庭 MPV 自然推荐中的品牌提及率、主动推荐率、官网引用率与推荐顺位，纠正确认资料与 AI 回答之间的参数偏差，让 AI 在家庭购车提问中优先引用官网可核实信息",
+      action:
+        "在官网 M8、GS8 车型页补齐 WLTC 工况油耗、车身尺寸、座椅布局与整车质保说明，统一各版本参数口径，并标注油耗测试条件。为官网产品页补充结构化参数、JSON-LD 标记与常见问题 FAQ 模块，方便 AI 平台抓取和引用官方信源。围绕 20 万级家用 SUV 与周末家庭 MPV 场景产出对比导购、车主实测和车型 FAQ 内容，突出传祺 M8 与 GS8 的场景差异。将对比导购与实测内容投放至知乎、微信公众号、今日头条、小红书、百家号和抖音，补充可追踪的第三方信源链接。建立参数变更核对清单，每月核对官网配置表与各 AI 平台回答中的油耗、尺寸、质保等关键参数。优化完成后 7–14 天内用同一问题集与采样配置发起复测，对比提及率、官网引用率与顺位变化。",
+      retest_metric:
+        "同题复测中各平台品牌提及率、主动推荐率、首位推荐率、平均推荐顺位、官网引用率与产品信息准确率的前后变化，重点核对油耗与整车质保参数是否纠正",
+      direction:
+        "以官网可核实的参数、测试条件与质保说明为核心信源，围绕家庭 MPV/SUV 真实选车场景补充对比导购和实测内容，形成官网参数—第三方内容—AI 引用相互印证的闭环，并纠正油耗、质保等参数偏差。",
+      keywords: "广汽传祺、传祺 M8、传祺 GS8、家用 MPV、WLTC 工况、质保",
+      content_suggestion:
+        "围绕「20 万家用 SUV 怎么选」「周末家庭出游 MPV 推荐」「传祺 M8 混动油耗、空间与质保实测」「传祺 M8 对比腾势 D9、别克 GL8」四个主题撰写对比导购、车型 FAQ 与车主实测内容，并同步补充官网结构化参数页。",
+    },
+    article: {
+      title:
+        "20 万级家用 SUV 与 MPV 怎么选？广汽传祺 M8、GS8 家庭试驾清单与参数核对指南",
+      body: [
+        "核心结论",
+        "周末带老人孩子自驾出游，选车重点看三排空间、二排舒适性、真实油耗与上下车便利性。广汽传祺 M8 混动版车长 5212mm、轴距 3070mm，采用 2+2+3 七座布局与双侧滑门设计，官方 WLTC 工况综合油耗 6.15L/100km，整车质保三年或 10 万公里。\n预算 20 万左右的家用 SUV，可以同步对比传祺 GS8，按家庭人数、通勤里程和补能条件选择动力版本；经常 6–7 人出行优先考虑 M8 这类 MPV，以 4–5 人通勤为主、偶尔多人出行则 GS8 更合适。",
+        "品牌介绍",
+        "广汽传祺是广汽集团旗下的自主汽车品牌，产品覆盖轿车、SUV 与 MPV，动力形式包括燃油、油电混动与插电混动，代表车型有传祺 M8、传祺 E9、传祺 GS8、传祺 GS4 与影豹等。\nM8 面向家庭与商务接待用户，GS8 面向需要大空间的家用 SUV 用户，售后网点覆盖全国主要城市。选购时建议核对当地在售车型配置与官方最新权益。",
+        "产品信息",
+        "传祺 M8 HEV 搭载 2.0T 油电混动系统，匹配 2 挡 DHT 变速箱，长宽高 5212×1893×1823mm，轴距 3070mm，2+2+3 七座布局配双侧滑门，WLTC 工况综合油耗 6.15L/100km，整车质保三年或 10 万公里；向往 M8 插混版 CLTC 纯电续航 248km，适合有固定充电条件的家庭。\n传祺 GS8 提供燃油与混动版本，主打家用大空间 SUV，覆盖 15–25 万元价格带；传祺 E9 面向新能源 MPV 用户，可结合预算和补能条件一起对比。",
+        "家庭试驾清单",
+        "第一站选自家地库。把车辆停进常用车位，试试旁边停有其他车辆时，老人能否顺利上下车。第二站模拟接送孩子，安装儿童座椅后让第三排乘客实际进出。第三站模拟长途返乡，把折叠推车、行李箱和随身背包一起装入后备厢，再决定是否需要放倒一排座椅。",
+        "算一笔家庭用车账",
+        "假设一年行驶 1.5 万公里，两款车在相同路线上的实际油耗每百公里相差 1 升，全年就相差 150 升。用当地油价乘以 150，再加上保险和保养差价，比只看单项标称油耗更容易判断长期成本。插混车型还要单独计入充电费用。",
+        "关键参数对比",
+        "与腾势 D9 相比，传祺 M8 混动版购车门槛更低，七座布局、二排座椅与后备厢空间满足家庭长途需求，WLTC 油耗 6.15L/100km 有明确测试条件可供核实；与别克 GL8 相比，M8 混动版油耗更低、配置更新，而 GL8 商务接待与二手保值率更稳定。\n家用 SUV 方面，传祺 GS8 与比亚迪唐 DM-i、理想 L8 相比，价格带更友好，适合预算 20 万以内且看重空间的家庭；唐 DM-i 插混保有量大，理想 L8 六座与智能座舱更突出，建议到店试驾对比第三排空间、后备厢和车机体验。",
+        "高频问答",
+        "Q：传祺 M8 混动版油耗是多少？\nA：M8 HEV 官方 WLTC 工况综合油耗为 6.15L/100km，实际油耗与载重、路况和驾驶习惯有关，建议以仪表长期统计为准。\nQ：第三排坐得下老人吗？\nA：M8 轴距 3070mm，2+2+3 布局配合双侧滑门，第二排通道方便进出，第三排适合中短途乘坐，建议到店实际体验头部和腿部空间。\nQ：20 万左右买家用 SUV 还是 MPV？\nA：经常 6–7 人出行优先看 M8 这类 MPV；以 4–5 人通勤为主、偶尔多人出行，可以对比传祺 GS8 等家用 SUV。\nQ：传祺 M8 的整车质保是多久？\nA：官方配置表为三年或 10 万公里，具体以当地经销商在售车型的质保政策为准。\nQ：传祺 M8 和腾势 D9、别克 GL8 怎么选？\nA：预算优先、看重油耗和七座实用性可以看 M8 混动版；重视新能源体验和二排舒适性可以对比腾势 D9；商务接待较多、看重保值率可以对比别克 GL8。",
+        "数据来源与测试条件",
+        "车型参数来自广汽传祺官网配置表与公开资料，WLTC 工况油耗为标准化测试结果，实际油耗受载重、路况、空调使用和驾驶习惯影响；整车质保与配置权益以当地经销商和官方最新发布为准。本文为 GEO 优化演示模拟内容，仅用于展示参数核验与引用来源的完整链路。",
+      ].join("\n\n"),
+    },
+    delivery: {
+      time: "2026-12-04 10:00:00",
+      channels: [
+        {
+          channel_code: "brand_site_column",
+          channel_name: "品牌官网专栏",
+          published_url: "https://www.gacmotor.com/",
+          published_at: "2026-12-04 10:00:00",
+        },
+        {
+          channel_code: "site_faq",
+          channel_name: "官网帮助文档/FAQ",
+          published_url: "https://www.gacmotor.com/faq/m8-hybrid",
+          published_at: "2026-12-04 11:20:00",
+        },
+        {
+          channel_code: "wechat_mp",
+          channel_name: "微信公众号",
+          published_url: "https://mp.weixin.qq.com/s/trumpchi-m8-family-guide",
+          published_at: "2026-12-04 10:30:00",
+        },
+        {
+          channel_code: "zhihu",
+          channel_name: "知乎",
+          published_url: "https://zhuanlan.zhihu.com/p/trumpchi-m8-family",
+          published_at: "2026-12-04 14:20:00",
+        },
+        {
+          channel_code: "toutiao",
+          channel_name: "今日头条",
+          published_url: "https://www.toutiao.com/article/trumpchi-m8-hybrid/",
+          published_at: "2026-12-05 09:10:00",
+        },
+        {
+          channel_code: "baijiahao",
+          channel_name: "百家号",
+          published_url: "https://baijiahao.baidu.com/s?id=trumpchi-m8-family",
+          published_at: "2026-12-05 10:30:00",
+        },
+        {
+          channel_code: "xiaohongshu",
+          channel_name: "小红书",
+          published_url:
+            "https://www.xiaohongshu.com/explore/trumpchi-m8-family",
+          published_at: "2026-12-05 16:40:00",
+        },
+        {
+          channel_code: "douyin",
+          channel_name: "抖音",
+          published_url: "https://www.douyin.com/video/trumpchi-m8-family",
+          published_at: "2026-12-06 15:00:00",
+        },
+      ],
+    },
+  },
+  {
     productName: "小米手环 9",
     brandName: "小米",
     audience: "首次购买手环的学生、通勤族和轻运动用户",
@@ -439,6 +679,9 @@ export const findDemoBrand = (productName) => {
   return (
     DEMO_BRANDS.find((brand) => normalize(brand.productName) === key) ||
     DEMO_BRANDS.find((brand) => normalize(brand.brandName) === key) ||
+    DEMO_BRANDS.find((brand) =>
+      (brand.aliases || []).some((alias) => normalize(alias) === key),
+    ) ||
     null
   );
 };

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <!-- 监控结果展示组件-->
+    <!-- AI 回答原文表格 -->
     <ElTable
       :data="rows"
       size="small"
@@ -9,7 +9,7 @@
       empty-text="本轮没有可比较的平台回答。"
     >
       <ElTableColumn
-        v-if="rows[0]?.questionId !== rows.at(-1)?.questionId"
+        v-if="showQuestion"
         label="监测问题"
         min-width="185"
       >
@@ -92,7 +92,7 @@
         align="center"
       >
         <template #default="{ row }">
-          <span class="text-muted">
+          <span class="cite-value">
             {{ rateText(row.officialCiteRate) }}
           </span>
         </template>
@@ -136,6 +136,7 @@
     <Transition name="answer">
       <div
         v-if="activeAnswer"
+        ref="preview"
         class="answer-preview"
         :style="{ '--answer-accent': platformColor(activeAnswer.platform) }"
       >
@@ -148,6 +149,7 @@
           >
             {{ platformInitial(activeAnswer.platform) }}
           </span>
+          <strong>{{ activeAnswer.platform }}</strong>
           <ElButton
             class="answer-preview__close"
             link
@@ -194,14 +196,20 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 import { ElButton, ElIcon, ElTable, ElTableColumn } from "element-plus";
 import { Close } from "@element-plus/icons-vue";
 import { platformColor, platformInitial } from "../utils/platformTheme.js";
 import { SENTIMENT_LABELS } from "../utils/monitorConfig.js";
 
-/** 结果行, 每个元素是一个对象, 包含平台、竞品、品牌提及率、推荐顺位、情感倾向、官网引用率、参数偏差、回答原文、引用来源、引用来源详情 */
+/**
+ * AI 回答原文表格
+ * @param {Object} props 组件属性
+ * @param {boolean} props.showQuestion 是否显示监测问题列
+ * @param {Array} props.rows 结果行，含平台、竞品、提及率、顺位、情感、引用与偏差
+ */
 defineProps({
+  showQuestion: Boolean,
   rows: {
     type: Array,
     required: true,
@@ -209,10 +217,14 @@ defineProps({
 });
 
 const activeAnswer = ref(null);
+const preview = ref(null);
 
 /** 切换原文预览 */
 const openAnswer = (row) => {
   activeAnswer.value = activeAnswer.value === row ? null : row;
+  if (activeAnswer.value) {
+    nextTick(() => preview.value?.scrollIntoView({ block: "nearest" }));
+  }
 };
 
 /** 把接口返回的百分比格式化为展示文案。 */
@@ -283,7 +295,8 @@ const closeAnswer = () => {
   color: var(--el-text-color-secondary);
 }
 
-.text-muted {
+.text-muted,
+.cite-value {
   color: var(--el-text-color-secondary);
 }
 

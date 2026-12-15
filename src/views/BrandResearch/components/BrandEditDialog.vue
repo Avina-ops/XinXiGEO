@@ -1,4 +1,5 @@
 <template>
+  <!-- 编辑品牌资料弹窗 -->
   <ElDialog
     v-model="localVisible"
     width="560px"
@@ -18,7 +19,7 @@
         prop="productName"
       >
         <ElInput
-          v-model="form.productName"
+          v-model.trim="form.productName"
           maxlength="120"
         />
       </ElFormItem>
@@ -27,13 +28,13 @@
         prop="brandName"
       >
         <ElInput
-          v-model="form.brandName"
-          maxlength="80"
+          v-model.trim="form.brandName"
+          maxlength="120"
         />
       </ElFormItem>
       <ElFormItem label="官网">
         <ElInput
-          v-model="form.website"
+          v-model.trim="form.website"
           placeholder="https://example.com"
         />
       </ElFormItem>
@@ -107,15 +108,33 @@
 import { reactive, ref, watch } from "vue";
 import { ElButton, ElDialog, ElForm, ElFormItem, ElInput } from "element-plus";
 
+/**
+ * 编辑品牌资料弹窗组件。
+ * @param {Object} props 组件属性。
+ * @param {boolean} props.busy - 是否正在提交。
+ * @param {Object} props.profile - 品牌资料。
+ * @param {string} props.productName - 产品或服务名称。
+ */
 const props = defineProps({
-  busy: { type: Boolean, default: false },
-  profile: { type: Object, default: () => ({}) },
-  productName: { type: String, default: "" },
+  busy: {
+    type: Boolean,
+    default: false,
+  },
+  profile: {
+    type: Object,
+    default: () => ({}),
+  },
+  productName: {
+    type: String,
+    default: "",
+  },
 });
 const emit = defineEmits(["submit"]);
 
 const formRef = ref(null);
 const localVisible = defineModel("visible", { type: Boolean, default: false });
+
+// 表单字段
 const keys = [
   "productName",
   "brandName",

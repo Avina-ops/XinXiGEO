@@ -83,7 +83,6 @@ defineProps({
   padding: 0 16px 16px;
   border: 1px solid #e1e7f1;
   border-radius: 12px;
-  background: #fcfdff;
 }
 
 .plan-header {

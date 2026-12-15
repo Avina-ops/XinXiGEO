@@ -17,37 +17,75 @@
         v-if="round.summary"
         class="diagnosis"
       >
-        <strong>诊断摘要</strong>
-        <p>
-          {{ round.summary.questionCount }} 个问题 ·
-          {{ round.summary.platformCount }} 个平台 ·
-          {{ round.summary.total }} 条有效回答
-        </p>
+        <div class="diagnosis-head">
+          <strong>诊断摘要</strong>
+          <p>
+            {{ round.summary.questionCount }} 个问题 ·
+            {{ round.summary.platformCount }} 个平台 ·
+            {{ round.summary.total }} 条有效回答
+          </p>
+        </div>
+        <div class="visibility">
+          <ElProgress
+            v-if="visibility.score !== null"
+            type="circle"
+            :percentage="visibility.score"
+            :width="112"
+            :stroke-width="12"
+            color="#3464f4"
+            aria-label="品牌 AI 可见度"
+          >
+            <strong class="score">{{ visibility.score }}</strong>
+            <small>满分 100</small>
+          </ElProgress>
+          <div class="visibility-copy">
+            <strong>品牌 AI 可见度</strong>
+            <ElTag
+              size="small"
+              round
+              :type="visibility.tagType"
+            >
+              {{ visibility.level }}
+            </ElTag>
+            <p>{{ round.summary.insight }}</p>
+          </div>
+          <ElButton
+            v-if="visibility.score !== null"
+            class="strategy-btn"
+            type="primary"
+            @click="emit('create-strategy')"
+          >
+            制定优化策略
+            <ElIcon class="strategy-btn__icon">
+              <Right />
+            </ElIcon>
+          </ElButton>
+        </div>
         <dl class="metrics">
           <div
             v-for="metric in round.summary.metrics"
             :key="metric.label"
+            :class="{
+              'is-alert': metric.label === '参数偏差' && metric.value > 0,
+            }"
           >
             <dt>{{ metric.label }}</dt>
             <dd>{{ metric.value }}</dd>
             <small>{{ metric.detail }}</small>
           </div>
         </dl>
-        <p>
-          前三项仅统计不含本品牌及产品名的品类和场景问题，共
-          {{
-            round.summary.samples
-          }}
-          条回答。官网引用率统计全部可追踪引用的回答。
+        <p class="diagnosis-note">
+          前三项仅统计不点名的品类和场景提问，共
+          {{ round.summary.samples }} 条回答。
         </p>
-        <div class="insight">{{ round.summary.insight }}</div>
       </section>
-      <p
+      <div
         v-else
         class="round-question"
       >
-        监测问题：{{ round.question }}
-      </p>
+        <span class="round-question-label">监测问题</span>
+        <p>{{ round.question }}</p>
+      </div>
       <div class="round-platforms">
         <span class="platforms-label">监测平台：</span>
         <PlatformChips :platforms="platforms" />
@@ -59,13 +97,13 @@
 
     <div class="round-body">
       <div
-        v-if="round.pending"
+        v-if="round.status === 'pending'"
         class="pending"
       >
         开始日期未到，本轮监测待开始。
       </div>
       <div
-        v-else-if="round.status === 'monitoring'"
+        v-else-if="round.status === 'running'"
         class="monitoring"
         role="status"
       >
@@ -88,6 +126,8 @@
 
 <script setup>
 import { computed } from "vue";
+import { ElButton, ElIcon, ElProgress, ElTag } from "element-plus";
+import { Right } from "@element-plus/icons-vue";
 import CompetitorPanel from "./CompetitorPanel.vue";
 import PlatformChips from "../../../components/PlatformChips.vue";
 
@@ -97,6 +137,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["create-strategy"]);
 
+const visibility = computed(() => props.round.summary.visibility);
 const platforms = computed(() => {
   if (props.round.platforms?.length) return props.round.platforms;
   return (props.round.results || [])
@@ -104,15 +145,14 @@ const platforms = computed(() => {
     .filter(Boolean);
 });
 const statusText = computed(() => {
-  if (props.round.pending) return "待开始";
-  return props.round.status === "monitoring" ? "监测中" : "监测完成";
+  if (props.round.status === "pending") return "待开始";
+  if (props.round.status === "running") return "监测中";
+  return "诊断完成";
 });
 const statusClass = computed(() => ({
-  "round-status--pending": !!props.round.pending,
-  "round-status--monitoring":
-    props.round.status === "monitoring" && !props.round.pending,
-  "round-status--done":
-    !props.round.pending && props.round.status !== "monitoring",
+  "round-status--pending": props.round.status === "pending",
+  "round-status--monitoring": props.round.status === "running",
+  "round-status--done": props.round.status === "completed",
 }));
 </script>
 
@@ -122,44 +162,158 @@ const statusClass = computed(() => ({
   line-height: 1.6;
 }
 
-.diagnosis p,
-.metrics small {
-  margin: 6px 0;
-  color: #61728c;
+.diagnosis-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.diagnosis-head strong {
+  color: #101828;
+  font-size: calc(var(--geo-font-size-base) + 1px);
+  font-weight: 700;
+}
+
+.diagnosis-head p {
+  margin: 0;
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+.diagnosis-note {
+  margin: 0 0 12px;
+  color: #98a2b3;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: 10px;
-  margin: 14px 0;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 12px;
+  margin: 14px 0 12px;
 }
 
 .metrics div {
-  padding: 12px;
-  border: 1px solid #e5ecf8;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e9edf5;
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.metrics div:hover {
+  border-color: #d6e2ff;
+  box-shadow: 0 6px 16px rgb(35 74 150 / 8%);
+  transform: translateY(-1px);
+}
+
+.metrics dt {
+  color: #667085;
+  font-size: calc(var(--geo-font-size-base) - 1px);
 }
 
 .metrics dd {
-  margin: 4px 0;
-  color: #2856d7;
-  font-size: 22px;
-  font-weight: 650;
+  margin: 6px 0 4px;
+  color: #101828;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.metrics div:last-child dd {
-  color: #ae590a;
+.metrics .is-alert dd {
+  background: linear-gradient(100deg, #f04438, #d92d20 55%, #b42318);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.insight {
-  padding: 10px 14px;
-  margin: 12px 0;
-  border-radius: 8px;
-  color: #244786;
-  background: #edf4ff;
-  overflow-wrap: anywhere;
+.metrics small {
+  display: block;
+  margin: 0;
+  color: #98a2b3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.visibility {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  padding: 16px 20px;
+  border: 1px solid #e1e9f9;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #fff 55%, #f5f8ff);
+  box-shadow: 0 3px 12px #1535700a;
+}
+
+.score {
+  display: block;
+  color: #10254b;
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.visibility-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+  color: #12284a;
+}
+
+.visibility-copy strong {
+  margin-right: 10px;
+}
+
+.visibility-copy p {
+  margin: 6px 0;
+  color: #425775;
+  font-size: 14px;
+}
+
+.visibility small {
+  color: #647694;
+  font-size: 12px;
+}
+
+.visibility .el-button.strategy-btn {
+  flex: none;
+  height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #f04438, #d92d20);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgb(217 45 32 / 24%);
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.visibility .el-button.strategy-btn:hover,
+.visibility .el-button.strategy-btn:focus-visible {
+  background: linear-gradient(90deg, #e63a2f, #c72217);
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(217 45 32 / 30%);
+}
+
+.visibility .el-button.strategy-btn:active {
+  background: linear-gradient(90deg, #d63428, #b91c12);
+  color: #fff;
+}
+
+.strategy-btn__icon {
+  margin-left: 6px;
+  font-size: 13px;
 }
 
 .round-card {
@@ -170,14 +324,6 @@ const statusClass = computed(() => ({
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 6px 20px rgb(23 43 99 / 4%);
-}
-
-.round-card::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, #2f6bff, #7aa2ff 50%, #c5d8ff);
-  content: "";
 }
 
 .round-header {
@@ -228,29 +374,54 @@ const statusClass = computed(() => ({
 }
 
 .round-meta {
-  margin: 12px 16px 0;
-  padding: 10px 12px;
-  border: 1px solid #e8eefb;
-  border-radius: 10px;
-  background: #f8faff;
+  margin: 16px 16px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .round-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
   margin: 0;
-  color: #334155;
+  color: #1d2129;
+  font-size: var(--geo-font-size-base);
+  line-height: 1.75;
+}
+
+.round-question-label {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #eef4ff;
+  color: #2f6bff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.round-question p {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
 }
 
 .round-platforms {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef1f6;
   font-size: var(--geo-font-size-base);
 }
 
 .round-body {
-  padding: 12px 16px 16px;
+  padding: 14px 16px 16px;
 }
 
 .platforms-label {

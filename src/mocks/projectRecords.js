@@ -1,3 +1,4 @@
+import { attachRoundReports } from "./projectReport.js";
 import { currentUser } from "../stores/modules/account.js";
 import { createResults } from "./diagnosis.js";
 import { formatDate } from "../utils/dateFormat.js";
@@ -17,6 +18,19 @@ tomorrow.setDate(tomorrow.getDate() + 1);
 const scheduledDate = formatDate(tomorrow, "YYYY-MM-DD");
 
 const demoSeedProjects = [
+  {
+    projectId: 1027,
+    productName: "广汽传祺",
+    status: "completed",
+    startDate: "2026-11-26",
+    endDate: "2026-12-19",
+    createAt: "2026-11-25 14:30:00",
+    createUser: "陈晨",
+    rounds: [
+      { id: 5130, time: "2026-11-28 09:00:00" },
+      { id: 5142, time: "2026-12-12 09:00:00" },
+    ],
+  },
   {
     projectId: 1024,
     productName: "小米手环 9",
@@ -104,6 +118,14 @@ const reportProfile = (brand) => ({
   product_research: brand.productResearch,
   industry_and_competitors: brand.industryAndCompetitors,
   brand_terms: brand.brandTerms,
+  terms: [
+    ...new Set(
+      brand.brandTerms
+        .split(/[、，,；;\n]/)
+        .map((term) => term.trim())
+        .filter(Boolean),
+    ),
+  ],
   product_specs: brand.productSpecs,
 });
 
@@ -172,6 +194,7 @@ const buildDemoSeed = (seed) => {
 /** 将用户保存的监测项目映射为报告接口字段。 */
 const storedRecord = (project, user) => {
   const { brand, monitor: config } = project;
+  const profile = reportProfile(brand);
   const rounds = project.rounds.map((round, index) => ({
     round_id: round.id,
     round_no: index + 1,
@@ -180,11 +203,7 @@ const storedRecord = (project, user) => {
     platforms: round.platforms,
     sampleTotal: round.sampleTotal,
     results: round.results,
-    status: round.pending
-      ? "pending"
-      : round.status === "monitoring"
-        ? "running"
-        : "completed",
+    status: round.status,
   }));
   return {
     row: {
@@ -196,17 +215,17 @@ const storedRecord = (project, user) => {
       start_date: config.startDate,
       end_date: config.endDate,
       round_count: rounds.length,
-      core_terms: String(brand.brandTerms || "")
-        .split(/[、，,]/)
-        .filter(Boolean)
-        .map((name) => ({ core_term_id: name, name })),
+      core_terms: profile.terms.map((name) => ({
+        core_term_id: name,
+        name,
+      })),
       create_at: formatDate(
         new Date(project.rounds[0].recordedAt),
         "YYYY-MM-DD HH:mm:ss",
       ),
       create_user: user.username,
     },
-    profile: reportProfile(brand),
+    profile,
     config: reportConfig(config),
     rounds,
   };
@@ -258,13 +277,31 @@ const demoRecords = () => {
 const findDemo = (id) =>
   demoRecords().find((record) => String(record.row.project_id) === String(id));
 
-export const projectPart = (id, part) => {
+/** 优先返回内置示例，否则映射用户保存的项目。 */
+const projectRecord = (id) => {
   const demo = findDemo(id);
-  if (demo) return structuredClone(demo[part]);
+  if (demo) return demo;
   const user = currentUser.value;
   const project = user && readProject(user.id, id);
-  if (!project) return part === "rounds" ? [] : null;
-  return storedRecord(project, user)[part];
+  return project ? storedRecord(project, user) : null;
+};
+
+export const projectPart = (id, part) => {
+  const record = projectRecord(id);
+  if (!record) return part === "rounds" ? [] : null;
+  return structuredClone(record[part]);
+};
+
+/** 基于同一份项目快照返回轮次，并按需附加诊断报告。 */
+export const monitorRounds = (id, includeReport) => {
+  const record = projectRecord(id);
+  if (!record) throw new Error("未找到诊断报告，请返回列表刷新。");
+  const rounds = structuredClone(record.rounds);
+  rounds.sort((a, b) => b.round_no - a.round_no);
+  if (includeReport) {
+    attachRoundReports(rounds, record.profile, record.config.questions.length);
+  }
+  return rounds;
 };
 
 export const readMonitorProject = ({ userId, projectId }) => {

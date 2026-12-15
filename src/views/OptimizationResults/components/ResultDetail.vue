@@ -23,7 +23,8 @@
         <header class="detail-head">
           <div class="detail-head__copy">
             <span class="detail-eyebrow">
-              {{ report.data.status }} · 完成于 {{ report.data.completedAtText }}
+              {{ report.data.status }} · 完成于
+              {{ report.data.completedAtText }}
             </span>
             <h2>
               <span class="field-label">监控问句</span>
@@ -317,7 +318,7 @@
         </h3>
         <div class="trend-grid">
           <div class="trend-card">
-            <h4>关键词覆盖（命中平台数）</h4>
+            <h4>关键词覆盖（命中回答数）</h4>
             <ul class="trend-list">
               <li
                 v-for="item in report.data.keywords"
@@ -547,11 +548,7 @@ onBeforeUnmount(() => {
 });
 
 // 路由参数变化时重新加载报告。
-watch(
-  () => [props.projectId, props.strategyId],
-  load,
-  { immediate: true },
-);
+watch(() => [props.projectId, props.strategyId], load, { immediate: true });
 </script>
 
 <style scoped>

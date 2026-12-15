@@ -13,32 +13,23 @@
       :message="detailError"
       @retry="loadDetail"
     />
-    <!-- 项目详情元数据 -->
-    <p
-      v-else-if="detail"
-      class="detail-meta"
-    >
-      <strong>{{ detail.project_name }}</strong>
-      <ElTag
-        :type="getProjectStatus(detail.project_status)?.tagType || 'info'"
-        size="small"
-        round
-      >
-        {{ getProjectStatus(detail.project_status)?.text || "—" }}
-      </ElTag>
-      <span>品牌：{{ detail.conv_term || "—" }}</span>
-      <span>项目编号：{{ detail.project_id }}</span>
-      <span>创建人：{{ detail.create_user || "—" }}</span>
-      <span>创建时间：{{ formatDateTime(detail.create_at) }}</span>
-    </p>
 
-    <!-- 项目详情诊断报告 -->
+    <!-- 诊断报告容器 -->
     <div
       v-if="detail && !detailError"
       class="chat-panel"
+      :class="{ 'chat-panel--results': section === 'results' }"
     >
       <div class="chat-heading">
-        <strong>诊断报告</strong>
+        <div class="chat-heading__title">
+          <strong>诊断报告</strong>
+          <span
+            v-if="detail.create_at"
+            class="chat-heading__time"
+          >
+            创建时间： {{ formatDateTime(detail.create_at) }}
+          </span>
+        </div>
         <!-- 诊断报告切换选项，显示创建过程或诊断结果 -->
         <ElRadioGroup
           v-model="section"
@@ -75,59 +66,10 @@
             :message="profileError"
             @retry="loadProfile"
           />
-          <template v-else-if="profile">
-            <div class="field">
-              <span class="field-label">品牌简介</span>
-              <p class="field-text">
-                {{ profile.brand_introduction || "暂未提供" }}
-              </p>
-            </div>
-            <div class="field">
-              <span class="field-label">产品调研</span>
-              <p class="field-text">
-                {{ profile.product_research || "暂未提供" }}
-              </p>
-            </div>
-            <div class="field">
-              <span class="field-label">行业及竞品</span>
-              <p class="field-text">
-                {{ profile.industry_and_competitors || "暂未提供" }}
-              </p>
-            </div>
-            <div class="field">
-              <span class="field-label">相关搜索词</span>
-              <p class="field-text">
-                {{ profile.brand_terms || "暂未提供" }}
-              </p>
-            </div>
-            <div
-              v-if="profile.product_specs?.length"
-              class="field"
-            >
-              <span class="field-label">产品参数</span>
-              <p class="field-specs">
-                <span
-                  v-for="spec in profile.product_specs"
-                  :key="spec.label"
-                >
-                  {{ spec.label }}：{{ spec.value }}
-                </span>
-              </p>
-            </div>
-            <p
-              v-if="profile.website"
-              class="field-link"
-            >
-              官网：
-              <a
-                :href="profile.website"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {{ profile.website }}
-              </a>
-            </p>
-          </template>
+          <ReportProfile
+            v-else-if="profile"
+            :profile="profile"
+          />
         </article>
         <article class="panel-card">
           <header class="panel-head">
@@ -159,6 +101,9 @@
                   :key="question.id"
                   class="field-text"
                 >
+                  <span class="intent">
+                    {{ question.intentLabel }}
+                  </span>
                   {{ question.text }}
                 </p>
               </template>
@@ -185,7 +130,16 @@
               </p>
             </div>
             <div class="field">
-              <span class="field-label">监测周期</span>
+              <span class="field-label">采集方式</span>
+              <p class="field-text">
+                {{ config.capture_label }} · 每题每平台
+                {{ config.sample_count }} 次
+              </p>
+            </div>
+            <div class="field">
+              <span class="field-label">
+                监测周期 · {{ config.schedule_label }}
+              </span>
               <p class="field-text">
                 {{ formatDateRange(config.start_date, config.end_date) }}
               </p>
@@ -217,32 +171,33 @@
           暂无诊断轮次。
         </p>
         <article
-          v-for="round in roundList.lists"
-          :key="round.round_id"
-          class="panel-card"
+          v-else-if="round"
+          class="round-content"
         >
           <header class="panel-head">
-            <strong>第 {{ round.round_no }} 轮诊断</strong>
-            <ElTag
-              :type="getProjectStatus(round.status)?.tagType || 'info'"
-              size="small"
-              round
+            <ElSelect
+              v-model="selectedId"
+              aria-label="选择诊断轮次"
+              class="round-select"
             >
-              {{ getProjectStatus(round.status)?.text || "—" }}
-            </ElTag>
+              <ElOption
+                v-for="item in roundList.lists"
+                :key="item.round_id"
+                :value="item.round_id"
+                :label="
+                  '第 ' +
+                  item.round_no +
+                  ' 轮诊断 · ' +
+                  formatDateTime(item.round_time) +
+                  ' · ' +
+                  (getProjectStatus(item.status)?.text || '—')
+                "
+              />
+            </ElSelect>
+            <span class="round-platforms">
+              <PlatformChips :platforms="round.platforms" />
+            </span>
           </header>
-          <p class="field-text">
-            {{ formatDateTime(round.round_time) }} · 监测问题：{{
-              round.question
-            }}
-          </p>
-          <p
-            v-if="round.platforms?.length"
-            class="field-platforms"
-          >
-            <PlatformChips :platforms="round.platforms" />
-          </p>
-
           <p
             v-if="round.status === 'running'"
             class="step-hint"
@@ -255,22 +210,44 @@
           >
             开始日期未到，本轮监测待开始。
           </p>
-          <MonitorResultTable
-            v-else-if="round.status === 'completed'"
-            class="round-table"
-            :rows="round.results || []"
+          <ElButton
+            v-if="!round.report && completedRound"
+            type="primary"
+            link
+            @click="selectedId = completedRound.round_id"
+          >
+            查看最近已完成的第 {{ completedRound.round_no }} 轮报告
+          </ElButton>
+          <RoundReport
+            v-if="round.report"
+            :key="round.round_id"
+            :round="round"
           />
+          <p
+            v-else-if="round.status === 'completed'"
+            class="detail-hint"
+          >
+            本轮暂无有效回答。
+          </p>
+          <p
+            v-if="!round.report"
+            class="field-text"
+          >
+            监测问题：{{ round.question }}
+          </p>
         </article>
 
         <div
-          v-if="!roundList.error && (!roundList.loading || roundList.lists.length)"
+          v-if="
+            !roundList.error && (!roundList.loading || roundList.lists.length)
+          "
           class="detail-actions"
         >
           <div class="detail-actions__copy">
             <p class="detail-actions__title">{{ progressTitle }}</p>
             <p class="detail-actions__hint">
               {{
-                canOptimize
+                completedRound
                   ? "可根据已完成的诊断结果制定优化策略。"
                   : "请先完成诊断并获取结果。"
               }}
@@ -298,14 +275,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
   ElButton,
   ElMessage,
   ElRadioButton,
   ElRadioGroup,
-  ElTag,
+  ElSelect,
+  ElOption,
 } from "element-plus";
 import { getProjectStatus } from "../../../utils/projectStatus.js";
 import {
@@ -322,7 +300,8 @@ import { useReportSection } from "../../../hooks/useReportSection.js";
 import { currentUser } from "../../../stores/modules/account.js";
 import { formatDateRange, formatDateTime } from "../../../utils/dateFormat.js";
 import ErrorBar from "../../../components/ErrorBar.vue";
-import MonitorResultTable from "../../../components/MonitorResultTable.vue";
+import RoundReport from "./RoundReport.vue";
+import ReportProfile from "./ReportProfile.vue";
 import PlatformChips from "../../../components/PlatformChips.vue";
 
 /**
@@ -335,6 +314,7 @@ const props = defineProps({
     required: true,
   },
 });
+const emit = defineEmits(["detail-change"]);
 
 const router = useRouter();
 
@@ -373,16 +353,19 @@ const roundList = reactive({
   error: "",
 });
 const latestRound = computed(() => roundList.lists[0]);
-const canOptimize = computed(() =>
-  roundList.lists.some(
+const selectedId = ref(null);
+const round = computed(() =>
+  roundList.lists.find((item) => item.round_id === selectedId.value),
+);
+const completedRound = computed(() =>
+  roundList.lists.find(
     (round) => round.status === "completed" && round.results?.length,
   ),
 );
 const progressTitle = computed(() => {
-  const round = latestRound.value;
-  if (!round) return "暂无诊断结果";
-  if (round.status === "completed") return "本轮诊断已完成";
-  return getProjectStatus(round.status)?.text || "—";
+  if (!round.value) return "暂无诊断结果";
+  if (round.value.status === "completed") return "本轮诊断已完成";
+  return getProjectStatus(round.value.status)?.text || "—";
 });
 
 const loadProcess = (value) => {
@@ -396,12 +379,19 @@ const loadRounds = () => {
   clearTimeout(refreshTimer);
   roundList.loading = true;
   roundList.error = "";
-  return getProjectMonitorRounds({ project_id: props.projectId })
+  return getProjectMonitorRounds({
+    project_id: props.projectId,
+    include_report: true,
+  })
     .then((response) => {
       if (disposed) return;
       if (response.code === 200) {
         const wasRunning = latestRound.value?.status === "running";
         roundList.lists = response.data.lists;
+        // 当前选择失效时回到最新轮次
+        if (!round.value) {
+          selectedId.value = latestRound.value?.round_id;
+        }
         if (latestRound.value?.status === "running") {
           refreshTimer = setTimeout(loadRounds, 1500);
         } else if (wasRunning) {
@@ -418,7 +408,7 @@ const loadRounds = () => {
 };
 
 const goOptimize = () => {
-  if (!canOptimize.value) {
+  if (!completedRound.value) {
     ElMessage.warning("请先完成诊断并获取结果。");
     return;
   }
@@ -453,7 +443,11 @@ const continueMonitoring = () => {
     .then((response) => {
       if (disposed || !response) return;
       if (response.code === 200) {
-        return Promise.all([loadDetail(), loadRounds()]);
+        // 新一轮开始后，刷新完成时切换到最新轮次
+        return Promise.all([loadDetail(), loadRounds()]).then(() => {
+          if (disposed) return;
+          selectedId.value = latestRound.value?.round_id;
+        });
       }
     })
     .catch((error) => {
@@ -473,6 +467,23 @@ onUnmounted(() => {
   disposed = true;
   clearTimeout(refreshTimer);
 });
+
+// 将项目名称与状态同步给页面标题区。
+watch(
+  detail,
+  (value) => {
+    emit(
+      "detail-change",
+      value
+        ? {
+            project_name: value.project_name,
+            project_status: value.project_status,
+          }
+        : null,
+    );
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
@@ -492,9 +503,7 @@ onUnmounted(() => {
 .chat-panel {
   display: flex;
   flex-direction: column;
-  height: clamp(420px, calc(100vh - 250px), 820px);
-  height: clamp(420px, calc(100dvh - 250px), 820px);
-  overflow: hidden;
+  min-width: 0;
   border-radius: var(--geo-card-radius);
   background: #fff;
   box-shadow: rgba(34, 34, 34, 0.1) 0 2px 4px 0;
@@ -502,6 +511,7 @@ onUnmounted(() => {
 
 .chat-heading {
   display: flex;
+  flex-wrap: wrap;
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
@@ -510,11 +520,68 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
+.chat-heading__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  font-size: var(--geo-font-size-base);
+}
+
+.chat-heading__title strong {
+  font-size: var(--geo-font-size-base);
+}
+
+.chat-heading__time {
+  color: var(--geo-text-sub);
+  font-size: var(--geo-font-size-base);
+  font-weight: 400;
+}
+
+.chat-panel--results {
+  gap: 16px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chat-panel--results .chat-heading {
+  padding: 13px 20px;
+  border: 1px solid #e3ebf6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 10px #23497408;
+}
+
+.chat-panel--results .chat-log {
+  padding: 0;
+}
+
+.chat-panel--results .round-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-panel--results .round-content > .panel-head {
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid #e3ebf6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 10px #23497408;
+}
+
+.chat-panel--results .detail-actions {
+  margin: 0;
+}
+
 .chat-log {
   flex: 1 1 auto;
   min-height: 0;
   padding: 8px var(--geo-padding) var(--geo-padding);
-  overflow-y: auto;
+  min-width: 0;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -567,25 +634,24 @@ onUnmounted(() => {
   margin-bottom: 0;
 }
 
-.field-specs {
-  display: flex;
+.intent {
+  margin-right: 8px;
+  color: #315abd;
+}
+
+.panel-head {
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 0;
-  color: var(--el-text-color-regular);
-  font-size: var(--geo-font-size-base);
+  gap: 12px;
 }
 
-.field-link {
-  margin: 0;
-  color: var(--el-text-color-regular);
-  font-size: var(--geo-font-size-base);
-  overflow-wrap: anywhere;
+.round-select {
+  width: min(100%, 340px);
 }
 
-.field-link a {
-  color: #2f6bff;
-  text-decoration: none;
+.round-platforms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .field-platforms {
@@ -598,9 +664,5 @@ onUnmounted(() => {
 
 .step-hint {
   margin: 8px 0 0;
-}
-
-.round-table {
-  margin-top: 10px;
 }
 </style>

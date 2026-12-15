@@ -4,7 +4,7 @@
     :active="active"
     finish-status="success"
     align-center
-    class="research-steps"
+    :class="['research-steps', { 'research-steps--compact': compact }]"
   >
     <ElStep title="输入产品/品牌" />
     <ElStep title="确认产品/品牌资料" />
@@ -18,6 +18,7 @@ import { ElStep, ElSteps } from "element-plus";
 
 defineProps({
   active: { type: Number, default: 0 },
+  compact: Boolean,
 });
 </script>
 
@@ -27,18 +28,85 @@ defineProps({
   min-width: 0;
 }
 
-.research-steps :deep(.el-step__icon) {
-  width: 18px;
-  height: 18px;
-  font-size: var(--geo-font-size-base);
+.research-steps :deep(.el-step .el-step__icon) {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: #eef1f6;
+  color: #98a2b3;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.research-steps :deep(.el-step__title) {
-  font-size: var(--geo-font-size-base);
-  line-height: 24px;
+.research-steps :deep(.el-step .el-step__icon-inner) {
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.research-steps :deep(.el-step__line) {
-  top: 8px;
+.research-steps :deep(.el-step .el-step__line) {
+  top: 15px;
+  height: 1px;
+  background: #e2e7f0;
+}
+
+.research-steps :deep(.el-step .el-step__title) {
+  margin-top: 10px;
+  color: #98a2b3;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.research-steps :deep(.el-step__head.is-process .el-step__icon) {
+  border-color: #2f6bff;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(47 107 255 / 10%);
+  color: #2f6bff;
+}
+
+.research-steps :deep(.el-step__head.is-success .el-step__icon) {
+  border-color: #2f6bff;
+  background: #fff;
+  color: #2f6bff;
+  box-shadow: none;
+}
+
+.research-steps :deep(.el-step__head.is-success .el-step__line) {
+  background: #b9cffd;
+}
+
+.research-steps :deep(.el-step__title.is-process) {
+  color: #1d2129;
+  font-weight: 700;
+}
+
+.research-steps :deep(.el-step__title.is-success) {
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+/* 对话头部紧凑版 */
+.research-steps--compact :deep(.el-step .el-step__icon) {
+  width: 24px;
+  height: 24px;
+}
+
+.research-steps--compact :deep(.el-step .el-step__icon-inner) {
+  font-size: 12px;
+}
+
+.research-steps--compact :deep(.el-step .el-step__line) {
+  top: 12px;
+}
+
+.research-steps--compact :deep(.el-step .el-step__title) {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.research-steps--compact :deep(.el-step__head.is-process .el-step__icon) {
+  box-shadow: 0 0 0 3px rgb(47 107 255 / 10%);
 }
 </style>

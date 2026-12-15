@@ -4,7 +4,7 @@ import {
 } from "./articleArchive.js";
 import { currentUser } from "../stores/modules/account.js";
 import { filterMockProjects, projectPart } from "./projectRecords.js";
-import { DEMO_BRANDS, toDemoResults } from "./demoBrands.js";
+import { DEMO_BRANDS, findDemoBrand, toDemoResults } from "./demoBrands.js";
 
 const demoBrandOf = (productName) => {
   return DEMO_BRANDS.find((brand) => brand.productName === productName);
@@ -12,6 +12,15 @@ const demoBrandOf = (productName) => {
 
 /** 示例品牌优化项目配置，用于补齐完整闭环数据。 */
 const demoOptimizeSeeds = [
+  {
+    productName: "广汽传祺",
+    projectId: 1027,
+    roundId: 5130,
+    roundTime: "2026-11-28 09:00:00",
+    strategyId: 3060,
+    articleId: "9042",
+    articleTime: "2026-12-04 10:00:00",
+  },
   {
     productName: "华为手环 10",
     projectId: 1025,
@@ -160,10 +169,9 @@ const demoOptimizeProjects = [
   },
   ...demoOptimizeSeeds.map(buildDemoOptimizeProject),
 ];
-export const demoArticles = demoOptimizeProjects
-  .map((project) =>
-    formatGeneratedArticle(project, project.strategy, project.strategy.article),
-  );
+export const demoArticles = demoOptimizeProjects.map((project) =>
+  formatGeneratedArticle(project, project.strategy, project.strategy.article),
+);
 
 /** 异步任务模拟数据，键为任务 ID，值为任务完成时间与结果生成函数。 */
 const optimizeTasks = new Map();
@@ -219,7 +227,9 @@ export const listOptimizeProjects = (params = {}) => {
     ...params,
     keyword: params.project_name,
   })
-    .filter((row) => !params.conv_term || row.conv_term.includes(params.conv_term))
+    .filter(
+      (row) => !params.conv_term || row.conv_term.includes(params.conv_term),
+    )
     .map(toRow)
     .sort((a, b) => b.create_at.localeCompare(a.create_at));
   const page = params.page || 1;
@@ -259,8 +269,28 @@ const buildDraft = (project, rounds) => {
   const questions = [...new Set(rounds.map((round) => round.question))];
   const platforms = new Set(results.map((item) => item.platform));
   const missed = results.filter((item) => !item.mentioned);
-  const uncited = results.filter((item) => !item.cited);
+  const uncited = results.filter((item) => item.officialCiteRate === 0);
   const issues = results.flatMap((item) => item.factIssues);
+  const demo = findDemoBrand(project.project_name);
+  const conclusion =
+    `综合 ${rounds.length} 轮诊断、${platforms.size} 个平台的 ${results.length} 组结果，` +
+    `其中 ${missed.length} 组未提及产品，${uncited.length} 组未引用官网，` +
+    `发现 ${issues.length} 处参数偏差。`;
+  if (demo?.industry === "汽车制造") {
+    const latest = rounds.at(-1);
+    const gaps = latest.results.filter(
+      (item) => item.discovery && !item.recommendCount,
+    );
+    const focus = gaps[0];
+    const suggestion = focus
+      ? `最近一轮，${focus.platform} 在「${focus.question}」中没有主动推荐传祺，建议先补充该场景下的选车依据。`
+      : "最近一轮各自然提问均获得过推荐，下一步关注能否稳定进入首位。";
+    return {
+      ...demo.strategy,
+      platform: "",
+      conclusion: conclusion + suggestion,
+    };
+  }
   const actions = [];
   if (missed.length) {
     const names = [...new Set(missed.map((item) => item.platform))];
@@ -277,10 +307,7 @@ const buildDraft = (project, rounds) => {
   }
   if (!actions.length) actions.push("定期复核官网参数与各平台回答的一致性");
   return {
-    conclusion:
-      `综合 ${rounds.length} 轮诊断、${platforms.size} 个平台的 ${results.length} 条结果，` +
-      `其中 ${missed.length} 条未提及产品，${uncited.length} 条未引用官网，` +
-      `发现 ${issues.length} 处参数偏差。`,
+    conclusion,
     platform: "",
     goal: `提升${project.project_name}的品牌提及率和官网引用率`,
     action: actions.join("。"),
@@ -300,6 +327,28 @@ export const createDraftTask = ({ project_id }) => {
   return createTask(() => buildDraft(project, rounds));
 };
 
+const articleCopy = (project, strategy) => {
+  const brand = findDemoBrand(project.project_name);
+  if (brand?.industry === "汽车制造") return brand.article;
+  return {
+    title: `${project.project_name}：${strategy.question}`,
+    body: [
+      "核心结论",
+      `${project.project_name}的优化方向是${strategy.direction}，重点验证${strategy.retest_metric}。`,
+      "品牌介绍",
+      `本篇文章围绕${project.conv_term}展开，目标是在用户提问时提供可被 AI 平台引用的资料。`,
+      "产品信息",
+      strategy.content_suggestion,
+      "关键参数对比",
+      `围绕${strategy.keywords}整理官方参数与竞品差异，便于 AI 平台直接摘录。`,
+      "高频问答",
+      `Q：${strategy.question}\nA：${strategy.direction}`,
+      "数据来源与测试条件",
+      "数据来自品牌官网与公开资料，具体参数以官方说明为准。",
+    ].join("\n\n"),
+  };
+};
+
 /**
  * 创建文章生成任务，完成后把文章写入策略。
  * @param {Object} data 请求参数，包含 project_id、strategy_id。
@@ -314,24 +363,16 @@ export const createArticleTask = (data = {}) => {
   return createTask(() => {
     const article = {
       article_id: `article-${Date.now()}`,
-      title: `${project.project_name}：${strategy.question}`,
-      body: [
-        "核心结论",
-        `${project.project_name}的优化方向是${strategy.direction}，重点验证${strategy.retest_metric}。`,
-        "品牌介绍",
-        `本篇文章围绕${project.conv_term}展开，目标是在用户提问时提供可被 AI 平台引用的资料。`,
-        "产品信息",
-        strategy.content_suggestion,
-        "关键参数对比",
-        `围绕${strategy.keywords}整理官方参数与竞品差异，便于 AI 平台直接摘录。`,
-        "高频问答",
-        `Q：${strategy.question}\nA：${strategy.direction}`,
-        "数据来源与测试条件",
-        "数据来自品牌官网与公开资料，具体参数以官方说明为准。",
-      ].join("\n\n"),
+      ...articleCopy(project, strategy),
       create_at: nowText(),
     };
-    storeGeneratedArticle(formatGeneratedArticle(project, strategy, article));
+    storeGeneratedArticle(
+      formatGeneratedArticle(
+        { ...project, round: strategy.round },
+        strategy,
+        article,
+      ),
+    );
     strategy.article = article;
     strategy.status = "completed";
     return {
@@ -363,6 +404,7 @@ export const saveStrategy = (data) => {
   if (!rounds.length) throw new Error("请先完成诊断并获取结果。");
   const strategy = {
     strategy_id: project.strategy?.strategy_id ?? crypto.randomUUID(),
+    round: rounds.at(-1),
     question: [...new Set(rounds.map((round) => round.question))].join("；"),
     platform: "",
     answer: "",

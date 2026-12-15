@@ -1,6 +1,7 @@
 import request from "../utils/request.js";
 import {
   filterMockProjects,
+  monitorRounds,
   projectPart,
   removeProjectRecord,
 } from "../mocks/projectRecords.js";
@@ -79,15 +80,14 @@ export const getProjectMonitorConfig = (params = {}, opt = {}) => {
 
 /**
  * 获取项目监测轮次记录。
- * @param {Object} params 查询参数，包含 project_id。
+ * @param {Object} params 查询参数，包含 project_id；include_report 为真时附带诊断分析。
  * @param {Object} opt 单次请求的可选配置。
  * @returns {Promise<Object>} 接口响应，data.lists 为监测记录。
  */
 export const getProjectMonitorRounds = (params = {}, opt = {}) => {
-  // return request({ url: `/projects/${params.project_id}/monitor-rounds`, method: "get", opt });
+  // return request({ url: `/projects/${params.project_id}/monitor-rounds`, method: "get", params: { include_report: params.include_report }, opt });
   return Promise.resolve().then(() => {
-    const lists = projectPart(params.project_id, "rounds");
-    lists.sort((a, b) => b.round_no - a.round_no);
+    const lists = monitorRounds(params.project_id, params.include_report);
     return {
       code: 200,
       data: { lists },

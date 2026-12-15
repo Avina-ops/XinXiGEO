@@ -5,12 +5,6 @@
         <h1 class="header-title">
           {{ isDetail ? "优化策略详情" : "优化策略" }}
         </h1>
-        <p
-          v-if="!isDetail"
-          class="header-desc"
-        >
-          根据诊断报告发现的问题生成优化策略，确认后执行并生成内容。
-        </p>
       </div>
       <div class="header-actions">
         <ElButton
@@ -131,7 +125,7 @@
           />
           <ElTableColumn
             label="项目名称"
-            min-width="200"
+            min-width="100"
             show-overflow-tooltip
           >
             <template #default="{ row }">
@@ -140,7 +134,7 @@
           </ElTableColumn>
           <ElTableColumn
             label="核心词"
-            min-width="180"
+            min-width="200"
           >
             <template #default="{ row }">
               <span
@@ -159,17 +153,8 @@
             </template>
           </ElTableColumn>
           <ElTableColumn
-            label="项目周期"
-            width="200"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ formatDateRange(row.start_date, row.end_date) }}
-            </template>
-          </ElTableColumn>
-          <ElTableColumn
             label="策略状态"
-            width="110"
+            width="120"
             align="center"
           >
             <template #default="{ row }">
@@ -191,7 +176,7 @@
           </ElTableColumn>
           <ElTableColumn
             label="项目状态"
-            width="110"
+            width="120"
             align="center"
           >
             <template #default="{ row }">
@@ -217,7 +202,7 @@
           </ElTableColumn>
           <ElTableColumn
             label="操作"
-            width="190"
+            width="220"
             align="center"
             fixed="right"
           >

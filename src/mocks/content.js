@@ -223,7 +223,10 @@ const citations = (article, round) => {
 
 const allArticles = () => {
   const rows = readArchive();
-  for (const row of demoArticles) {
+  const demoRows = [...demoArticles].sort((left, right) =>
+    String(right.create_at || "").localeCompare(String(left.create_at || "")),
+  );
+  for (const row of demoRows) {
     if (!rows.some((item) => item.article_id === row.article_id))
       rows.push(row);
   }

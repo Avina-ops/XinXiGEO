@@ -16,7 +16,7 @@ export default {
       {
         menu_id: 100,
         parent_id: 0,
-        menu_name: "诊断分析",
+        menu_name: "市场洞察",
         menu_code: "geo",
         menu_type: "directory",
         is_visible: true,
@@ -24,7 +24,7 @@ export default {
           {
             menu_id: 101,
             parent_id: 100,
-            menu_name: "AI 推荐诊断",
+            menu_name: "AI 市场洞察",
             menu_code: "brandResearch",
             menu_type: "menu",
             path: "/brand-research",
@@ -36,7 +36,7 @@ export default {
           {
             menu_id: 102,
             parent_id: 100,
-            menu_name: "AI 推荐诊断报告",
+            menu_name: "洞察报告生成",
             menu_code: "projects",
             menu_type: "menu",
             path: "/projects",

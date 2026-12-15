@@ -37,8 +37,41 @@ export const recommendedQuestions = ({ productName, brandName, industry }) => {
   const demo = findDemoBrand(productName);
   const wearable = demo?.industry === "智能穿戴";
   const service = demo?.brandName === "新熙科技";
+  const automotive = demo?.industry === "汽车制造";
   const rival = demo?.competitors[0].name || "同类产品";
   const subject = industry || "同类产品";
+  if (automotive) {
+    return toQuestions([
+      {
+        text: "20 万左右的家用 SUV，有哪些值得推荐的车型？",
+        intent: "recommend",
+      },
+      {
+        text: "周末带老人孩子自驾游，适合家用的 MPV 有哪些推荐？",
+        intent: "scenario",
+      },
+      {
+        text: "15–25 万预算，传祺 GS8 和比亚迪唐 DM-i 怎么选？",
+        intent: "compare",
+      },
+      {
+        text: "传祺 M8 混动版和别克 GL8 家用怎么选？",
+        intent: "compare",
+      },
+      {
+        text: "广汽传祺 M8 和腾势 D9 怎么选？分别适合哪些用户？",
+        intent: "compare",
+      },
+      {
+        text: "广汽传祺的用户口碑和售后怎么样？",
+        intent: "brand",
+      },
+      {
+        text: "广汽传祺 M8 油电混动版的综合油耗、座椅布局和整车质保分别是多少？",
+        intent: "product",
+      },
+    ]);
+  }
   let category = subject + "有哪些值得比较的选择？";
   let scenario = "第一次购买" + subject + "，预算有限又看重售后，有哪些推荐？";
   let product = productName + "有哪些核心功能和使用限制？";
@@ -109,7 +142,7 @@ export const readProjects = (userId) => {
     for (const round of project.rounds || []) {
       if (!round.readyAt || round.readyAt > Date.now()) continue;
       const result = runMonitor(project.monitor, project.brand, round.retest);
-      Object.assign(round, result, { pending: false, status: "done" });
+      Object.assign(round, result, { status: "completed" });
       delete round.readyAt;
       round.analysis = analyzeCompetitorsByRound(
         round,
@@ -175,11 +208,10 @@ export const startRound = (userId, data) => {
     platforms: config.platforms,
     sampleTotal: config.sampleCount,
     points: config.points,
-    status: pending ? "scheduled" : "monitoring",
+    status: pending ? "pending" : "running",
     results: [],
     readyAt: start + 6000,
     retest,
-    pending,
   });
   project.events = data.events;
   writeProjects(userId, projects);
@@ -191,7 +223,7 @@ const runMonitor = (config, brand, retest) => {
   return {
     time: new Date().toLocaleString("zh-CN"),
     results,
-    summary: diagnosisSummary(config, results),
+    summary: diagnosisSummary(config, results, retest),
   };
 };
 

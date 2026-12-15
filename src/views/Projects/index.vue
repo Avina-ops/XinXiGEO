@@ -2,10 +2,24 @@
   <!-- 项目列表 -->
   <section class="projects-page">
     <div class="header-container">
-      <div>
+      <div class="header-title-group">
         <h1 class="header-title">
-          {{ isDetail ? "AI 推荐诊断报告详情" : "AI 推荐诊断报告" }}
+          {{ isDetail ? "市场诊断报告详情" : "市场诊断报告" }}
         </h1>
+        <template v-if="isDetail && detailMeta">
+          <strong class="header-project-name">
+            {{ detailMeta.project_name }}
+          </strong>
+          <ElTag
+            :type="
+              getProjectStatus(detailMeta.project_status)?.tagType || 'info'
+            "
+            size="small"
+            round
+          >
+            {{ getProjectStatus(detailMeta.project_status)?.text || "—" }}
+          </ElTag>
+        </template>
       </div>
       <div>
         <ElButton
@@ -31,6 +45,7 @@
       v-if="isDetail"
       :key="projectId"
       :project-id="projectId"
+      @detail-change="syncDetailMeta"
     />
 
     <!-- 项目列表筛选 -->
@@ -282,6 +297,12 @@ const projectList = reactive({
   total: 0,
 });
 const deletingId = ref(null);
+const detailMeta = ref(null);
+
+/** 同步详情页顶部的项目名称与状态。 */
+const syncDetailMeta = (data) => {
+  detailMeta.value = data;
+};
 
 // 项目列表筛选条件
 const filters = reactive({
@@ -458,6 +479,23 @@ watch(
 
 .projects-page .header-container {
   margin-bottom: 0;
+}
+
+.header-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.header-project-name {
+  padding-left: 12px;
+  border-left: 1px solid #dbe3ef;
+  color: #1e293b;
+  font-size: var(--geo-font-size-title);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .cell-strong {
