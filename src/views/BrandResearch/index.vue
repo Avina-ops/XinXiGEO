@@ -254,9 +254,9 @@
             <ElButton
               type="primary"
               plain
-              @click="$router.push('/projects')"
+              @click="$router.push(insight ? '/intent-reports' : '/projects')"
             >
-              前往分析报告
+              {{ insight ? "前往洞察报告" : "前往可见性诊断报告" }}
             </ElButton>
           </div>
           <div
@@ -620,7 +620,7 @@ const submitInsight = (turn, profile) => {
           "洞察任务已提交",
           "「" +
             profile.brandName +
-            "」用户意图洞察任务已提交，预计 1 天后完成，无需在页面上等待。你可以前往「分析报告」查看任务进度及分析结果。",
+            "」用户意图洞察任务已提交，预计 1 天后完成，无需在页面上等待。你可以前往「洞察报告」查看任务进度及分析结果。",
         ),
       );
       clearResearchDraft(scope);
@@ -719,7 +719,7 @@ const startMonitoring = (turn, config) => {
             platforms +
             "进行检测，每条问题采样 " +
             config.sampleCount +
-            " 轮。预计三个小时完成，无需在页面上等待。你可以前往「分析报告」查看任务进度及检测结果。",
+            " 轮。预计三个小时完成，无需在页面上等待。你可以前往「可见性诊断报告」查看任务进度及检测结果。",
         ),
       );
       clearResearchDraft(scope);

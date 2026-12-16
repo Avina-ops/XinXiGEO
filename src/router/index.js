@@ -22,6 +22,17 @@ const router = createRouter({
       path: "/index",
       name: "index",
       component: AppLayout,
+      children: [
+        {
+          path: "/projects/intent/m8",
+          name: "intentReport",
+          component: () => import("../views/IntentReport/index.vue"),
+          meta: {
+            title: "传祺M8 用户意图洞察报告",
+            activeMenu: "/intent-reports",
+          },
+        },
+      ],
     },
   ],
 });

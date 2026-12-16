@@ -103,7 +103,9 @@ const menuIcons = {
   intentInsight: Aim,
   brandResearch: Search,
   questionBank: EditPen,
-  projects: Document,
+  reports: Document,
+  intentReports: DataAnalysis,
+  projects: TrendCharts,
   optimize: Setting,
   optimization: Aim,
   contentProduction: EditPen,
@@ -120,7 +122,7 @@ const defaultActive = ref(route.path);
 watch(
   () => route.path,
   (path) => {
-    defaultActive.value = path;
+    defaultActive.value = route.meta.activeMenu || path;
   },
   { immediate: true },
 );
