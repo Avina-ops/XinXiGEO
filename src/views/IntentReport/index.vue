@@ -30,6 +30,7 @@
     </header>
 
     <nav
+      ref="reportNav"
       v-if="!demandOnly"
       aria-label="报告导览"
     >
@@ -42,12 +43,13 @@
       </span>
       <b>报告导览</b>
       <ElButton
-        v-for="item in navigation"
+        v-for="(item, i) in navigation"
         :key="item.label"
         class="nav-link"
+        :aria-current="activeIndex === i ? 'location' : undefined"
         link
         type="primary"
-        @click="item.target.value?.scrollIntoView({ block: 'start' })"
+        @click="goToSection(i)"
       >
         {{ item.label }}
       </ElButton>
@@ -256,6 +258,7 @@
 </template>
 
 <script setup>
+import { useReportNavigation } from "../../hooks/useReportNavigation.js";
 import { computed, reactive, onBeforeUnmount, ref, watch } from "vue";
 import {
   Back,
@@ -385,6 +388,9 @@ const partAttributes = (part) => attributeOptions(part.groups);
 
 const groupTables = {};
 const reportPage = ref(null);
+const { reportNav, activeIndex, goToSection } = useReportNavigation(() =>
+  navigation.map((item) => item.target.value),
+);
 const exporting = ref(false);
 
 const exportReport = async () => {

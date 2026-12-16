@@ -19,7 +19,7 @@
           :icon="Tickets"
           @click="openProjects"
         >
-          诊断报告
+          报告列表
         </ElButton>
       </div>
     </div>
@@ -217,9 +217,9 @@
               <ElButton
                 link
                 type="primary"
-                @click="openProject(row)"
+                @click="openProjects"
               >
-                诊断报告
+                报告列表
               </ElButton>
               <ElButton
                 link
@@ -375,14 +375,6 @@ const openStrategy = (row) => {
   router.push({
     path: "/optimization",
     query,
-  });
-};
-
-// 打开来源诊断报告
-const openProject = (row) => {
-  router.push({
-    path: "/projects",
-    query: { project: row.project_id },
   });
 };
 

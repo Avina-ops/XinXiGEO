@@ -65,8 +65,14 @@ watch(
   height: calc(100vh - 48px);
 }
 
+.main-container {
+  display: flex;
+  flex-direction: column;
+}
+
 .layout-main {
-  height: calc(100vh - 88px);
+  flex: 1;
+  min-height: 0;
 }
 
 .main-content {

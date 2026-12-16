@@ -1,0 +1,67 @@
+.score-trend {
+  margin: 24px 0;
+  break-inside: avoid;
+}
+
+.score-trend figcaption {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.score-trend .plot {
+  position: relative;
+  margin: 22px 28px 40px 42px;
+  height: 185px;
+  color: #627492;
+  font-size: 13px;
+}
+
+.score-trend .tick {
+  position: absolute;
+  right: 100%;
+  padding-right: 12px;
+  transform: translateY(50%);
+}
+
+.score-trend .plot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#e4ebf6 1px, transparent 1px) 0 0 / 100% 20%;
+  border-bottom: 1px solid #b7c6dd;
+  print-color-adjust: exact;
+}
+
+.score-trend .day {
+  position: absolute;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+}
+
+.score-trend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  print-color-adjust: exact;
+}
+
+.score-trend .plot i {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  box-shadow: 0 0 0 1px white;
+}
+
+.score-trend .legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .score-trend .day:not(:nth-child(5n + 7)):not(:last-of-type) {
+    display: none;
+  }
+}

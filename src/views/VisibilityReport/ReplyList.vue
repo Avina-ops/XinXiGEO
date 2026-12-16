@@ -5,7 +5,7 @@
   >
     <h2>
       <ElIcon><ChatLineSquare /></ElIcon>
-      回复明细 · {{ result?.page_info.total ?? 0 }} 条
+      回复明细
     </h2>
     <div class="filters">
       <ElInput

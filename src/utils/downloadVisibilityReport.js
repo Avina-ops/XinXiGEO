@@ -1,0 +1,271 @@
+import {
+  citationGapNote,
+  citationUrl,
+  directCitationDefinition,
+  groupReportCitations,
+} from "./reportCitations.js";
+import trendCss from "../views/VisibilityReport/trend.css?raw";
+import reportCss from "../views/VisibilityReport/export.css?raw";
+
+// 转义 HTML 特殊字符
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+// 排行榜表格：首列为排名，其余列由 labels 给出，target 行高亮
+const rankTable = (labels, rows, target = "") => {
+  const head = labels.map((label) => `<th>${escapeHtml(label)}</th>`).join("");
+  const body = rows
+    .map((row, index) => {
+      const cells = row
+        .map((cell, i) => {
+          const href = labels[i] === "域名" && citationUrl(cell);
+          if (href) {
+            return `<td><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cell)}</a></td>`;
+          }
+          const cls = i === 0 && cell === target ? ' class="target"' : "";
+          return `<td${cls}>${escapeHtml(cell)}</td>`;
+        })
+        .join("");
+      return `<tr><td>${index + 1}</td>${cells}</tr>`;
+    })
+    .join("");
+  return `<table>
+    <thead><tr><th>排名</th>${head}</tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+};
+
+// 评分卡：综合分 + 各维度分数与规则（曝光 → 情感 → 质量）
+const scoreBlockOrder = ["exposure", "sentiment", "quality"];
+const scoresBlock = (report, blocks) => {
+  const cards = [...blocks]
+    .sort(
+      (a, b) => scoreBlockOrder.indexOf(a.key) - scoreBlockOrder.indexOf(b.key),
+    )
+    .map((block) => {
+      const metrics = block.labels
+        .map(
+          (label, i) =>
+            `<div class="metric"><span>${escapeHtml(label)} · ${escapeHtml(block.rules[i] ?? "")}</span><b>${escapeHtml(block.metrics[i])}</b></div>`,
+        )
+        .join("");
+      return `<div>
+        <div class="dimension-card__head">
+          <span>${escapeHtml(block.scoreLabel)}</span>
+          <strong>${escapeHtml(block.score)} / 100</strong>
+        </div>
+        ${metrics}
+      </div>`;
+    })
+    .join("");
+  return `<div class="scores">
+    <div class="total">
+      <div class="total__head"><span>综合总分</span><strong>${escapeHtml(report.score)} <small>/ 100</small></strong></div>
+      <span>本次采样 ${escapeHtml(report.responseCount)} / ${escapeHtml(report.expectedCount)}</span>
+    </div>
+    ${cards}
+  </div>`;
+};
+
+// 单个维度模块
+const blockSection = (block, brand, chart) => {
+  const metrics = block.labels
+    .map((label, i) => {
+      const raw = parseFloat(block.metrics[i]);
+      const percentage = Number.isFinite(raw)
+        ? Math.min(100, Math.max(0, raw))
+        : 0;
+      return `<div>
+        <div class="metric">${escapeHtml(label)} <b>${escapeHtml(block.metrics[i])}${block.key === "quality" ? " / 100" : ""}</b></div>
+        <small>${escapeHtml(block.rules[i])}</small>
+        <span class="rank-bar"><i style="width:${percentage}%"></i></span>
+      </div>`;
+    })
+    .join("");
+  const rank = block.ranks.length
+    ? `<h3>${block.key === "exposure" ? "品牌曝光分榜单" : "品牌情感对比"}</h3>
+         ${rankTable(block.rankLabels, block.ranks, brand)}`
+    : "";
+  const lows = block.lows
+    .map(
+      (item) => `<div>
+        <span>Q${String(item.num).padStart(3, "0")}　${escapeHtml(item.platform)}</span>
+        <b>${escapeHtml(item.points)} 分</b>
+        <span class="question">${escapeHtml(item.text)}</span>
+      </div>`,
+    )
+    .join("");
+  return `<section>
+    <h2>${escapeHtml(block.name)}</h2>
+    <div class="metrics">
+      <div>
+        <div class="metric">${escapeHtml(block.scoreLabel)} <b>${escapeHtml(block.score)} / 100</b></div>
+      </div>
+      ${metrics}
+    </div>
+    ${rank}
+    ${chart ?? ""}
+    <h3>${escapeHtml(block.heading)}</h3>
+    <div class="low-list">${lows}</div>
+    ${
+      block.advice?.trim()
+        ? `<p class="advice"><b>行动建议　</b>${escapeHtml(block.advice)}</p>`
+        : ""
+    }
+  </section>`;
+};
+
+const sourceTable = (summary) => {
+  if (!summary) return "";
+  return `<p>引用源 Top${summary.rows.length} · 总引用 ${escapeHtml(summary.total.toLocaleString("zh-CN"))} 次</p>
+    ${rankTable(["引用站点", "域名", "次数", "占比"], summary.rows)}`;
+};
+
+const directTable = (item, brand) => {
+  return `<h3>${escapeHtml(item.platform)}</h3>
+    <div class="scope">
+      <span>可识别 ${escapeHtml(item.available)} 条回复</span>
+      <span>提及${escapeHtml(brand)} ${escapeHtml(item.mentions)} 条</span>
+      <span>含直接引用的回答 ${escapeHtml(item.answers)} 条</span>
+      <b>直接引用 ${escapeHtml(item.total)} 次</b>
+    </div>
+    ${rankTable(["站点", "域名", "平台引用", "品牌引用", "引用差值"], item.rows)}`;
+};
+
+// 导出所有平台，不受页面当前选中项影响。
+const citationSection = (report) => {
+  const { overview, details } = groupReportCitations(report);
+  const platforms = details
+    .map(
+      ({ platform, summary }) => `<h4>${escapeHtml(platform)}</h4>
+        ${sourceTable(summary)}`,
+    )
+    .join("");
+  return `<section>
+    <h2>引用源分析</h2>
+    <h3>综合引用</h3>
+    ${sourceTable(overview) || "<p>暂无综合引用数据</p>"}
+    <h3>各平台明细</h3>
+    ${platforms || "<p>暂无平台明细</p>"}
+  </section>`;
+};
+
+/** 按报告数据重建自包含、可打印的静态 HTML。 */
+const buildHtml = (report, root) => {
+  const charts = new Map(
+    [...root.querySelectorAll(".score-trend")].map((chart) => [
+      chart.dataset.chart,
+      chart.outerHTML,
+    ]),
+  );
+  const title = `AI 可见性诊断报告——${report.brand}`;
+  // 收集所有模块，统一生成导航锚点，避免手工维护编号
+  const parts = [];
+  const addPart = (label, html) => {
+    const id = `part-${parts.length}`;
+    parts.push({
+      label,
+      id,
+      html: html.replace("<section", `<section id="${id}"`),
+    });
+  };
+
+  addPart(
+    "整体表现总览",
+    `<section>
+      <h2>整体表现总览</h2>
+      <div class="scope">
+        <span>研究范围 · ${report.platforms.length} 个 AI 平台</span>
+        <span>${escapeHtml(report.platforms.join("、"))}</span>
+        <span>${report.questionCount} 条提问词</span>
+        <span>每题每平台采样 ${report.sampleCount} 轮</span>
+      </div>
+      <h3>评分构成与驱动指标</h3>
+      ${scoresBlock(report, report.blocks)}
+      ${charts.get("overview") ?? ""}
+    </section>`,
+  );
+  report.blocks.forEach((block) => {
+    addPart(
+      block.name,
+      blockSection(block, report.brand, charts.get(block.key)),
+    );
+  });
+  addPart("引用源分析", citationSection(report));
+  const directTables = (report.direct ?? [])
+    .map((item) => directTable(item, report.brand))
+    .join("");
+  addPart(
+    "直接引用分析",
+    `<section>
+      <h2>直接引用分析</h2>
+      <details>
+        <summary>什么是品牌直接引用？</summary>
+        <p>${escapeHtml(directCitationDefinition)}</p>
+      </details>
+      <p><b>引用缺口</b>　${escapeHtml(citationGapNote)}</p>
+      ${directTables || "<p>暂无直接引用数据</p>"}
+    </section>`,
+  );
+  addPart(
+    "商品卡分析",
+    `<section>
+      <h2>商品卡分析</h2>
+      ${report.cardStatus ? `<b>${escapeHtml(report.cardStatus)}</b>` : ""}
+      ${report.cardNote ? `<p>${escapeHtml(report.cardNote)}</p>` : ""}
+    </section>`,
+  );
+
+  const links = parts
+    .map((part) => `<a href="#${part.id}">${escapeHtml(part.label)}</a>`)
+    .join("");
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <style>${reportCss}
+${trendCss}</style>
+</head>
+<body>
+  <article class="report">
+    <header>
+      <h1>${escapeHtml(title)}</h1>
+      <button id="print" onclick="window.print()">打印 / 另存为 PDF</button>
+    </header>
+    <nav>
+      <span class="nav-date"><span class="nav-date__label">报告日期</span><strong class="nav-date__value">${escapeHtml(report.date)}</strong></span>
+      <b>报告导览</b>
+      ${links}
+    </nav>
+    ${parts.map((part) => part.html).join("")}
+  </article>
+</body>
+</html>`;
+};
+
+/** 在浏览器下载自包含的可见性诊断报告。 */
+export const downloadVisibilityReport = (report, root) => {
+  const html = buildHtml(report, root);
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download =
+    `${report.brand}_AI可见性诊断报告_${report.date}.html`.replace(
+      /[\\/:*?"<>|]/g,
+      "_",
+    );
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+};

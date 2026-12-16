@@ -24,7 +24,9 @@
           {{ projectStatusInfo?.text || "—" }}
         </ElTag>
         <span>
-          项目周期：{{ formatDateRange(detail.project.start_date, detail.project.end_date) }}
+          项目周期：{{
+            formatDateRange(detail.project.start_date, detail.project.end_date)
+          }}
         </span>
         <span>创建时间：{{ formatDateTime(detail.project.create_at) }}</span>
       </p>
@@ -38,10 +40,12 @@
             link
             @click="openReport"
           >
-            查看诊断报告
+            查看诊断报告列表
           </ElButton>
         </header>
-        <p class="field-text">{{ detail.project.project_name }} · {{ analysisScopeText }}</p>
+        <p class="field-text">
+          {{ detail.project.project_name }} · {{ analysisScopeText }}
+        </p>
       </article>
 
       <!-- 优化策略详情 -->
@@ -453,7 +457,9 @@ const projectStatusInfo = computed(() =>
   getProjectStatus(detail.project?.project_status),
 );
 const strategy = computed(() => detail.project?.strategy || null);
-const strategyStatus = computed(() => getStrategyStatus(strategy.value?.status));
+const strategyStatus = computed(() =>
+  getStrategyStatus(strategy.value?.status),
+);
 const article = computed(() => strategy.value?.article || null);
 const articleBlocks = computed(() => parseArticle(article.value?.body));
 const actions = computed(() =>
@@ -476,12 +482,7 @@ const toggleAction = (id) => {
 };
 
 let disposed = false;
-const openReport = () => {
-  router.push({
-    path: "/projects",
-    query: { project: props.projectId },
-  });
-};
+const openReport = () => router.push("/projects");
 
 const loadStrategy = () => {
   detail.loading = true;
@@ -577,7 +578,8 @@ const handleSaveStrategy = () => {
         const saved = response.data;
         ElMessage.success("优化策略已保存。");
         draft.value = null;
-        if (String(saved.strategy_id) === props.strategyId) return loadStrategy();
+        if (String(saved.strategy_id) === props.strategyId)
+          return loadStrategy();
         return router.replace({
           path: "/optimization",
           query: {

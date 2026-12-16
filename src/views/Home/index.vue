@@ -208,9 +208,9 @@
                 <ElButton
                   link
                   type="primary"
-                  @click="continueMonitor(project)"
+                  @click="openRoute('/projects')"
                 >
-                  继续监测
+                  报告列表
                 </ElButton>
                 <ElButton
                   link
@@ -453,10 +453,6 @@ const todoGroups = computed(() => [
     todos: retestTodos.value,
   },
 ]);
-
-const continueMonitor = (project) => {
-  router.push({ path: "/projects", query: { project: project.project_id } });
-};
 
 const openStrategy = (project) => {
   router.push({

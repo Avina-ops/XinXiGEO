@@ -421,8 +421,9 @@
         <ElButton
           type="primary"
           @click="openProject"
-          >查看项目记录</ElButton
         >
+          查看诊断报告列表
+        </ElButton>
       </footer>
     </template>
   </div>
@@ -538,14 +539,7 @@ const openStrategy = () => {
   });
 };
 
-// 跳转到当前结果对应的项目记录
-const openProject = () => {
-  if (!report.data) return;
-  router.push({
-    path: "/projects",
-    query: { project: report.data.projectId },
-  });
-};
+const openProject = () => router.push("/projects");
 
 onBeforeUnmount(() => {
   requestId++;
