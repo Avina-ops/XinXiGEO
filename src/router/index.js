@@ -33,6 +33,15 @@ const router = createRouter({
           },
         },
         {
+          path: "/projects/visibility/:reportId/replies",
+          name: "visibilityReplies",
+          component: () => import("../views/VisibilityReplies/index.vue"),
+          meta: {
+            title: "回复明细",
+            activeMenu: "/projects",
+          },
+        },
+        {
           path: "/projects/intent/:reportId",
           name: "intentReport",
           component: () => import("../views/IntentReport/index.vue"),

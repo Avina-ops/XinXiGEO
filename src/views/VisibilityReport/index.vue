@@ -52,7 +52,14 @@
         {{ label }}
       </ElButton>
       <ElButton
-        class="export-button"
+        class="replies-button"
+        type="primary"
+        plain
+        @click="showReplies()"
+      >
+        回复明细
+      </ElButton>
+      <ElButton
         type="primary"
         :icon="Download"
         :loading="exporting"
@@ -100,16 +107,60 @@
           class="dimension-card"
         >
           <div class="dimension-card__head">
-            <span>{{ block.scoreLabel }}</span>
-            <strong>{{ block.score }} <small>/ 100</small></strong>
+            <span class="dimension-card__label">
+              {{ block.scoreLabel }}
+              <ElTooltip
+                :content="sectionTips[block.key]"
+                placement="top"
+                width="280"
+              >
+                <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
+              </ElTooltip>
+            </span>
+            <span
+              class="dimension-card__badge"
+              :style="{
+                background: dimensionTheme[block.key].badgeBg,
+                color: dimensionTheme[block.key].badgeColor,
+              }"
+            >
+              <ElIcon><component :is="icons[block.key]" /></ElIcon>
+            </span>
+          </div>
+          <div
+            class="dimension-card__score"
+            :style="{ color: dimensionTheme[block.key].score }"
+          >
+            {{ block.score }} <small>/ 100</small>
           </div>
           <div
             v-for="(label, i) in block.labels"
             :key="label"
-            class="metric"
+            class="dim-metric"
           >
-            <span>{{ label }} · {{ block.rules[i] }}</span>
-            <b>{{ block.metrics[i] }}</b>
+            <div class="dim-metric__row">
+              <span>
+                {{ label }}
+                <em>{{ block.rules[i] }}</em>
+              </span>
+              <b :style="{ color: metricTone(block.key, label) }">
+                {{ block.metrics[i] }}
+              </b>
+            </div>
+            <div class="dim-metric__bar">
+              <span
+                :style="{
+                  width: metricPercent(block.metrics[i]) + '%',
+                  background: metricTone(block.key, label),
+                }"
+              ></span>
+            </div>
+          </div>
+          <div
+            v-if="dimensionTheme[block.key].shortfall"
+            class="dimension-card__shortfall"
+          >
+            {{ shortfallOf(block) }}
           </div>
         </div>
       </div>
@@ -134,8 +185,68 @@
         >
           <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
         </ElTooltip>
+        <span
+          v-if="block.weightSummary"
+          class="weight-summary"
+          >{{ block.weightSummary }}</span
+        >
       </h2>
-      <div class="metrics">
+      <div
+        v-if="block.key === 'quality'"
+        class="quality-metrics"
+      >
+        <div class="quality-card quality-card--total">
+          <div class="quality-card__head">
+            <span>{{ block.scoreLabel }}</span>
+            <em
+              v-if="block.riskTag"
+              class="risk-tag"
+              >{{ block.riskTag }}</em
+            >
+          </div>
+          <div class="quality-card__score">
+            <b>{{ block.score }}</b> <small>/ 100</small>
+          </div>
+          <p
+            v-if="block.riskHint"
+            class="risk-hint"
+          >
+            <ElIcon><WarningFilled /></ElIcon>{{ block.riskHint }}
+          </p>
+        </div>
+        <div
+          v-for="(label, i) in block.labels"
+          :key="label"
+          class="quality-card"
+        >
+          <div class="quality-card__head">
+            <span>{{ label }}</span>
+            <small>{{ block.rules[i] }}</small>
+          </div>
+          <div class="quality-card__score">
+            <b :class="i === 0 ? 'score--red' : 'score--blue'">{{
+              block.metrics[i]
+            }}</b>
+            <small>/ 100</small>
+          </div>
+          <ElProgress
+            :percentage="parseFloat(block.metrics[i])"
+            :show-text="false"
+            :color="i === 0 ? '#e5484d' : '#2f6bff'"
+            :stroke-width="8"
+          />
+          <p
+            v-if="block.metricHints?.[i]"
+            class="quality-card__hint"
+          >
+            {{ block.metricHints[i] }}
+          </p>
+        </div>
+      </div>
+      <div
+        v-else
+        class="metrics"
+      >
         <div class="dimension-score">
           {{ block.scoreLabel }}
           <div>
@@ -148,10 +259,7 @@
         >
           <div class="metric">
             {{ label }}
-            <b
-              >{{ block.metrics[i]
-              }}{{ block.key === "quality" ? " / 100" : "" }}</b
-            >
+            <b>{{ block.metrics[i] }}</b>
           </div>
           <small>{{ block.rules[i] }}</small>
           <ElProgress
@@ -287,17 +395,16 @@
       <b v-if="report.cardStatus">{{ report.cardStatus }}</b>
       <p v-if="report.cardNote">{{ report.cardNote }}</p>
     </section>
-
-    <ReplyList
-      ref="replies"
-      :report-id="route.params.reportId"
-    />
   </article>
 </template>
 
 <script setup>
+import {
+  visibilityNavigation,
+  visibilitySections,
+} from "../../stores/modules/visibilityNavigation.js";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import {
   ElButton,
   ElIcon,
@@ -319,8 +426,14 @@ import {
   PieChart,
   QuestionFilled,
   ShoppingBag,
+  WarningFilled,
 } from "@element-plus/icons-vue";
-import { useRoute } from "vue-router";
+import {
+  onBeforeRouteLeave,
+  onBeforeRouteUpdate,
+  useRoute,
+  useRouter,
+} from "vue-router";
 import ErrorBar from "../../components/ErrorBar.vue";
 import { getVisibilityReport } from "../../apis/reports.js";
 import ScoreTrend from "./ScoreTrend.vue";
@@ -330,9 +443,10 @@ import {
   groupReportCitations,
 } from "../../utils/reportCitations.js";
 import RankTable from "./RankTable.vue";
-import ReplyList from "./ReplyList.vue";
+import { multiTags } from "../../stores/modules/tags.js";
 
 const route = useRoute();
+const router = useRouter();
 const report = ref(null);
 const loading = ref(false);
 const error = ref("");
@@ -354,12 +468,26 @@ const load = async () => {
     report.value = null;
     error.value = reason?.message || "报告加载失败，请重试。";
   } finally {
-    if (id === requestId) loading.value = false;
+    if (id === requestId) {
+      loading.value = false;
+      // 等待榜单表格完成首轮布局，避免靠近页尾的位置被截断。
+      await nextTick();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const wrap = root.value?.closest(".el-scrollbar__wrap");
+      if (wrap && id === requestId) {
+        const index = sections.value.findIndex(
+          (item) => "#" + item.key === route.hash,
+        );
+        if (index >= 0) goToSection(index);
+        else wrap.scrollTop = currentTag()?.reportView?.scrollTop ?? 0;
+      }
+    }
   }
 };
 
 onBeforeUnmount(() => {
   requestId++;
+  visibilityNavigation.value = null;
 });
 
 const blocks = computed(() => report.value?.blocks || []);
@@ -371,18 +499,17 @@ const scoreBlocks = computed(() =>
 );
 const citations = computed(() => groupReportCitations(report.value));
 const root = ref(null);
-const navigation = computed(() => [
-  "整体表现总览",
-  ...blocks.value.map((block) => block.name),
-  "引用源分析",
-  "直接引用分析",
-  "商品卡分析",
-  "回复明细",
-]);
+const sections = computed(() => visibilitySections(report.value?.blocks));
+const navigation = computed(() => sections.value.map((item) => item.name));
 const { reportNav, activeIndex, goToSection } = useReportNavigation(() =>
-  Array.from(root.value.querySelectorAll(":scope > section")),
+  Array.from(root.value?.querySelectorAll(":scope > section") ?? []),
 );
-const replies = ref(null);
+visibilityNavigation.value = {
+  sections,
+  activeIndex,
+  goToSection,
+};
+
 const platform = ref("");
 const selected = computed(
   () =>
@@ -395,6 +522,50 @@ const icons = {
   exposure: Histogram,
   sentiment: PieChart,
 };
+const dimensionTheme = {
+  exposure: {
+    score: "#2e63e0",
+    badgeBg: "#eaf1ff",
+    badgeColor: "#4f7ff5",
+  },
+  sentiment: {
+    score: "#e8703a",
+    badgeBg: "#fff2e8",
+    badgeColor: "#e8703a",
+  },
+  quality: {
+    score: "#e34f4f",
+    badgeBg: "#ffeded",
+    badgeColor: "#e34f4f",
+    shortfall: true,
+  },
+};
+const metricTone = (key, label) => {
+  const tones = {
+    exposure: "#2e63e0",
+    sentiment: label.includes("正向")
+      ? "#2eb872"
+      : label.includes("负向")
+        ? "#e34f4f"
+        : "#9aa4b2",
+    quality: label.includes("准确") ? "#e34f4f" : "#2e63e0",
+  };
+  return tones[key] || "#2e63e0";
+};
+const metricPercent = (value) => {
+  const num = parseFloat(value);
+  return Number.isFinite(num) ? Math.min(100, Math.max(0, num)) : 0;
+};
+const shortfallOf = (block) => {
+  let minIndex = 0;
+  block.metrics.forEach((value, i) => {
+    if (metricPercent(value) < metricPercent(block.metrics[minIndex])) {
+      minIndex = i;
+    }
+  });
+  const label = block.labels[minIndex].replace("分", "");
+  return `主要短板：${label}仅 ${block.metrics[minIndex]} 分，是拉低总分的核心项`;
+};
 const sectionTips = {
   overview: "综合总分反映品牌在所选 AI 平台上的整体表现。",
   quality: "评估 AI 回答中品牌信息的准确性和时效性。",
@@ -404,7 +575,33 @@ const sectionTips = {
   citation: "统计 AI 回答引用各站点的次数及其占比。",
   card: "统计 AI 回答中展示商品卡的情况。",
 };
-const showReplies = (item) => replies.value.show(item);
+const showReplies = (item) => {
+  router.push({
+    name: "visibilityReplies",
+    params: { reportId: route.params.reportId },
+    query: item
+      ? {
+          keyword: item.text,
+          platform: item.platform,
+        }
+      : {},
+  });
+};
+
+// 状态随报告标签关闭而释放。
+const currentTag = () => multiTags.value.find((tag) => tag.path === route.path);
+const saveReportView = () => {
+  const tag = currentTag();
+  const wrap = root.value?.closest(".el-scrollbar__wrap");
+  if (!tag || !wrap) return;
+  tag.reportView = {
+    platform: platform.value,
+    scrollTop: wrap.scrollTop,
+  };
+};
+
+onBeforeRouteLeave(saveReportView);
+onBeforeRouteUpdate(saveReportView);
 
 const exporting = ref(false);
 const exportReport = async () => {
@@ -424,7 +621,7 @@ const exportReport = async () => {
 watch(
   () => route.params.reportId,
   () => {
-    platform.value = "";
+    platform.value = currentTag()?.reportView?.platform ?? "";
     load();
   },
   { immediate: true },
@@ -433,6 +630,7 @@ watch(
 
 <style scoped>
 .report {
+  overflow-anchor: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -503,7 +701,7 @@ nav {
   margin-left: 2px;
 }
 
-nav .export-button.el-button {
+nav .replies-button.el-button {
   margin-left: auto;
 }
 
@@ -522,7 +720,6 @@ h1 {
   margin: 0;
 }
 
-.report :deep(section.module),
 .report > section {
   padding: 20px;
   border: 1px solid #e3ebf6;
@@ -555,6 +752,117 @@ h1 {
 
 .report :deep(.tip-icon:hover) {
   color: #3275ee;
+}
+
+.weight-summary {
+  margin-left: auto;
+  color: #98a2b3;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.quality-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quality-card {
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid #e6ecf6;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.quality-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #344054;
+  font-size: 14px;
+}
+
+.quality-card__head > small {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f0f3f8;
+  color: #8a94a6;
+  font-size: 12px;
+}
+
+.quality-card__score {
+  margin: 12px 0 10px;
+  color: #1d2939;
+}
+
+.quality-card__score b {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.quality-card__score .score--red {
+  color: #e5484d;
+}
+
+.quality-card__score .score--blue {
+  color: #2f6bff;
+}
+
+.quality-card__score small {
+  color: #98a2b3;
+  font-size: 14px;
+}
+
+.quality-card--total {
+  border-color: #fde3e3;
+  background: #fff5f5;
+}
+
+.quality-card--total .quality-card__head > span {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.risk-tag {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: #fee4e2;
+  color: #b42318;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.quality-card--total .quality-card__score b {
+  color: #e5484d;
+}
+
+.risk-hint,
+.quality-card__hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.risk-hint .el-icon {
+  color: #e5484d;
+  font-size: 15px;
+}
+
+.quality-card__hint {
+  color: #98a2b3;
+}
+
+@media (max-width: 900px) {
+  .quality-metrics {
+    grid-template-columns: 1fr;
+  }
 }
 
 h3 {
@@ -596,18 +904,38 @@ p {
   gap: 8px;
 }
 
-.scores strong {
-  display: block;
-  font-size: 30px;
-  margin: 8px 0;
-  color: #285ee0;
+.dimension-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #243a59;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.dimension-card__head strong {
-  display: inline;
-  margin: 0;
-  font-size: 26px;
+.dimension-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 18px;
+  flex: none;
+}
+
+.dimension-card__score {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 8px 0 14px;
   white-space: nowrap;
+}
+
+.dimension-card__score small {
+  font-size: 14px;
+  color: #8b9bb4;
+  font-weight: 400;
 }
 
 .scores small,
@@ -615,6 +943,56 @@ p {
   font-size: 14px;
   color: #586d8c;
   font-weight: 400;
+}
+
+.dim-metric {
+  margin-top: 12px;
+}
+
+.dim-metric__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #546a87;
+  font-size: 14px;
+}
+
+.dim-metric__row em {
+  color: #93a3bb;
+  font-size: 12px;
+  font-style: normal;
+  margin-left: 4px;
+}
+
+.dim-metric__row b {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dim-metric__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #e7edf6;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.dim-metric__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.dimension-card__shortfall {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #d9483f;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .metrics .dimension-score b {

@@ -1,11 +1,18 @@
 <template>
-  <section
-    ref="container"
-    class="module"
-  >
+  <div class="header-container">
+    <h1 class="header-title">回复明细{{ brand ? " —— " + brand : "" }}</h1>
+    <ElButton
+      :icon="Back"
+      @click="returnToReport"
+    >
+      返回诊断报告
+    </ElButton>
+  </div>
+  <section class="module">
     <h2>
       <ElIcon><ChatLineSquare /></ElIcon>
-      回复明细
+      AI 回复
+      <span v-if="result">共 {{ result.page_info.total }} 条</span>
     </h2>
     <div class="filters">
       <ElInput
@@ -160,8 +167,9 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { ChatLineSquare } from "@element-plus/icons-vue";
+import { onBeforeUnmount, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Back, ChatLineSquare } from "@element-plus/icons-vue";
 import {
   ElAlert,
   ElButton,
@@ -178,15 +186,17 @@ import {
 import { getReportReplies, getReportReply } from "../../apis/reports.js";
 import ErrorBar from "../../components/ErrorBar.vue";
 
-const props = defineProps({
-  reportId: {
-    type: String,
-    required: true,
-  },
-});
+const route = useRoute();
+const router = useRouter();
+const brand = ref("");
+const returnToReport = () => {
+  router.push({
+    name: "visibilityReport",
+    params: { reportId: route.params.reportId },
+  });
+};
 
 const vLoading = ElLoading.directive;
-const container = ref(null);
 const page = ref(1);
 const query = ref("");
 const values = ref({});
@@ -202,7 +212,7 @@ const load = async () => {
   pending.value = true;
   error.value = "";
   try {
-    const response = await getReportReplies(props.reportId, {
+    const response = await getReportReplies(route.params.reportId, {
       page: page.value,
       page_size: 10,
       keyword: query.value,
@@ -213,6 +223,7 @@ const load = async () => {
       throw new Error(response?.message || "未获取到回复列表数据。");
     }
     result.value = response.data;
+    brand.value = response.data.lists[0]?.brand || brand.value;
   } catch (reason) {
     if (id !== requestId) return;
     result.value = null;
@@ -221,8 +232,6 @@ const load = async () => {
     if (id === requestId) pending.value = false;
   }
 };
-
-onMounted(load);
 
 onBeforeUnmount(() => {
   requestId++;
@@ -311,18 +320,6 @@ const reset = () => {
   search();
 };
 
-const show = async (item) => {
-  clearFilters();
-  if (item) {
-    query.value = item.text;
-    values.value.platform = item.platform;
-  }
-  search();
-  await nextTick();
-  container.value?.scrollIntoView({ block: "start" });
-};
-defineExpose({ show });
-
 const open = async (row) => {
   cancel();
   selected.value = row;
@@ -330,7 +327,7 @@ const open = async (row) => {
   const id = replyId;
   loading.value = true;
   try {
-    const response = await getReportReply(props.reportId, row.id);
+    const response = await getReportReply(route.params.reportId, row.id);
     if (id !== replyId) return;
     if (response?.code !== 200 || !response.data) {
       throw new Error(response?.message || "未找到回复明细。");
@@ -342,9 +339,52 @@ const open = async (row) => {
     if (id === replyId) loading.value = false;
   }
 };
+
+watch(
+  () => route.fullPath,
+  () => {
+    cancel();
+    drawer.value = false;
+    result.value = null;
+    brand.value = "";
+    const { keyword, platform } = route.query;
+    query.value = typeof keyword === "string" ? keyword : "";
+    values.value = typeof platform === "string" ? { platform } : {};
+    search();
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
+.module {
+  padding: 20px;
+  border: 1px solid #e3ebf6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 10px #23497408;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eaf0f8;
+  font-size: 18px;
+}
+
+h2 .el-icon {
+  color: #3275ee;
+}
+
+h2 span {
+  font-size: 14px;
+  font-weight: 400;
+  color: #637897;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

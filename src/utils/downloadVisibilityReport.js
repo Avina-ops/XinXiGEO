@@ -41,24 +41,70 @@ const rankTable = (labels, rows, target = "") => {
 
 // 评分卡：综合分 + 各维度分数与规则（曝光 → 情感 → 质量）
 const scoreBlockOrder = ["exposure", "sentiment", "quality"];
+const dimensionTheme = {
+  exposure: { score: "#2e63e0", badgeBg: "#eaf1ff", badgeColor: "#4f7ff5" },
+  sentiment: { score: "#e8703a", badgeBg: "#fff2e8", badgeColor: "#e8703a" },
+  quality: {
+    score: "#e34f4f",
+    badgeBg: "#ffeded",
+    badgeColor: "#e34f4f",
+    shortfall: true,
+  },
+};
+const metricTone = (key, label) => {
+  const tones = {
+    exposure: "#2e63e0",
+    sentiment: label.includes("正向")
+      ? "#2eb872"
+      : label.includes("负向")
+        ? "#e34f4f"
+        : "#9aa4b2",
+    quality: label.includes("准确") ? "#e34f4f" : "#2e63e0",
+  };
+  return tones[key] || "#2e63e0";
+};
+const metricPercent = (value) => {
+  const num = parseFloat(value);
+  return Number.isFinite(num) ? Math.min(100, Math.max(0, num)) : 0;
+};
+const shortfallOf = (block) => {
+  let minIndex = 0;
+  block.metrics.forEach((value, i) => {
+    if (metricPercent(value) < metricPercent(block.metrics[minIndex])) {
+      minIndex = i;
+    }
+  });
+  const label = block.labels[minIndex].replace("分", "");
+  return `主要短板：${label}仅 ${block.metrics[minIndex]} 分，是拉低总分的核心项`;
+};
 const scoresBlock = (report, blocks) => {
   const cards = [...blocks]
     .sort(
       (a, b) => scoreBlockOrder.indexOf(a.key) - scoreBlockOrder.indexOf(b.key),
     )
     .map((block) => {
+      const theme = dimensionTheme[block.key] || dimensionTheme.exposure;
       const metrics = block.labels
-        .map(
-          (label, i) =>
-            `<div class="metric"><span>${escapeHtml(label)} · ${escapeHtml(block.rules[i] ?? "")}</span><b>${escapeHtml(block.metrics[i])}</b></div>`,
-        )
+        .map((label, i) => {
+          const tone = metricTone(block.key, label);
+          const width = metricPercent(block.metrics[i]);
+          return `<div class="dim-metric">
+            <div class="dim-metric__row"><span>${escapeHtml(label)} <em>${escapeHtml(block.rules[i] ?? "")}</em></span><b style="color:${tone}">${escapeHtml(block.metrics[i])}</b></div>
+            <div class="dim-metric__bar"><span style="width:${width}%;background:${tone}"></span></div>
+          </div>`;
+        })
         .join("");
-      return `<div>
+      const shortfall = theme.shortfall
+        ? `<div class="dimension-card__shortfall">${escapeHtml(shortfallOf(block))}</div>`
+        : "";
+      return `<div class="dimension-card">
         <div class="dimension-card__head">
-          <span>${escapeHtml(block.scoreLabel)}</span>
-          <strong>${escapeHtml(block.score)} / 100</strong>
+          <span class="dimension-card__label">${escapeHtml(block.scoreLabel)}</span>
+          <span class="dimension-card__badge" style="background:${theme.badgeBg};color:${theme.badgeColor}">●</span>
         </div>
+        <div class="dimension-card__score" style="color:${theme.score}">${escapeHtml(block.score)} <small>/ 100</small></div>
         ${metrics}
+        ${shortfall}
       </div>`;
     })
     .join("");

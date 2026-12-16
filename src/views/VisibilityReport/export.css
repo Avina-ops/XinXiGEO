@@ -168,18 +168,92 @@ nav a {
   gap: 8px;
 }
 
+.dimension-card__label {
+  color: #243a59;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dimension-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 16px;
+  flex: none;
+}
+
+.dimension-card__score {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 8px 0 14px;
+  white-space: nowrap;
+}
+
+.dimension-card__score small {
+  font-size: 14px;
+  color: #8b9bb4;
+  font-weight: 400;
+}
+
+.dim-metric {
+  margin-top: 12px;
+}
+
+.dim-metric__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #546a87;
+  font-size: 14px;
+}
+
+.dim-metric__row em {
+  color: #93a3bb;
+  font-size: 12px;
+  font-style: normal;
+  margin-left: 4px;
+}
+
+.dim-metric__row b {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dim-metric__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #e7edf6;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.dim-metric__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.dimension-card__shortfall {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #d9483f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .scores strong {
   display: block;
   font-size: 30px;
   margin: 8px 0;
   color: #285ee0;
-}
-
-.dimension-card__head strong {
-  display: inline;
-  margin: 0;
-  font-size: 26px;
-  white-space: nowrap;
 }
 
 .scores .total {

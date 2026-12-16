@@ -9,7 +9,11 @@ export const multiTags = shallowRef([{ ...HOME_TAG }]);
 /** 记录标签页，同一路径只保留一条 */
 export const addTag = (tag) => {
   if (!tag?.path || !tag.title) return;
-  if (multiTags.value.some((item) => item.path === tag.path)) return;
+  const existing = multiTags.value.find((item) => item.path === tag.path);
+  if (existing) {
+    existing.fullPath = tag.fullPath;
+    return;
+  }
   multiTags.value = [...multiTags.value, tag];
 };
 

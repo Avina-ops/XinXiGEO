@@ -4,7 +4,7 @@
     <ElScrollbar class="pc">
       <ElMenu
         unique-opened
-        router
+        @select="selectMenu"
         :collapse="isCollapse"
         :collapse-transition="false"
         :default-active="defaultActive"
@@ -48,6 +48,26 @@
               </ElIcon>
               <span class="menu-label">{{ child.menu_name }}</span>
             </ElMenuItem>
+            <template v-if="item.menu_code === 'visibilityGroup'">
+              <ElMenuItem
+                v-for="section in sections"
+                :key="section.key"
+                :index="'#' + section.key"
+                class="submenu-title-noDropdown select-none"
+              >
+                <ElIcon class="menu-icon">
+                  <Loading
+                    v-if="pendingSection === '#' + section.key"
+                    class="is-loading"
+                  />
+                  <component
+                    v-else
+                    :is="getMenuIcon(section.key)"
+                  />
+                </ElIcon>
+                <span class="menu-label">{{ section.name }}</span>
+              </ElMenuItem>
+            </template>
           </ElSubMenu>
         </template>
       </ElMenu>
@@ -68,9 +88,10 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
+  ElMessage,
   ElScrollbar,
   ElMenu,
   ElMenuItem,
@@ -79,9 +100,16 @@ import {
 } from "element-plus";
 import {
   House,
+  Loading,
+  Document,
+  DocumentChecked,
+  Histogram,
+  PieChart,
+  Link,
+  Connection,
+  ShoppingBag,
   DataAnalysis,
   Search,
-  Document,
   Setting,
   Aim,
   EditPen,
@@ -91,6 +119,11 @@ import {
   Fold,
   Expand,
 } from "@element-plus/icons-vue";
+import { multiTags } from "../../stores/modules/tags.js";
+import {
+  visibilityNavigation,
+  visibilitySections,
+} from "../../stores/modules/visibilityNavigation.js";
 import { menuLists } from "../../stores/modules/menu.js";
 import {
   sidebarCollapsed,
@@ -103,10 +136,18 @@ const menuIcons = {
   intentInsight: Aim,
   brandResearch: Search,
   questionBank: EditPen,
-  reports: Document,
-  intentReports: DataAnalysis,
+  intentGroup: DataAnalysis,
+  intentReports: Document,
   demandInsight: Aim,
-  projects: TrendCharts,
+  visibilityGroup: TrendCharts,
+  projects: Document,
+  overview: DataAnalysis,
+  quality: DocumentChecked,
+  exposure: Histogram,
+  sentiment: PieChart,
+  citation: Link,
+  direct: Connection,
+  card: ShoppingBag,
   optimize: Setting,
   optimization: Aim,
   contentProduction: EditPen,
@@ -118,13 +159,73 @@ const getMenuIcon = (code) => menuIcons[code] || Menu;
 
 const route = useRoute();
 const isCollapse = computed(() => sidebarCollapsed.value);
-const defaultActive = ref(route.path);
-
-watch(
-  () => route.path,
-  (path) => {
-    defaultActive.value = route.meta.activeMenu || path;
-  },
-  { immediate: true },
+const router = useRouter();
+const sections = computed(
+  () => visibilityNavigation.value?.sections.value ?? visibilitySections(),
 );
+const defaultActive = computed(() => {
+  if (route.name !== "visibilityReport")
+    return route.meta.activeMenu || route.path;
+  const index = visibilityNavigation.value?.activeIndex.value ?? 0;
+  return "#" + sections.value[index]?.key;
+});
+
+const pendingSection = ref("");
+let selection = 0;
+const selectMenu = async (path) => {
+  if (pendingSection.value === path) return;
+  pendingSection.value = "";
+  const id = ++selection;
+  if (!path.startsWith("#")) return router.push(path);
+  const nav = visibilityNavigation.value;
+  if (nav) {
+    nav.goToSection(
+      sections.value.findIndex((item) => "#" + item.key === path),
+    );
+    return;
+  }
+
+  const openReport = multiTags.value.findLast(
+    (tag) => router.resolve(tag.path).name === "visibilityReport",
+  );
+  let reportId =
+    route.name === "visibilityReplies"
+      ? route.params.reportId
+      : openReport && router.resolve(openReport.path).params.reportId;
+  if (!reportId) {
+    try {
+      pendingSection.value = path;
+      const { getVisibilityList } = await import("../../apis/reports.js");
+      if (id !== selection) return;
+      const response = await getVisibilityList({
+        page: 1,
+        page_size: 1,
+        project_status: "completed",
+      });
+      if (id !== selection) return;
+      if (response.code !== 200) throw new Error(response.message);
+      reportId = response.data?.lists?.[0]?.report_id;
+    } catch (error) {
+      if (id !== selection) return;
+      ElMessage.error(error.message || "获取诊断报告失败，请从列表重试。");
+    } finally {
+      if (id === selection) pendingSection.value = "";
+    }
+  }
+  if (!reportId) return router.push("/projects");
+  return router.push({
+    name: "visibilityReport",
+    params: { reportId },
+    hash: path,
+  });
+};
+
+const cancelSelection = () => {
+  selection++;
+  pendingSection.value = "";
+};
+
+onBeforeUnmount(cancelSelection);
+
+watch(() => route.fullPath, cancelSelection);
 </script>

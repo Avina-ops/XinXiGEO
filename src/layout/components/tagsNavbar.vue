@@ -35,7 +35,8 @@ const router = useRouter();
 const curTabKey = ref("");
 
 const clickTab = (pane) => {
-  router.push({ path: pane.paneName });
+  const tag = multiTags.value.find((item) => item.path === pane.paneName);
+  router.push(tag?.fullPath || pane.paneName);
 };
 
 const removeTab = (path) => {
@@ -44,7 +45,7 @@ const removeTab = (path) => {
   removeTag(path);
   if (wasActive) {
     const last = multiTags.value.at(-1);
-    if (last) router.push({ path: last.path });
+    if (last) router.push(last.fullPath || last.path);
   }
 };
 
@@ -52,7 +53,12 @@ watch(
   () => route.fullPath,
   () => {
     if (!route.meta.title) return;
-    addTag({ path: route.path, title: route.meta.title });
+    addTag({
+      path: route.path,
+      title: route.meta.title,
+      fullPath:
+        route.name === "visibilityReplies" ? route.fullPath : route.path,
+    });
     curTabKey.value = route.path;
   },
   { immediate: true },

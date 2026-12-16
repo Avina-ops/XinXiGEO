@@ -400,6 +400,10 @@
       "key": "quality",
       "scoreLabel": "内容质量分",
       "rules": ["权重 70%", "权重 30%"],
+      "weightSummary": "准确性权重 70% · 时效性权重 30%",
+      "riskTag": "风险",
+      "riskHint": "低于 60 分，存在错误或过时信息风险",
+      "metricHints": ["引用原文存在错误 / 过时内容", "内容更新及时，表现良好"],
       "rankLabels": [],
       "trend": {
         "title": "近1月内容质量趋势",
