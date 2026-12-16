@@ -242,7 +242,7 @@ h3 {
 .hint {
   font-size: 14px;
   font-weight: 400;
-  color: #60718a;
+  color: #464646;
   margin: 6px 0;
 }
 

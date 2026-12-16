@@ -17,7 +17,14 @@
         :prefix-icon="Search"
         clearable
       />
+      <ErrorBar
+        v-if="error"
+        :message="error"
+        @retry="load"
+      />
       <ElTable
+        v-else
+        v-loading="loading"
         :data="filteredTasks"
         row-key="id"
         empty-text="暂无匹配的洞察报告"
@@ -31,26 +38,18 @@
           </template>
         </ElTableColumn>
         <ElTableColumn
-          label="查询日期"
-          min-width="130"
-        >
-          <template #default="{ row }">
-            {{ row.profile.queryDate || "—" }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn
           label="任务状态"
           min-width="245"
         >
           <template #default="{ row }">
             <ElTag
-              v-if="row.sample"
+              v-if="row.report_id"
               type="success"
             >
-              已完成 · 示例数据
+              {{ row.sample ? "已完成 · 示例数据" : "已完成" }}
             </ElTag>
             <span v-else>
-              {{ formatDateTime(new Date(row.createdAt)) }} 提交 · 模拟任务
+              {{ formatDateTime(new Date(row.createdAt)) }} 提交 · 生成中
             </span>
           </template>
         </ElTableColumn>
@@ -61,12 +60,14 @@
         >
           <template #default="{ row }">
             <ElButton
+              v-if="row.report_id"
               type="primary"
               link
-              @click="router.push({ name: 'intentReport' })"
+              @click="openReport(row.report_id)"
             >
-              {{ row.sample ? "查看报告" : "查看传祺M8示例报告" }}
+              查看报告
             </ElButton>
+            <span v-else>待生成</span>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -75,34 +76,60 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { ElButton, ElInput, ElTable, ElTableColumn, ElTag } from "element-plus";
+import {
+  ElButton,
+  ElInput,
+  ElLoading,
+  ElTable,
+  ElTableColumn,
+  ElTag,
+} from "element-plus";
 import { Plus, Search } from "@element-plus/icons-vue";
 import { formatDateTime } from "../../utils/dateFormat.js";
-import { currentUser } from "../../stores/modules/account.js";
-import { readIntentTasks } from "../../utils/intentTasks.js";
+import ErrorBar from "../../components/ErrorBar.vue";
+import { getIntentReports } from "../../apis/reports.js";
 
-const tasks = [
-  {
-    id: "m8-20261214",
-    sample: true,
-    profile: {
-      brandName: "传祺M8",
-      queryDate: "2026-12-14",
-    },
-  },
-  ...readIntentTasks(currentUser.value.id),
-];
+const vLoading = ElLoading.directive;
+const data = ref(null);
+const loading = ref(false);
+const error = ref("");
+
+const load = async () => {
+  if (loading.value) return;
+  loading.value = true;
+  error.value = "";
+  try {
+    const response = await getIntentReports();
+    if (response?.code !== 200 || !Array.isArray(response.data?.lists)) {
+      throw new Error(response?.message || "洞察报告列表加载失败。");
+    }
+    data.value = response.data;
+  } catch (reason) {
+    error.value = reason?.message || "洞察报告列表加载失败，请重试。";
+  } finally {
+    loading.value = false;
+  }
+};
 
 const router = useRouter();
+const openReport = (reportId) => {
+  router.push({
+    name: "intentReport",
+    params: { reportId },
+  });
+};
+
 const keyword = ref("");
 const filteredTasks = computed(() => {
   const term = keyword.value.trim().toLowerCase();
-  return tasks.filter((task) =>
+  return (data.value?.lists || []).filter((task) =>
     task.profile.brandName.toLowerCase().includes(term),
   );
 });
+
+onMounted(load);
 </script>
 
 <style scoped>

@@ -205,14 +205,14 @@
             align="center"
           >
             <template #default="{ row }">
-              <span class="cell-muted">{{
-                formatDateTime(row.create_at)
-              }}</span>
+              <span class="cell-muted">
+                {{ row.sample ? row.create_at : formatDateTime(row.create_at) }}
+              </span>
             </template>
           </ElTableColumn>
           <ElTableColumn
             label="操作"
-            width="130"
+            width="160"
             align="center"
             fixed="right"
           >
@@ -222,10 +222,11 @@
                 type="primary"
                 @click="openDetail(row)"
               >
-                详情
+                {{ row.report_id ? "查看报告" : "任务详情" }}
               </ElButton>
               <ElButton
                 link
+                v-if="!row.sample"
                 type="danger"
                 :loading="deletingId === row.project_id"
                 :disabled="Boolean(deletingId)"
@@ -274,7 +275,8 @@ import {
 import { Back, Plus } from "@element-plus/icons-vue";
 import ErrorBar from "../../components/ErrorBar.vue";
 import ProjectDetail from "./components/ProjectDetail.vue";
-import { deleteProject, getProjectList } from "../../apis/project.js";
+import { deleteProject } from "../../apis/project.js";
+import { getVisibilityList } from "../../apis/reports.js";
 import {
   getProjectStatus,
   PROJECT_STATUS_OPTIONS,
@@ -351,13 +353,14 @@ const loadProjects = () => {
   const currentRequestId = ++requestId;
   projectList.loading = true;
   projectList.error = "";
-  getProjectList(buildParams())
+  getVisibilityList(buildParams())
     .then((response) => {
       if (currentRequestId !== requestId) return;
-      if (response.code === 200) {
-        projectList.lists = response.data.lists;
-        Object.assign(projectList, response.data.page_info);
+      if (response?.code !== 200 || !Array.isArray(response.data?.lists)) {
+        throw new Error(response?.message || LIST_ERROR_TEXT);
       }
+      projectList.lists = response.data.lists;
+      Object.assign(projectList, response.data.page_info);
     })
     .catch((error) => {
       if (currentRequestId === requestId) {
@@ -395,6 +398,12 @@ const handleReset = () => {
  * @returns {void}
  */
 const openDetail = (row) => {
+  if (row.report_id) {
+    return router.push({
+      name: "visibilityReport",
+      params: { reportId: row.report_id },
+    });
+  }
   router.push({
     path: "/projects",
     query: { project: row.project_id },

@@ -15,7 +15,6 @@
         工作台
       </span>
       <div class="vertical-header-right">
-        <span class="demo-badge">演示数据</span>
         <ElDropdown
           trigger="click"
           @command="handleCommand"

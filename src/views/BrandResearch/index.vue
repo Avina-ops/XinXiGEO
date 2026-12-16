@@ -170,10 +170,7 @@
                 GEO
               </span>
               <div class="msg-body">
-                <div
-                  class="bubble"
-                  :role="message.kind === 'round' ? 'status' : undefined"
-                >
+                <div class="bubble">
                   {{ introduction(turn, message) }}
                 </div>
                 <article
@@ -491,7 +488,7 @@ const introduction = (turn, entry) => {
     case "basic":
       return turn.basic.introduction || `请核对「${product}」的基本信息。`;
     case "profile":
-      return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述、关键词和查询日期，确认后将据此生成用户意图洞察报告。`;
+      return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述和关键词，确认后将据此生成用户意图洞察报告。`;
     case "questions":
       return `我们已为「${turn.profile.brandName}」分析用户需求并生成诊断问句。请先核对各类问句，再选择监测平台、采样轮次和任务周期。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
     default:
@@ -736,7 +733,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .brand-page {
   --insight-text: #192c48;
-  --insight-muted: #60718a;
+  --insight-muted: #464646;
   --insight-accent: #2459cc;
   display: flex;
   flex-direction: column;
@@ -1184,54 +1181,14 @@ onBeforeUnmount(() => {
 }
 
 /* 卡片撑满消息区域 */
-.msg-body :deep(.research-card),
-.msg-body :deep(.round-card),
-.msg-body :deep(.competitor-card) {
+.msg-body :deep(.research-card) {
   box-sizing: border-box;
 }
 
 .turn-foot {
-  margin: 8px 0 0 46px;
-}
-
-.turn-foot--actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 12px 0 0 46px;
-  padding: 12px 14px;
-  border: 1px solid #e3ebff;
-  border-radius: 12px;
-  background: #f7faff;
-}
-
-.turn-foot-copy {
-  flex: 1 1 390px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.turn-points {
-  margin: 0;
-  color: var(--geo-text-sub);
-  font-size: var(--geo-font-size-base);
-}
-
-.turn-points strong {
-  color: var(--insight-accent);
-  font-size: var(--geo-font-size-base);
-}
-
-.turn-action-row {
-  display: flex;
-  max-width: 100%;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  margin: 8px 0 0;
 }
 
 .composer {

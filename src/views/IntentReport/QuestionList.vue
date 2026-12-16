@@ -1,7 +1,9 @@
 <template>
   <div class="question-list">
-    <div class="tools">
-      <h3 v-if="title">{{ title }}</h3>
+    <div
+      v-if="!externalFilter"
+      class="tools"
+    >
       <ElInput
         v-model="query"
         :prefix-icon="Search"
@@ -34,7 +36,7 @@
         align="center"
       />
       <ElTableColumn
-        :label="questions.length === 50 ? '用户Top50问题' : '用户Top20问题'"
+        :label="'用户Top' + questions.length + '问题'"
         min-width="230"
       >
         <template #default="{ row }">
@@ -53,24 +55,26 @@
       <ElTableColumn
         label="热度"
         prop="heat"
-        width="90"
+        width="100"
         sortable="custom"
         align="center"
         :sort-orders="['descending', 'ascending', null]"
       />
       <ElTableColumn
         label="提问词属性"
-        min-width="180"
+        min-width="360"
       >
         <template #default="{ row }">
-          <span
-            v-for="item in row.attributes"
-            :key="item"
-            class="attribute"
-            :class="{ answer: item.startsWith('答案') }"
-          >
-            {{ item }}
-          </span>
+          <div class="attributes">
+            <span
+              v-for="item in row.attributes"
+              :key="item"
+              class="attribute"
+              :class="{ answer: item.startsWith('答案') }"
+            >
+              {{ item }}
+            </span>
+          </div>
         </template>
       </ElTableColumn>
     </ElTable>
@@ -107,15 +111,21 @@ import {
 } from "element-plus";
 
 const props = defineProps({
-  title: {
-    type: String,
-    default: "",
-  },
   questions: {
     type: Array,
     required: true,
   },
+  externalFilter: Boolean,
+  filterQuery: {
+    type: String,
+    default: "",
+  },
+  filterAttribute: {
+    type: String,
+    default: "",
+  },
 });
+
 const expanded = ref(false);
 const query = ref("");
 const attribute = ref("");
@@ -123,12 +133,19 @@ const order = ref(null);
 const attributes = computed(() => [
   ...new Set(props.questions.flatMap((row) => row.attributes)),
 ]);
+const effectiveQuery = computed(() =>
+  props.externalFilter ? props.filterQuery : query.value,
+);
+const effectiveAttribute = computed(() =>
+  props.externalFilter ? props.filterAttribute : attribute.value,
+);
 const filtered = computed(() => {
-  const term = query.value.trim().toLowerCase();
+  const term = effectiveQuery.value.trim().toLowerCase();
   const rows = props.questions.filter(
     (row) =>
       (row.text + (row.sourceUrl || "")).toLowerCase().includes(term) &&
-      (!attribute.value || row.attributes.includes(attribute.value)),
+      (!effectiveAttribute.value ||
+        row.attributes.includes(effectiveAttribute.value)),
   );
   if (!order.value) return rows;
   const direction = order.value === "ascending" ? 1 : -1;
@@ -143,55 +160,9 @@ const changeSort = (sort) => {
   order.value = sort.order;
 };
 
-watch([query, attribute, order], () => {
+watch([effectiveQuery, effectiveAttribute, order], () => {
   expanded.value = false;
 });
 </script>
 
-<style scoped>
-.source {
-  display: block;
-  color: #315fc6;
-  overflow-wrap: anywhere;
-  font-size: 12px;
-}
-
-.tools {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-h3 {
-  font-size: 17px;
-  margin: 0 auto 0 0;
-}
-
-.more {
-  padding-top: 8px;
-  text-align: center;
-}
-
-.tools .el-input,
-.tools .el-select {
-  width: 175px;
-}
-
-.attribute {
-  display: inline-block;
-  margin: 2px 5px 2px 0;
-  padding: 0 7px;
-  border-radius: 5px;
-  font-size: 12px;
-  background: #eef4ff;
-  color: #305db9;
-}
-
-.answer {
-  color: #127668;
-  background: #eaf8f5;
-}
-</style>
+<style scoped src="./questions.css"></style>

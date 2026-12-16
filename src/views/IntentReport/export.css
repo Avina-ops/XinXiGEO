@@ -1,0 +1,283 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f4f6fa;
+  font:
+    16px/1.6 "Microsoft YaHei",
+    "PingFang SC",
+    sans-serif;
+}
+
+.report {
+  max-width: 1640px;
+  margin: auto;
+}
+
+.el-icon {
+  display: inline-flex;
+}
+
+svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+a,
+button {
+  font: inherit;
+  cursor: pointer;
+  color: #3266eb;
+  background: transparent;
+  border: none;
+  text-decoration: none;
+}
+
+#print {
+  color: white;
+  background: #3266eb;
+  padding: 7px 16px;
+  border-radius: 7px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #e8eef7;
+}
+
+th {
+  color: #455976;
+  background: #f6f8fc;
+}
+
+th:first-child {
+  width: 52px;
+}
+
+.groups:has(.group > td:nth-child(5)) > thead th:nth-child(2) {
+  width: 72px;
+}
+
+.questions th:first-child,
+.questions th:nth-child(3) {
+  width: 72px;
+}
+
+.questions td:first-child,
+.questions td:nth-child(3),
+.questions th:first-child,
+.questions th:nth-child(3) {
+  text-align: center;
+}
+
+.questions {
+  font-size: 15px;
+  background: white;
+}
+
+.source {
+  display: block;
+}
+
+.group {
+  cursor: pointer;
+}
+
+.group:hover,
+.questions tr:hover {
+  background: #f5f8ff;
+}
+
+.toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.group {
+  position: relative;
+}
+
+.group label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.toggle:focus-visible + label {
+  outline: 2px solid #3266eb;
+}
+
+.group .toggle:checked + label span {
+  transform: rotate(90deg);
+}
+
+.children > td {
+  padding: 0;
+}
+
+.more {
+  display: block;
+  padding: 10px;
+  cursor: pointer;
+  color: #3266eb;
+}
+
+@media screen {
+  .group:has(.toggle:not(:checked)) + .children,
+  .questions:has(> .toggle:not(:checked)) tbody tr:nth-child(n + 11),
+  .toggle:checked + .more span:first-child,
+  .toggle:not(:checked) + .more span:last-child {
+    display: none;
+  }
+
+  section {
+    overflow-x: auto;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  body,
+  section {
+    padding: 10px;
+  }
+
+  nav {
+    position: static;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  header {
+    flex-wrap: wrap;
+  }
+
+  th,
+  td {
+    padding: 7px 3px;
+    font-size: 14px;
+  }
+
+  th:first-child,
+  .groups:has(.group > td:nth-child(5)) > thead th:nth-child(2),
+  .questions th:first-child,
+  .questions th:nth-child(3) {
+    width: 38px;
+  }
+
+  .group label {
+    padding-left: 12px;
+  }
+
+  .group > td {
+    height: 46px;
+  }
+
+  .share {
+    display: block;
+  }
+
+  .attribute {
+    padding: 2px 4px;
+    font-size: 12px;
+    white-space: normal;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body,
+  section,
+  .detail {
+    padding: 0;
+    background: white;
+    box-shadow: none;
+    border: none;
+    print-color-adjust: exact;
+  }
+
+  .report,
+  .groups,
+  .groups > tbody,
+  .children,
+  .children > td {
+    display: block;
+  }
+
+  .groups > thead {
+    display: none;
+  }
+
+  .group {
+    display: flex;
+    background: #eef4ff;
+    margin-top: 18px;
+  }
+
+  .group > td:first-child,
+  .group .share span,
+  .more,
+  .toggle,
+  button,
+  nav > b,
+  nav > a {
+    display: none;
+  }
+
+  nav {
+    position: static;
+    padding: 8px 0;
+    box-shadow: none;
+    border: none;
+  }
+
+  .questions tr,
+  .group {
+    break-inside: avoid;
+  }
+
+  h2,
+  .group,
+  .section-heading {
+    break-after: avoid;
+  }
+
+  .questions,
+  .attribute,
+  .source {
+    font-size: 10pt;
+    white-space: normal;
+  }
+
+  th,
+  td {
+    padding: 5px;
+  }
+
+  section {
+    margin-top: 20px;
+  }
+}

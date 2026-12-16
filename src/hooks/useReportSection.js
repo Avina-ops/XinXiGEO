@@ -1,11 +1,7 @@
 import { onBeforeUnmount, ref } from "vue";
 
 /** 独立管理报告加载和重试。传入项目 ID 时沿用项目查询参数。 */
-export const useReportSection = (request, projectId, title) =>
-  useReportQuery(() => request({ project_id: projectId }), title);
-
-/** 后发请求优先，切换报告或离开页面后忽略过期响应。 */
-export const useReportQuery = (request, title) => {
+export const useReportSection = (request, projectId, title) => {
   const data = ref(null);
   const loading = ref(false);
   const error = ref("");
@@ -23,7 +19,7 @@ export const useReportQuery = (request, title) => {
     loading.value = true;
     error.value = "";
     try {
-      const response = await request();
+      const response = await request({ project_id: projectId });
       if (id !== sequence) return;
       if (response?.code !== 200 || !response.data) {
         throw new Error(response?.message || `暂无${title}数据，请重试。`);
@@ -44,6 +40,5 @@ export const useReportQuery = (request, title) => {
     loading,
     error,
     load,
-    reset,
   };
 };

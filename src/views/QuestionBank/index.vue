@@ -102,7 +102,7 @@ onMounted(loadQuestions);
 }
 
 .bank p {
-  color: #60718a;
+  color: #464646;
 }
 
 .bank .el-input {

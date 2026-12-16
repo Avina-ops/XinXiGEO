@@ -105,6 +105,7 @@ const menuIcons = {
   questionBank: EditPen,
   reports: Document,
   intentReports: DataAnalysis,
+  demandInsight: Aim,
   projects: TrendCharts,
   optimize: Setting,
   optimization: Aim,

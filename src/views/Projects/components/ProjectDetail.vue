@@ -211,17 +211,18 @@
             开始日期未到，本轮监测待开始。
           </p>
           <ElButton
-            v-if="!round.report && completedRound"
+            v-if="!round.results?.length && completedRound"
             type="primary"
             link
             @click="selectedId = completedRound.round_id"
           >
             查看最近已完成的第 {{ completedRound.round_no }} 轮报告
           </ElButton>
-          <RoundReport
-            v-if="round.report"
+          <MonitorResultTable
+            v-if="round.results?.length"
             :key="round.round_id"
-            :round="round"
+            :rows="round.results"
+            show-question
           />
           <p
             v-else-if="round.status === 'completed'"
@@ -230,7 +231,7 @@
             本轮暂无有效回答。
           </p>
           <p
-            v-if="!round.report"
+            v-if="!round.results?.length"
             class="field-text"
           >
             监测问题：{{ round.question }}
@@ -300,7 +301,7 @@ import { useReportSection } from "../../../hooks/useReportSection.js";
 import { currentUser } from "../../../stores/modules/account.js";
 import { formatDateRange, formatDateTime } from "../../../utils/dateFormat.js";
 import ErrorBar from "../../../components/ErrorBar.vue";
-import RoundReport from "./RoundReport.vue";
+import MonitorResultTable from "../../../components/MonitorResultTable.vue";
 import ReportProfile from "./ReportProfile.vue";
 import PlatformChips from "../../../components/PlatformChips.vue";
 
@@ -381,7 +382,6 @@ const loadRounds = () => {
   roundList.error = "";
   return getProjectMonitorRounds({
     project_id: props.projectId,
-    include_report: true,
   })
     .then((response) => {
       if (disposed) return;

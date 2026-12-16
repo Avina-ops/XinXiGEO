@@ -24,31 +24,21 @@
         <ElInput
           v-model="form.brandDescription"
           type="textarea"
-          :autosize="{ minRows: 3 }"
+          autosize
         />
       </ElFormItem>
-      <ElFormItem
-        v-for="field in keywords"
-        :key="field.key"
-        :label="field.label"
-        :required="field.key === 'brandKeywords'"
-      >
-        <ElInputTag
+      <div class="keyword-cards">
+        <KeywordCard
+          v-for="field in keywords"
+          :key="field.key"
           v-model="form[field.key]"
-          :class="`keyword-tag--${field.key}`"
-          :placeholder="form[field.key].length ? '' : '输入后按回车添加'"
-          :validate-event="false"
+          :title="field.label"
+          :icon="field.icon"
+          :variant="field.variant"
+          :required="field.key === 'brandKeywords'"
+          :disabled="busy || confirmed"
         />
-      </ElFormItem>
-      <ElFormItem label="查询日期">
-        <ElDatePicker
-          v-model="form.queryDate"
-          :clearable="false"
-          type="date"
-          value-format="YYYY-MM-DD"
-          placeholder="请选择查询日期"
-        />
-      </ElFormItem>
+      </div>
       <ElButton
         v-if="!confirmed && !busy"
         type="primary"
@@ -62,18 +52,11 @@
 </template>
 
 <script setup>
-import { Search } from "@element-plus/icons-vue";
+import { Goods, Grid, PriceTag, Search } from "@element-plus/icons-vue";
+import KeywordCard from "./KeywordCard.vue";
 import StageHeader from "./StageHeader.vue";
 import { reactive, watch } from "vue";
-import {
-  ElButton,
-  ElDatePicker,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputTag,
-  ElMessage,
-} from "element-plus";
+import { ElButton, ElForm, ElFormItem, ElInput, ElMessage } from "element-plus";
 
 const props = defineProps({
   profile: {
@@ -88,18 +71,25 @@ const keywords = [
   {
     key: "brandKeywords",
     label: "品牌词",
+    icon: PriceTag,
+    variant: "brand",
   },
   {
     key: "productKeywords",
     label: "商品词",
+    icon: Goods,
+    variant: "product",
   },
   {
     key: "industryKeywords",
     label: "行业核心词",
+    icon: Grid,
+    variant: "industry",
   },
 ];
 const form = reactive({
-  ...props.profile,
+  brandName: props.profile.brandName,
+  brandDescription: props.profile.brandDescription,
   brandKeywords: [...props.profile.brandKeywords],
   productKeywords: [...props.profile.productKeywords],
   industryKeywords: [...props.profile.industryKeywords],
@@ -183,56 +173,14 @@ watch(form, () => emit("change", { ...form }));
 }
 
 .research-card :deep(.el-input__wrapper.is-focus),
-.research-card :deep(.el-textarea__inner:focus),
-.research-card :deep(.el-date-editor.is-focus .el-input__wrapper) {
+.research-card :deep(.el-textarea__inner:focus) {
   box-shadow: inset 0 0 0 1px #7097ff;
 }
 
-.research-card :deep(.el-date-editor) {
-  width: min(234px, 100%);
-}
-
-.research-card :deep(.el-input-tag) {
-  width: 100%;
-  min-height: 28px;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.research-card :deep(.el-input-tag__inner) {
-  gap: 8px 7px;
-}
-
-.research-card :deep(.el-tag) {
-  height: auto;
-  min-height: 28px;
-  padding: 4px 11px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: #edf3ff;
-  color: #2f6bff;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.research-card :deep(.keyword-tag--productKeywords .el-tag) {
-  background: #f4efff;
-  color: #7552c9;
-}
-
-.research-card :deep(.keyword-tag--industryKeywords .el-tag) {
-  background: #eaf8f2;
-  color: #16855b;
-}
-
-.research-card :deep(.el-tag__content) {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.research-card :deep(.el-input-tag.is-disabled .el-input-tag__input-wrapper) {
-  display: none;
+.keyword-cards {
+  display: grid;
+  gap: 12px;
+  padding: 8px 12px 0;
 }
 
 .research-card :deep(.el-form > .el-button) {

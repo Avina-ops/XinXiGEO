@@ -24,11 +24,20 @@ const router = createRouter({
       component: AppLayout,
       children: [
         {
-          path: "/projects/intent/m8",
+          path: "/projects/visibility/:reportId",
+          name: "visibilityReport",
+          component: () => import("../views/VisibilityReport/index.vue"),
+          meta: {
+            title: "AI 可见性诊断报告",
+            activeMenu: "/projects",
+          },
+        },
+        {
+          path: "/projects/intent/:reportId",
           name: "intentReport",
           component: () => import("../views/IntentReport/index.vue"),
           meta: {
-            title: "传祺M8 用户意图洞察报告",
+            title: "用户意图洞察报告",
             activeMenu: "/intent-reports",
           },
         },

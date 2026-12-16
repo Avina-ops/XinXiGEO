@@ -14,7 +14,6 @@ export const intentList = () => ({
       sample: true,
       profile: {
         brandName: "传祺M8",
-        queryDate: "2026-12-14",
       },
     },
     ...readIntentTasks(currentUser.value.id),

@@ -91,6 +91,18 @@ export default {
             permission: "Content",
             children: [],
           },
+          {
+            menu_id: 113,
+            parent_id: 111,
+            menu_name: "用户需求洞察",
+            menu_code: "demandInsight",
+            menu_type: "menu",
+            path: "/demand-insight",
+            component: "IntentReport",
+            is_visible: true,
+            permission: "Content",
+            children: [],
+          },
         ],
       },
       {

@@ -211,7 +211,10 @@
           优化后的同题复测尚未完成，以下仅展示优化前的基线回答，复测完成后会自动补齐对比。
         </p>
         <ElTable
+          ref="comparisonTable"
           :data="report.data.comparison.platforms"
+          row-class-name="expandable-row"
+          @row-click="(row) => comparisonTable?.toggleRowExpansion(row)"
           size="small"
           class="detail-table"
         >
@@ -426,7 +429,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
   ElButton,
@@ -465,6 +468,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
+const comparisonTable = ref(null);
 
 // 优化结果详情
 const report = reactive({
@@ -552,6 +556,10 @@ watch(() => [props.projectId, props.strategyId], load, { immediate: true });
 </script>
 
 <style scoped>
+.detail-table :deep(.expandable-row) {
+  cursor: pointer;
+}
+
 .result-detail {
   display: flex;
   flex-direction: column;
