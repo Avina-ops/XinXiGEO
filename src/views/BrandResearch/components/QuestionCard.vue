@@ -6,6 +6,7 @@
   >
     <StageHeader
       title="诊断配置"
+      :icon="Aim"
       :confirmed="confirmed"
     />
     <!-- 提问意图列表 -->
@@ -242,6 +243,7 @@
 </template>
 
 <script setup>
+import { Aim } from "@element-plus/icons-vue";
 import StageHeader from "./StageHeader.vue";
 import { computed, reactive, ref, watch } from "vue";
 import {
@@ -462,8 +464,7 @@ footer {
 
 .question-card :deep(.card-header) {
   margin: -16px -16px 0;
-  background: #fff;
-  border-radius: 14px 14px 0 0;
+  border-radius: 15px 15px 0 0;
 }
 
 footer {

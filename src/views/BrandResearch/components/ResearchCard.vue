@@ -3,6 +3,7 @@
   <article class="research-card">
     <StageHeader
       title="品牌诊断信息"
+      :icon="Search"
       :confirmed="confirmed"
     />
     <ElForm
@@ -34,6 +35,7 @@
       >
         <ElInputTag
           v-model="form[field.key]"
+          :class="`keyword-tag--${field.key}`"
           :placeholder="form[field.key].length ? '' : '输入后按回车添加'"
           :validate-event="false"
         />
@@ -53,13 +55,14 @@
         native-type="submit"
         :loading="busy"
       >
-        确认并生成诊断问句
+        确认信息，进入诊断问句 →
       </ElButton>
     </ElForm>
   </article>
 </template>
 
 <script setup>
+import { Search } from "@element-plus/icons-vue";
 import StageHeader from "./StageHeader.vue";
 import { reactive, watch } from "vue";
 import {
@@ -130,7 +133,6 @@ watch(form, () => emit("change", { ...form }));
 
 .research-card :deep(.el-form) {
   padding: 6px 19px;
-  --el-input-bg-color: var(--surface);
   --el-disabled-bg-color: var(--surface);
   --el-disabled-text-color: var(--insight-muted);
 }
@@ -147,7 +149,7 @@ watch(form, () => emit("change", { ...form }));
 .research-card :deep(.el-form-item__label) {
   margin-bottom: 8px;
   color: var(--insight-text);
-  font-size: var(--geo-font-size-base);
+  font-size: 14px;
   font-weight: 600;
   line-height: 19px;
 }
@@ -157,25 +159,27 @@ watch(form, () => emit("change", { ...form }));
   line-height: normal;
 }
 
-.research-card :deep(.el-input__wrapper),
-.research-card :deep(.el-textarea__inner) {
+.research-card :deep(.el-input__wrapper) {
   min-height: 40px;
   padding: 0 13px;
   border-radius: 9px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px #e9eef6;
-  font-size: var(--geo-font-size-base);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e3eaf4;
+  font-size: 14px;
 }
 
 .research-card :deep(.el-input__inner),
 .research-card :deep(.el-textarea__inner) {
-  color: var(--insight-muted);
-  font-size: var(--geo-font-size-base);
+  color: var(--insight-text);
 }
 
 .research-card :deep(.el-textarea__inner) {
-  padding: 15px 13px;
-  line-height: 22px;
+  padding: 14px 15px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px #e9eef6;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .research-card :deep(.el-input__wrapper.is-focus),
@@ -203,13 +207,23 @@ watch(form, () => emit("change", { ...form }));
 .research-card :deep(.el-tag) {
   height: auto;
   min-height: 28px;
-  padding: 4px 9px;
-  border: 1px solid #e3eaf4;
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--insight-muted);
-  font-size: var(--chat-small);
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #edf3ff;
+  color: #2f6bff;
+  font-size: 13px;
   line-height: 18px;
+}
+
+.research-card :deep(.keyword-tag--productKeywords .el-tag) {
+  background: #f4efff;
+  color: #7552c9;
+}
+
+.research-card :deep(.keyword-tag--industryKeywords .el-tag) {
+  background: #eaf8f2;
+  color: #16855b;
 }
 
 .research-card :deep(.el-tag__content) {
@@ -223,7 +237,9 @@ watch(form, () => emit("change", { ...form }));
 
 .research-card :deep(.el-form > .el-button) {
   display: flex;
-  margin: 4px 0 12px auto;
-  border-radius: 8px;
+  height: 38px;
+  margin: 4px 0 16px auto;
+  border-radius: 9px;
+  box-shadow: 0 5px 12px rgb(47 107 255 / 20%);
 }
 </style>

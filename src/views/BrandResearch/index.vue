@@ -157,7 +157,21 @@
                     title="基本信息"
                     :confirmed="!!turn.profile"
                   />
-                  <p>{{ turn.basic.summary }}</p>
+                  <div class="basic-list">
+                    <div
+                      v-for="(row, index) in basicRows(turn.basic.summary)"
+                      :key="index"
+                      class="basic-row"
+                    >
+                      <span class="basic-num">{{ row.number }}</span>
+                      <p>
+                        <template v-if="row.label">
+                          <strong>{{ row.label }}：</strong>{{ row.text }}
+                        </template>
+                        <template v-else>{{ row.text }}</template>
+                      </p>
+                    </div>
+                  </div>
                   <div
                     v-if="!turn.profile && !turn.pending"
                     class="basic-actions"
@@ -462,6 +476,22 @@ const message = (title, text, extra = {}) => {
     ...extra,
   };
 };
+
+// 拆分基本信息
+const basicRows = (summary) =>
+  summary
+    .split(/\n+/)
+    .map((line, index) => {
+      const numbered = line.match(/^\s*(\d+)[.、]\s*(.*)$/);
+      const text = numbered ? numbered[2] : line;
+      const labeled = text.match(/^([^：:]{1,16})[：:]\s*(.*)$/);
+      return {
+        number: numbered ? numbered[1] : String(index + 1).padStart(2, "0"),
+        label: labeled ? labeled[1] : "",
+        text: labeled ? labeled[2] : text,
+      };
+    })
+    .filter((row) => row.text);
 
 // 生成介绍消息
 const introduction = (turn, entry) => {
@@ -865,15 +895,17 @@ onBeforeUnmount(() => {
 .bubble {
   box-sizing: border-box;
   overflow-wrap: anywhere;
-  padding: 11px 15px;
-  border-radius: 10px;
-  background: #f5f7fa;
-  color: var(--insight-text);
-  font-size: var(--geo-font-size-base);
-  white-space: pre-line;
-  line-height: 1.75;
   width: fit-content;
   max-width: 100%;
+  padding: 11px 16px;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(23 43 99 / 4%);
+  color: var(--insight-text);
+  font-size: 14px;
+  white-space: pre-line;
+  line-height: 1.75;
 }
 
 .msg-body :deep(.el-button) {
@@ -881,18 +913,54 @@ onBeforeUnmount(() => {
 }
 
 .basic-card {
-  border: 1px solid #edf1f7;
+  overflow: hidden;
+  border: 1px solid #e8edf5;
   border-radius: 14px;
   background: #fff;
+  box-shadow: 0 4px 14px rgb(23 43 99 / 5%);
 }
 
-.basic-card p {
+.basic-list {
+  display: grid;
+  gap: 9px;
+  padding: 14px 19px 16px;
+}
+
+.basic-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid #eef1f6;
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+
+.basic-num {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #4c8dff, #2f6bff);
+  box-shadow: 0 3px 8px rgb(47 107 255 / 22%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.basic-row p {
   margin: 0;
-  padding: 16px 19px;
   color: var(--insight-text);
-  font-size: var(--geo-font-size-base);
-  line-height: 1.85;
-  white-space: pre-line;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.basic-row strong {
+  color: #16233a;
+  font-weight: 700;
 }
 
 .basic-actions {
@@ -902,9 +970,8 @@ onBeforeUnmount(() => {
 }
 
 .msg-row--user .bubble {
-  width: fit-content;
-  max-width: 100%;
   text-align: right;
+  border-color: #dbe7ff;
   background: #eaf1ff;
   color: var(--insight-accent);
 }
