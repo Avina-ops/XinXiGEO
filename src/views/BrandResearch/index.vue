@@ -1,6 +1,6 @@
 <template>
   <section class="brand-page">
-    <!-- 页面标题 -->
+    <!-- 页面头部 -->
     <header
       class="page-heading"
       :class="{ 'page-heading--with-steps': turns.length }"
@@ -185,27 +185,36 @@
                   :busy="loading"
                   :confirmed="!!turn.project"
                   @change="updateGroups(turn, $event)"
-                  @confirm="startMonitoring(turn, $event)"
+                  @confirm="openMonitorConfig(turn, $event)"
                 />
                 <!-- 监测轮次卡片 -->
                 <MonitorRoundCard
                   v-else-if="message.kind === 'round'"
                   :round="message.data"
+                  :monitor="turn.project.monitor"
                   :index="message.index"
                   @create-strategy="openStrategy(turn)"
                 />
-
               </div>
             </div>
           </template>
 
-          <!-- 对话底部, 包含重试按钮和项目详情按钮 -->
+          <!-- 监控配置弹窗 -->
+          <MonitorConfigDialog
+            v-if="turn.plan && !turn.project"
+            v-model="configVisible"
+            :platforms="turn.plan.platforms"
+            :question-count="pendingQuestions.length"
+            :query-date="turn.profile.queryDate"
+            @confirm="startMonitoring(turn, $event)"
+          />
           <AgentThinking
             v-if="turn.pending"
             :text="turn.pending"
             :emphasis="!turn.profile"
           />
 
+          <!-- 对话底部, 包含重试按钮和项目详情按钮 -->
           <div
             v-if="turn.retry && !turn.pending"
             class="turn-foot"
@@ -322,7 +331,6 @@
         </p>
       </form>
     </div>
-
   </section>
 </template>
 
@@ -353,6 +361,7 @@ import {
   readResearchDraft,
   saveResearchDraft,
 } from "../../utils/researchDraft.js";
+import MonitorConfigDialog from "./components/MonitorConfigDialog.vue";
 import QuestionCard from "./components/QuestionCard.vue";
 import StageHeader from "./components/StageHeader.vue";
 import ResearchCard from "./components/ResearchCard.vue";
@@ -374,11 +383,23 @@ const state = reactive({
 const { draftProduct, turns, loading } = toRefs(state);
 const activeTurn = computed(() => turns.value[0]); // 当前会话
 
+const configVisible = ref(false);
+const pendingQuestions = ref([]);
+
+// 打开监测配置弹窗
+const openMonitorConfig = (turn, questions) => {
+  if (turn.project || loading.value) return;
+  turn.retry = null;
+  pendingQuestions.value = questions;
+  configVisible.value = true;
+};
+
 // 诊断进度
 const currentStep = computed(() => {
   const turn = activeTurn.value;
   if (!turn) return 0;
-  if (turn.project?.rounds?.length) return 4;
+  if (turn.project?.rounds?.length) return 5;
+  if (configVisible.value || turn.starting) return 4;
   if (turn.plan) return 3;
   if (turn.profile) return 2;
   if (turn.basic) return 1;
@@ -403,18 +424,7 @@ const restoreDraft = () => {
   if (!draft) return;
   draftProduct.value =
     typeof draft.draftProduct === "string" ? draft.draftProduct : "";
-  // 早期草稿将车型识别说明和基本信息存放在同一段文本中。
-  for (const turn of draft.turns) {
-    const basic = turn?.basic;
-    if (basic?.introduction || typeof basic?.summary !== "string") continue;
-    if (!basic.summary.startsWith("我们已识别到")) continue;
-    const [opening, ...details] = basic.summary.split("\n");
-    if (!details.length) continue;
-    basic.introduction = opening;
-    basic.summary = details.filter((line) => !line.startsWith("当前信息已足以")).join("\n");
-  }
-
-  turns.value = (draft.turns || [])
+  turns.value = draft.turns
     .filter((turn) => turn?.basic?.summary && Array.isArray(turn.messages))
     .map((turn) => ({
       ...turn,
@@ -423,20 +433,25 @@ const restoreDraft = () => {
     }));
 };
 
+// 重新开始诊断
 const restartResearch = () => {
   if (loading.value) return;
   clearTimeout(refreshTimer);
   clearResearchDraft();
+  configVisible.value = false;
+  pendingQuestions.value = [];
   turns.value = [];
   draftProduct.value = "";
 };
 
+// 滚动到最底部
 const scrollToBottom = () => {
   nextTick(() => {
     if (chatLog.value) chatLog.value.scrollTop = chatLog.value.scrollHeight;
   });
 };
 
+// 生成消息
 const message = (title, text, extra = {}) => {
   return {
     id: crypto.randomUUID(),
@@ -448,6 +463,7 @@ const message = (title, text, extra = {}) => {
   };
 };
 
+// 生成介绍消息
 const introduction = (turn, entry) => {
   const product = turn.basic?.productName;
   switch (entry.kind) {
@@ -456,11 +472,13 @@ const introduction = (turn, entry) => {
     case "profile":
       return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述、关键词和查询日期，确认后将据此生成诊断问句。`;
     case "questions":
-      return `我们已为「${turn.profile.brandName}」生成诊断问句。请按提问意图核对监测范围。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
+      return `我们已为「${turn.profile.brandName}」生成诊断问句。请先核对各类问句，再选择监测平台、采样轮次和任务周期。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
     case "round": {
       const name = `「${turn.profile.brandName}」第 ${entry.index} 轮诊断`;
-      if (entry.data.status === "pending") return `${name}已排期，预计于 ${entry.data.time} 开始。`;
-      if (entry.data.status === "completed") return `${name}已完成。以下是各平台的监测结果和诊断摘要。`;
+      if (entry.data.status === "pending")
+        return `${name}已排期，预计于 ${entry.data.time} 开始。`;
+      if (entry.data.status === "completed")
+        return `${name}已完成。以下是各平台的监测结果和诊断摘要。`;
       return `${name}已启动。我们正在收集各平台的回答，完成后将自动展示诊断结果。`;
     }
     default:
@@ -468,6 +486,7 @@ const introduction = (turn, entry) => {
   }
 };
 
+// 生成交互消息
 const exchange = (turn, text, pending, request, apply) => {
   if (loading.value || disposed) return;
   if (text) turn.messages.push(message("用户操作", text, { role: "user" }));
@@ -492,6 +511,7 @@ const exchange = (turn, text, pending, request, apply) => {
     .finally(() => {
       loading.value = false;
       turn.pending = "";
+      turn.starting = false;
       nextTick(() => {
         const latest = turn.messages.at(-1);
         const card = chatLog.value?.querySelector(
@@ -502,6 +522,7 @@ const exchange = (turn, text, pending, request, apply) => {
     });
 };
 
+// 提交产品名称
 const submitProduct = () => {
   const productName = draftProduct.value.trim();
   if (!productName || productName.length > 120 || loading.value) return;
@@ -531,6 +552,7 @@ const submitProduct = () => {
   );
 };
 
+// 确认基本信息
 const confirmBasic = (turn) => {
   exchange(
     turn,
@@ -555,24 +577,30 @@ const confirmBasic = (turn) => {
   );
 };
 
+// 更新品牌诊断信息
 const updateProfile = (turn, profile) => {
   if (turn.plan) return;
   turn.profile = profile;
   saveDraft();
 };
 
+// 生成诊断问句
 const requestQuestions = (turn, profile) => {
   updateProfile(turn, profile);
   exchange(
     turn,
     "确认品牌诊断信息，生成诊断问句",
     "正在根据品牌信息生成诊断问句…",
-    () => getDiagnosisQuestions({
-      productName: turn.basic.productName,
-      profile: turn.profile,
-    }),
+    () =>
+      getDiagnosisQuestions({
+        productName: turn.basic.productName,
+        profile: turn.profile,
+      }),
     (plan) => {
-      if (!plan.groups?.some((group) => group.questions?.length) || !plan.platforms?.length) {
+      if (
+        !plan.groups?.some((group) => group.questions?.length) ||
+        !plan.platforms?.length
+      ) {
         throw new Error("未生成有效的诊断问句，请重试。");
       }
       turn.plan = plan;
@@ -586,6 +614,7 @@ const requestQuestions = (turn, profile) => {
   );
 };
 
+// 更新监测范围
 const updateGroups = (turn, groups) => {
   if (turn.project) return;
   turn.retry = null;
@@ -593,14 +622,16 @@ const updateGroups = (turn, groups) => {
   saveDraft();
 };
 
-const startMonitoring = (turn, questions) => {
+// 启动诊断
+const startMonitoring = (turn, config) => {
   const roundId = crypto.randomUUID();
-  const text = turn.project ? "继续下一轮监测" : "确认问句并开始诊断";
+  const text = turn.project ? "继续下一轮监测" : "确认监控配置并开始诊断";
   exchange(
     turn,
     text,
     "正在启动诊断…",
     () => {
+      turn.starting = true;
       const data = {
         userId: currentUser.value.id,
         projectId: turn.id,
@@ -616,8 +647,10 @@ const startMonitoring = (turn, questions) => {
       if (turn.project) return startBrandMonitorRound(data);
       return startBrandDiagnosis({
         ...data,
-        questions,
-        platforms: turn.plan.platforms,
+        questions: pendingQuestions.value,
+        platforms: config.platforms,
+        sampleCount: config.sampleCount,
+        scheduleType: config.scheduleType,
         productName: turn.basic.productName,
         profile: turn.profile,
       });
@@ -640,6 +673,7 @@ const startMonitoring = (turn, questions) => {
   );
 };
 
+// 轮询更新监测结果
 const scheduleRefresh = (turn, entry) => {
   refreshTimer = setTimeout(() => {
     exchange(
@@ -663,6 +697,7 @@ const scheduleRefresh = (turn, entry) => {
   }, 1500);
 };
 
+// 打开优化策略
 const openStrategy = (turn) => {
   router.push({
     path: "/optimization",
@@ -679,6 +714,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .brand-page {
+  --insight-text: #192c48;
+  --insight-muted: #60718a;
+  --insight-accent: #2459cc;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -721,7 +759,7 @@ onBeforeUnmount(() => {
 
 .page-heading-copy p {
   margin: 6px 0 16px;
-  color: #8a94a6;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
   line-height: 1.6;
 }
@@ -734,7 +772,7 @@ onBeforeUnmount(() => {
   border-color: #e3e9f2;
   border-radius: 8px;
   background: #fff;
-  color: #4b5563;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
   box-shadow: 0 1px 2px rgb(15 35 95 / 4%);
 }
@@ -742,7 +780,7 @@ onBeforeUnmount(() => {
 .restart-btn:hover {
   border-color: #c9d8ff;
   background: #f7f9ff;
-  color: #2f6bff;
+  color: var(--insight-accent);
 }
 
 .restart-btn .el-icon {
@@ -764,7 +802,7 @@ onBeforeUnmount(() => {
 }
 
 .chat-log {
-  --chat-title: calc(var(--geo-font-size-base) + 1px);
+  --chat-title: 18px;
   --chat-small: calc(var(--geo-font-size-base) - 2px);
   flex: 1 1 auto;
   min-height: 0;
@@ -830,7 +868,7 @@ onBeforeUnmount(() => {
   padding: 11px 15px;
   border-radius: 10px;
   background: #f5f7fa;
-  color: #374151;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   white-space: pre-line;
   line-height: 1.75;
@@ -851,7 +889,7 @@ onBeforeUnmount(() => {
 .basic-card p {
   margin: 0;
   padding: 16px 19px;
-  color: #374151;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   line-height: 1.85;
   white-space: pre-line;
@@ -868,7 +906,7 @@ onBeforeUnmount(() => {
   max-width: 100%;
   text-align: right;
   background: #eaf1ff;
-  color: #1e3a8a;
+  color: var(--insight-accent);
 }
 
 .landing {
@@ -924,8 +962,8 @@ onBeforeUnmount(() => {
 
 .landing-title {
   margin: 26px 0 0;
-  color: #1d2129;
-  font-size: 30px;
+  color: var(--insight-text);
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -934,7 +972,7 @@ onBeforeUnmount(() => {
 .landing-sub {
   max-width: 620px;
   margin: 12px 0 0;
-  color: #6b7685;
+  color: var(--insight-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -978,12 +1016,12 @@ onBeforeUnmount(() => {
 }
 
 .landing-form :deep(.el-input__inner) {
-  color: #1f2937;
-  font-size: 15px;
+  color: var(--insight-text);
+  font-size: 16px;
 }
 
 .landing-form :deep(.el-input__inner::placeholder) {
-  color: #9aa5b5;
+  color: var(--insight-muted);
 }
 
 .landing-form .el-button {
@@ -995,7 +1033,7 @@ onBeforeUnmount(() => {
   border-radius: 11px;
   background: linear-gradient(135deg, #4c8dff, #2f6bff);
   box-shadow: 0 8px 18px rgb(47 107 255 / 26%);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   transition:
     background 0.2s ease,
@@ -1015,7 +1053,7 @@ onBeforeUnmount(() => {
 
 .landing-form :deep(.el-button .el-icon) {
   margin-left: 6px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .landing-samples {
@@ -1033,7 +1071,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(15 35 95 / 4%);
-  color: #344054;
+  color: var(--insight-text);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -1047,7 +1085,7 @@ onBeforeUnmount(() => {
 .landing-sample:hover {
   border-color: #b9cffd;
   background: #f5f9ff;
-  color: #2f6bff;
+  color: var(--insight-accent);
   transform: translateY(-1px);
 }
 
@@ -1062,7 +1100,7 @@ onBeforeUnmount(() => {
   }
 
   .landing-title {
-    font-size: 24px;
+    font-size: 18px;
   }
 
   .landing-form {
@@ -1110,7 +1148,6 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-
 .turn-points {
   margin: 0;
   color: var(--geo-text-sub);
@@ -1118,7 +1155,7 @@ onBeforeUnmount(() => {
 }
 
 .turn-points strong {
-  color: #2f6bff;
+  color: var(--insight-accent);
   font-size: var(--geo-font-size-base);
 }
 
@@ -1150,7 +1187,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: none;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font: inherit;
   font-size: var(--geo-font-size-base);
   cursor: pointer;
@@ -1158,7 +1195,7 @@ onBeforeUnmount(() => {
 }
 
 .sample-tip:hover {
-  color: #2f6bff;
+  color: var(--insight-accent);
 }
 
 .composer-label-row {
@@ -1173,7 +1210,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #374151;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   font-weight: 500;
 }
@@ -1189,7 +1226,7 @@ onBeforeUnmount(() => {
 }
 
 .composer-hint {
-  color: #a0aab8;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
 }
 
@@ -1219,12 +1256,12 @@ onBeforeUnmount(() => {
 }
 
 .composer-controls :deep(.el-input__inner) {
-  color: #1f2937;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
 }
 
 .composer-controls :deep(.el-input__prefix) {
-  color: #a0aab8;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
 }
 
@@ -1255,7 +1292,7 @@ onBeforeUnmount(() => {
 
 .composer-note {
   margin: 10px 0 0;
-  color: #a0aab8;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
   line-height: 1.5;
 }

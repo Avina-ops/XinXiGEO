@@ -83,14 +83,17 @@
         v-else
         class="round-question"
       >
-        <span class="round-question-label">监测问题</span>
-        <p>{{ round.question }}</p>
+        <span class="round-question-label">监测范围</span>
+        <p>
+          共 {{ monitor.questions.length }} 条问句，可在上方提问意图中查看详情。
+        </p>
       </div>
       <div class="round-platforms">
         <span class="platforms-label">监测平台：</span>
         <PlatformChips :platforms="platforms" />
         <span class="platforms-note">
-          每题每平台采样 {{ round.sampleTotal }} 次
+          每条问句采样 {{ round.sampleTotal }} 轮 ·
+          {{ monitor.scheduleLabel }} · 每份报告 {{ round.points }} 积分
         </span>
       </div>
     </div>
@@ -131,24 +134,46 @@ import { Right } from "@element-plus/icons-vue";
 import CompetitorPanel from "./CompetitorPanel.vue";
 import PlatformChips from "../../../components/PlatformChips.vue";
 
+/**
+ * 监测轮卡片
+ * @param {Object} monitor - 品牌监测配置
+ * @param {Object} round - 监测轮数据
+ * @param {Number} index - 监测轮索引
+ */
 const props = defineProps({
-  round: { type: Object, required: true },
-  index: { type: Number, default: 1 },
+  monitor: {
+    type: Object,
+    required: true,
+  },
+  round: {
+    type: Object,
+    required: true,
+  },
+  index: {
+    type: Number,
+    default: 1,
+  },
 });
 const emit = defineEmits(["create-strategy"]);
 
 const visibility = computed(() => props.round.summary.visibility);
+
+// 监测平台
 const platforms = computed(() => {
   if (props.round.platforms?.length) return props.round.platforms;
   return (props.round.results || [])
     .map((item) => item.platform)
     .filter(Boolean);
 });
+
+// 监测状态文本
 const statusText = computed(() => {
   if (props.round.status === "pending") return "待开始";
   if (props.round.status === "running") return "监测中";
   return "诊断完成";
 });
+
+// 监测状态类名
 const statusClass = computed(() => ({
   "round-status--pending": props.round.status === "pending",
   "round-status--monitoring": props.round.status === "running",
@@ -170,20 +195,20 @@ const statusClass = computed(() => ({
 }
 
 .diagnosis-head strong {
-  color: #101828;
+  color: var(--insight-text);
   font-size: var(--chat-title);
   font-weight: 700;
 }
 
 .diagnosis-head p {
   margin: 0;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
 }
 
 .diagnosis-note {
   margin: 0 0 12px;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
   line-height: 1.6;
 }
@@ -214,14 +239,14 @@ const statusClass = computed(() => ({
 }
 
 .metrics dt {
-  color: #667085;
+  color: var(--insight-muted);
   font-size: calc(var(--geo-font-size-base) - 1px);
 }
 
 .metrics dd {
   margin: 6px 0 4px;
-  color: #101828;
-  font-size: 28px;
+  color: var(--insight-text);
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -237,7 +262,7 @@ const statusClass = computed(() => ({
 .metrics small {
   display: block;
   margin: 0;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
   line-height: 1.5;
 }
@@ -257,15 +282,15 @@ const statusClass = computed(() => ({
 
 .score {
   display: block;
-  color: #10254b;
-  font-size: 30px;
+  color: var(--insight-text);
+  font-size: 18px;
   line-height: 1.25;
 }
 
 .visibility-copy {
   flex: 1 1 320px;
   min-width: 0;
-  color: #12284a;
+  color: var(--insight-text);
 }
 
 .visibility-copy strong {
@@ -274,12 +299,12 @@ const statusClass = computed(() => ({
 
 .visibility-copy p {
   margin: 6px 0;
-  color: #425775;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
 }
 
 .visibility small {
-  color: #647694;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
 }
 
@@ -342,7 +367,7 @@ const statusClass = computed(() => ({
 }
 
 .round-title strong {
-  color: #1e3a8a;
+  color: var(--insight-accent);
   font-size: var(--chat-title);
 }
 
@@ -387,7 +412,7 @@ const statusClass = computed(() => ({
   align-items: baseline;
   gap: 6px 10px;
   margin: 0;
-  color: #1d2129;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   line-height: 1.75;
 }
@@ -397,7 +422,7 @@ const statusClass = computed(() => ({
   padding: 1px 8px;
   border-radius: 6px;
   background: #eef4ff;
-  color: #2f6bff;
+  color: var(--insight-accent);
   font-size: var(--chat-small);
   font-weight: 600;
   line-height: 20px;

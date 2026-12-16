@@ -1,24 +1,28 @@
 <template>
+  <!-- 诊断配置卡片 -->
   <article
     class="question-card"
-    aria-label="诊断配置 · 提问意图"
+    aria-label="诊断配置"
   >
     <StageHeader
-      title="诊断配置 · 提问意图"
+      title="诊断配置"
       :confirmed="confirmed"
     />
-    <div class="platforms">
-      <span>监测平台</span>
-      <strong
-        v-for="name in plan.platforms"
-        :key="name"
-      >
-        <i :style="{ backgroundColor: platformColor(name) }"></i>
-        {{ name }}
-      </strong>
-    </div>
+    <!-- 提问意图列表 -->
     <fieldset :disabled="busy && !confirmed">
+      <!-- 左侧意图列表 -->
       <div class="intent-list">
+        <header>
+          <strong>提问意图</strong>
+          <ElButton
+            v-if="!confirmed"
+            class="dashed"
+            :disabled="busy"
+            @click="addGroup"
+          >
+            ＋ 添加意图
+          </ElButton>
+        </header>
         <div
           v-for="item in groups"
           :key="item.id"
@@ -44,9 +48,9 @@
             @click="opened = item.id"
           >
             <strong>{{ item.label }}</strong>
-            <small
-              >已选 {{ counts[item.id] }}/{{ item.questions.length }}</small
-            >
+            <small>
+              已选 {{ counts[item.id] }}/{{ item.questions.length }}
+            </small>
           </button>
           <button
             v-if="!confirmed"
@@ -60,6 +64,8 @@
         </div>
         <span v-if="!groups.length">暂无意图</span>
       </div>
+
+      <!-- 右侧问句展开列表 -->
       <section class="questions">
         <template v-if="group">
           <header>
@@ -72,7 +78,7 @@
               "
               @click="addQuestion(group)"
             >
-              ＋ 添加问句
+              ＋ 添加问句（{{ group.questions.length }}/{{ maxQuestions }}）
             </ElButton>
           </header>
           <p v-if="!group.questions.length && !drafts[group.id]">暂无问句</p>
@@ -195,8 +201,9 @@
             type="danger"
             :disabled="draft.questions.length === 1"
             @click="remove(draft.questions, question, '这条问句')"
-            >删除</ElButton
           >
+            删除
+          </ElButton>
         </div>
         <ElButton
           plain
@@ -212,36 +219,30 @@
         <ElButton
           type="primary"
           @click="saveGroup"
-          >保存意图</ElButton
         >
+          保存意图
+        </ElButton>
       </template>
     </ElDialog>
     <footer>
-      <strong
-        >已选 {{ selectedGroups }} 个意图 · {{ selected.length }} 条问句</strong
-      >
-      <ElButton
-        v-if="!confirmed"
-        class="dashed"
-        :disabled="busy"
-        @click="addGroup"
-        >＋ 添加意图</ElButton
-      >
+      <strong>
+        已选 {{ selectedGroups }} 个意图 · {{ selected.length }} 条问句
+      </strong>
       <ElButton
         v-if="!confirmed"
         type="primary"
         :disabled="!selected.length"
         :loading="busy"
         @click="submit"
-        >确认问句并开始诊断 →</ElButton
       >
+        确认问句，配置监控 →
+      </ElButton>
     </footer>
   </article>
 </template>
 
 <script setup>
 import StageHeader from "./StageHeader.vue";
-import { platformColor } from "../../../utils/platformTheme.js";
 import { computed, reactive, ref, watch } from "vue";
 import {
   ElButton,
@@ -251,6 +252,12 @@ import {
   ElMessageBox,
 } from "element-plus";
 
+/**
+ * 问句卡片组件
+ * @param {Object} plan - 问句计划对象
+ * @param {Boolean} busy - 是否正在处理中
+ * @param {Boolean} confirmed - 是否已确认
+ */
 const props = defineProps({
   plan: {
     type: Object,
@@ -260,17 +267,23 @@ const props = defineProps({
   confirmed: Boolean,
 });
 const emit = defineEmits(["change", "confirm"]);
+
+// 问句组数据
 const groups = ref(
   props.plan.groups.map((group) => ({
     ...group,
     questions: group.questions.map((question) => ({ ...question })),
   })),
 );
+
+// 当前展开的意图
 const opened = ref(groups.value[0]?.id);
 const group = computed(
   () =>
     groups.value.find((item) => item.id === opened.value) || groups.value[0],
 );
+
+// 各意图已选问句数
 const counts = computed(() =>
   Object.fromEntries(
     groups.value.map((group) => [
@@ -279,9 +292,13 @@ const counts = computed(() =>
     ]),
   ),
 );
+
+// 已选意图数
 const selectedGroups = computed(
   () => Object.values(counts.value).filter(Boolean).length,
 );
+
+// 已选问句
 const selected = computed(() =>
   groups.value.flatMap((group) =>
     group.questions
@@ -295,6 +312,7 @@ const selected = computed(() =>
   ),
 );
 
+// 切换问句组选中状态
 const toggle = (group, checked) => {
   for (const item of group.questions) item.selected = checked;
 };
@@ -419,12 +437,12 @@ watch(groups, () => emit("change", groups.value), { deep: true });
   padding: 16px;
   border: 1px solid #edf1f7;
   border-radius: 16px;
-  color: #112648;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
 }
 
-.platforms,
 .questions > header,
+.intent-list > header,
 footer,
 .intent,
 .draft-actions {
@@ -433,7 +451,6 @@ footer,
   gap: 12px;
 }
 
-.platforms,
 .intent-list,
 .questions,
 footer {
@@ -449,26 +466,15 @@ footer {
   border-radius: 14px 14px 0 0;
 }
 
-.platforms,
 footer {
   flex-wrap: wrap;
   gap: 10px 16px;
 }
 
-.platforms span,
 small,
 .item-index {
-  color: #7384a1;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
-}
-
-.platforms i {
-  display: inline-block;
-  margin-right: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  vertical-align: 2px;
 }
 
 fieldset {
@@ -490,7 +496,12 @@ footer {
 }
 
 .intent-list {
-  padding: 10px;
+  padding: 8px 12px 10px;
+}
+
+.intent-list > header {
+  margin: 0 -4px;
+  padding: 6px 4px 12px;
 }
 
 .intent {
@@ -609,8 +620,8 @@ button:not(.el-button) {
 }
 
 .icon-btn {
-  color: #91a1bd;
-  font-size: 20px;
+  color: var(--insight-muted);
+  font-size: 18px;
   padding: 3px;
 }
 
@@ -618,7 +629,8 @@ button:not(.el-button) {
   color: #dc4040;
 }
 
-.questions > header {
+.questions > header,
+.intent-list > header {
   justify-content: space-between;
   font-size: var(--chat-title);
   padding: 6px 0 14px;
@@ -643,7 +655,7 @@ button:not(.el-button) {
 }
 
 .item-input :deep(.el-textarea__inner) {
-  color: #172f53;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   padding: 5px;
   box-shadow: none;
@@ -671,6 +683,28 @@ footer .el-button,
   border-style: dashed;
 }
 
+.el-button.dashed:not(.is-disabled) {
+  border-color: #2f6bff;
+  background: #f2f7ff;
+  color: #2f6bff;
+}
+
+.el-button.dashed:not(.is-disabled):hover,
+.el-button.dashed:not(.is-disabled):focus-visible {
+  border-color: #2f6bff;
+  background: #e6f0ff;
+  color: #1f57e6;
+}
+
+.el-button.dashed.is-disabled,
+.el-button.dashed.is-disabled:hover,
+.el-button.dashed.is-disabled:focus {
+  border-color: #e3e8f0;
+  background: #f5f7fa;
+  color: #a8b0bd;
+  opacity: 1;
+}
+
 footer .el-button--primary {
   background: #315eff;
   box-shadow: 0 5px 12px #315eff33;
@@ -688,6 +722,10 @@ footer .el-button--primary.is-disabled {
   .intent-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  }
+
+  .intent-list > header {
+    grid-column: 1 / -1;
   }
 
   footer strong {

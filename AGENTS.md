@@ -33,6 +33,7 @@
 ### 7.1 API 层
 
 - 所有业务请求放在 `src/apis/<domain>.js`，统一：
+- 只声明实际使用的参数。GET 和 POST 等接口均不默认添加 `opt` 或 `ops`。仅在确实需要单次请求配置时声明并传递 `opt`，同步补充参数注释。
 
 ```js
 import request from "../utils/request.js";
@@ -55,6 +56,21 @@ export function getProjectList(params) {
 - 认证信息、表单编码、登录失效及通用网络错误由 `src/utils/request.js` 统一处理，页面不得重复实现拦截逻辑。
 - 页面仍需处理业务成功条件、空数据和本页面专属错误状态。不要无条件吞掉异常；仅当公共层已经展示错误时避免重复弹出同一消息。
 - 不得擅自改变后端字段、状态码或响应结构。接口不明确时先查看同域 API 和调用方。
+- 使用 Mock 时，在同一接口函数内保留并逐行注释正式的 `return request(...)`，通过 `Promise.resolve().then(...)` 返回与正式接口结构一致的模拟响应。复杂模拟逻辑放在 `src/mocks/`，页面仍调用原接口。切换正式接口时恢复请求并移除 Mock 返回和无用导入。
+例如：
+```js
+export function getDiagnosisQuote(data) {
+  // return request({
+  //   url: "/api/brands/diagnosis/quote",
+  //   method: "post",
+  //   data: { ...data },
+  // });
+  return Promise.resolve().then(() => ({
+    code: 200,
+    data: estimateReport(data),
+  }));
+}
+```
 
 ### 7.2 Utils、Hooks 与 Store
 

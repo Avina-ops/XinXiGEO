@@ -38,8 +38,10 @@ description: Implement HLG GEO Vue frontend pages, modules, API integrations, UI
 
 ## 接口、轮询和性能
 
-- 接口放在 `src/apis` 并通过 `@/utils/request`；按确认的字段、类型和参数传递，纯透传参数沿用同域写法，不猜字段、不私加兼容或前端限制。接口命名简洁表达业务操作。
-- 新写请求优先参考同业务的 `.then()` 链和 `if (resData.code === 0) { ... }` 正向成功分支；当前代码或用户另有明确要求时保留已确认写法，不为统一改写无关请求。成功提示、关闭和刷新放在成功路径；不要用多余的 `true/false` 返回值控制弹窗。
+- 接口 `src/apis/<domain>.js`，使用 `export function` 声明，补齐 JSDoc，通过 `import request from "../utils/request.js"` 引入公共请求方法并直接返回 `request(...)`。
+- GET 使用 `params: { ...params }`，POST、PUT、PATCH 使用 `data: { ...data }`，REST 资源 ID 放在 URL 中。只声明实际使用的参数，不默认添加 `opt` 或 `ops`。确需单次请求配置时才声明、注释并传递 `opt`。
+- 使用 Mock 时，在接口函数内逐行注释正式的 `return request(...)`，用 `Promise.resolve().then(...)` 返回模拟响应。复杂逻辑放在 `src/mocks/`，页面调用方式保持不变。切换正式接口时恢复请求并清理 Mock 返回及无用导入。
+- 按已确认的字段、类型、状态码和响应结构处理结果，不猜字段、不私加兼容或前端限制。成功提示、关闭和刷新放在成功路径，不为统一改写无关请求。
 - 不新增只转发一次调用的包装函数、无用途常量、猜测性兜底和重复错误提示；公共请求层已处理的错误不要重复提示。保留必要校验、失败恢复、防重复和旧响应保护。
 - 轮询先检查 `src/hooks/useRouteAwarePolling.js` 和相近业务调用：按接口返回 ID 发起查询，明确首次请求、间隔、运行/完成/失败等状态、停止、路由变化和卸载清理。不要另造计时器或重复实现 hook 已提供的防重。
 - 优化性能前定位具体瓶颈；检查重复请求、触底分页、按需加载、缓存及大列表渲染，复用已有能力。没有测量时不要宣称性能提升数值。

@@ -95,11 +95,16 @@ export const generateQuestions = ({ productName, profile }) => {
         industry: industryKeywords[0] || findDemoBrand(productName)?.industry,
       });
   const groups = templates.map(({ intent, label, questions }) => {
-    let texts = questions.map((text) => text.replace("{}", () => brandName) + "？");
+    let texts = questions.map(
+      (text) => text.replace("{}", () => brandName) + "？",
+    );
     if (!automotive) {
-      texts = intent === "price"
-        ? [`${brandName}的价格如何，购买前需要注意哪些费用？`]
-        : suggestions.filter((item) => item.intent === intent).map((item) => item.text);
+      texts =
+        intent === "price"
+          ? [`${brandName}的价格如何，购买前需要注意哪些费用？`]
+          : suggestions
+              .filter((item) => item.intent === intent)
+              .map((item) => item.text);
     }
     return {
       id: intent,
@@ -114,6 +119,6 @@ export const generateQuestions = ({ productName, profile }) => {
   });
   return {
     groups,
-    platforms: ["豆包", "DeepSeek", "Kimi", "腾讯元宝"],
+    platforms: ["豆包", "DeepSeek", "腾讯元宝", "通义千问"],
   };
 };

@@ -1,4 +1,5 @@
 <template>
+  <!-- 品牌诊断信息卡片 -->
   <article class="research-card">
     <StageHeader
       title="品牌诊断信息"
@@ -108,7 +109,8 @@ const submit = () => {
     const words = form[key].map((word) => word.trim()).filter(Boolean);
     form[key] = [...new Set(words)];
   }
-  if (!form.brandKeywords.length) return ElMessage.warning("请至少添加一个品牌词");
+  if (!form.brandKeywords.length)
+    return ElMessage.warning("请至少添加一个品牌词");
   emit("confirm", { ...form });
 };
 
@@ -123,14 +125,14 @@ watch(form, () => emit("change", { ...form }));
   border: 1px solid var(--divider);
   border-radius: 14px;
   background: #fff;
-  color: #091e3c;
+  color: var(--insight-text);
 }
 
 .research-card :deep(.el-form) {
   padding: 6px 19px;
   --el-input-bg-color: var(--surface);
   --el-disabled-bg-color: var(--surface);
-  --el-disabled-text-color: #7586a2;
+  --el-disabled-text-color: var(--insight-muted);
 }
 
 .research-card :deep(.el-form-item) {
@@ -144,7 +146,7 @@ watch(form, () => emit("change", { ...form }));
 
 .research-card :deep(.el-form-item__label) {
   margin-bottom: 8px;
-  color: #091e3c;
+  color: var(--insight-text);
   font-size: var(--geo-font-size-base);
   font-weight: 600;
   line-height: 19px;
@@ -167,7 +169,7 @@ watch(form, () => emit("change", { ...form }));
 
 .research-card :deep(.el-input__inner),
 .research-card :deep(.el-textarea__inner) {
-  color: #516581;
+  color: var(--insight-muted);
   font-size: var(--geo-font-size-base);
 }
 
@@ -205,7 +207,7 @@ watch(form, () => emit("change", { ...form }));
   border: 1px solid #e3eaf4;
   border-radius: 8px;
   background: var(--surface);
-  color: #516886;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
   line-height: 18px;
 }
@@ -224,5 +226,4 @@ watch(form, () => emit("change", { ...form }));
   margin: 4px 0 12px auto;
   border-radius: 8px;
 }
-
 </style>

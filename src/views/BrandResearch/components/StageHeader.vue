@@ -40,8 +40,8 @@ defineProps({
   height: 27px;
   border-radius: 8px;
   background: #eaf0ff;
-  color: #3265ff;
-  font-size: 15px;
+  color: var(--insight-accent);
+  font-size: 16px;
 }
 
 h3 {
@@ -55,7 +55,7 @@ h3 {
   padding: 0 10px;
   border-radius: 14px;
   background: #f4f6fa;
-  color: #536987;
+  color: var(--insight-muted);
   font-size: var(--chat-small);
   line-height: 25px;
 }

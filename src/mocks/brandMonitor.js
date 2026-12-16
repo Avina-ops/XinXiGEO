@@ -1,6 +1,5 @@
 import { formatDate } from "../utils/dateFormat.js";
 import {
-  getMonitorPoints,
   QUESTION_INTENTS,
   CAPTURE_MODE_OPTIONS,
   SCHEDULE_TYPE_OPTIONS,
@@ -122,17 +121,40 @@ export const monitorPlan = (config) => {
     scheduleLabel: SCHEDULE_TYPE_OPTIONS.find(
       (item) => item.value === config.scheduleType,
     ).label,
-    points: getMonitorPoints(
-      questions.length,
-      config.platforms.length,
-      config.sampleCount,
-    ),
   };
 };
 
 // 写入用户项目记录
 const writeProjects = (userId, projects) => {
   localStorage.setItem(projectPrefix + userId, JSON.stringify(projects));
+};
+
+// 本地模拟任务只在读取项目时结算，离线跨过多个周期时仅补最近一期。
+const appendDueRound = (project) => {
+  const { nextRunAt, monitor } = project;
+  if (!nextRunAt || nextRunAt > Date.now()) return false;
+  const days = monitor.scheduleType === "weekly" ? 7 : 1;
+  const next = new Date(nextRunAt);
+  let start;
+  do {
+    start = next.getTime();
+    next.setDate(next.getDate() + days);
+  } while (next.getTime() <= Date.now());
+  project.nextRunAt = next.getTime();
+  project.rounds.push({
+    id: `scheduled-${project.id}-${start}`,
+    time: new Date(start).toLocaleString("zh-CN"),
+    recordedAt: new Date(start).toISOString(),
+    question: monitor.question,
+    platforms: monitor.platforms,
+    sampleTotal: monitor.sampleCount,
+    points: monitor.points,
+    status: "running",
+    results: [],
+    readyAt: start + 6000,
+    retest: true,
+  });
+  return true;
 };
 
 // 结算到期轮次
@@ -144,6 +166,7 @@ export const readProjects = (userId) => {
     throw new Error("项目记录无法读取，请检查浏览器存储。");
   let changed = false;
   for (const project of projects) {
+    if (appendDueRound(project)) changed = true;
     for (const round of project.rounds || []) {
       if (!round.readyAt || round.readyAt > Date.now()) continue;
       const result = runMonitor(project.monitor, project.brand, round.retest);
@@ -205,6 +228,11 @@ export const startRound = (userId, data) => {
   const start = pending
     ? new Date(config.startDate + "T00:00:00").getTime()
     : Date.now();
+  if (!retest && ["daily", "weekly"].includes(config.scheduleType)) {
+    const next = new Date(start);
+    next.setDate(next.getDate() + (config.scheduleType === "daily" ? 1 : 7));
+    project.nextRunAt = next.getTime();
+  }
   project.rounds.push({
     id: data.roundId,
     time: pending ? config.startDate : new Date().toLocaleString("zh-CN"),
@@ -267,14 +295,6 @@ const analyzeCompetitorsByRound = (round, questions) => {
     })),
     findings,
   };
-};
-
-// 模拟响应延迟
-export const simulateResponse = (produce) => {
-  return new Promise((resolve) => setTimeout(resolve, 1200)).then(() => ({
-    code: 200,
-    data: produce(),
-  }));
 };
 
 export const removeStoredProject = (userId, id) => {

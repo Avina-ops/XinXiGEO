@@ -7,9 +7,6 @@ export const QUESTION_INTENTS = [
   { value: "product", label: "产品认知" },
 ];
 
-/** 采样次数选项。 */
-export const SAMPLE_COUNT_OPTIONS = [1, 3, 5];
-
 /** 采集模式字典。 */
 export const CAPTURE_MODE_OPTIONS = [
   { value: "consumer_web", label: "消费端联网检索" },
@@ -23,9 +20,6 @@ export const SCHEDULE_TYPE_OPTIONS = [
   { value: "daily", label: "每日" },
   { value: "weekly", label: "每周" },
 ];
-
-/** 单题、单平台、单次采样消耗的积分。 */
-export const POINTS_PER_SAMPLE = 10;
 
 /** 情感倾向文案。 */
 export const SENTIMENT_LABELS = {
@@ -47,13 +41,3 @@ export const toQuestions = (questions = []) =>
       text: item.text.trim(),
       intent: item.intent || "recommend",
     }));
-
-/**
- * 计算监控所需积分。
- * @param {number} questionCount 问题数。
- * @param {number} platformCount 平台数。
- * @param {number} sampleCount 每题每平台采样次数。
- * @returns {number} 所需积分。
- */
-export const getMonitorPoints = (questionCount, platformCount, sampleCount) =>
-  questionCount * platformCount * sampleCount * POINTS_PER_SAMPLE;

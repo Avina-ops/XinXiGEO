@@ -10,6 +10,7 @@
     <ElStep title="确认基本信息" />
     <ElStep title="确认品牌诊断信息" />
     <ElStep title="确认诊断问句" />
+    <ElStep title="配置监控" />
     <ElStep title="查看诊断结果" />
   </ElSteps>
 </template>
@@ -35,7 +36,7 @@ defineProps({
   border: 1.5px solid transparent;
   border-radius: 50%;
   background: #eef1f6;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font-size: 14px;
   font-weight: 600;
 }
@@ -53,7 +54,7 @@ defineProps({
 
 .research-steps :deep(.el-step .el-step__title) {
   margin-top: 10px;
-  color: #98a2b3;
+  color: var(--insight-muted);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -63,13 +64,13 @@ defineProps({
   border-color: #2f6bff;
   background: #fff;
   box-shadow: 0 0 0 4px rgb(47 107 255 / 10%);
-  color: #2f6bff;
+  color: var(--insight-accent);
 }
 
 .research-steps :deep(.el-step__head.is-success .el-step__icon) {
   border-color: #2f6bff;
   background: #fff;
-  color: #2f6bff;
+  color: var(--insight-accent);
   box-shadow: none;
 }
 
@@ -78,12 +79,12 @@ defineProps({
 }
 
 .research-steps :deep(.el-step__title.is-process) {
-  color: #1d2129;
+  color: var(--insight-text);
   font-weight: 700;
 }
 
 .research-steps :deep(.el-step__title.is-success) {
-  color: #2f6bff;
+  color: var(--insight-accent);
   font-weight: 600;
 }
 
@@ -94,7 +95,7 @@ defineProps({
 }
 
 .research-steps--compact :deep(.el-step .el-step__icon-inner) {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .research-steps--compact :deep(.el-step .el-step__line) {
@@ -103,7 +104,7 @@ defineProps({
 
 .research-steps--compact :deep(.el-step .el-step__title) {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
 }
 
