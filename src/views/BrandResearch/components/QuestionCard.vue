@@ -1,11 +1,11 @@
 <template>
-  <!-- 诊断配置卡片 -->
+  <!-- 需求分析与诊断问句卡片 -->
   <article
     class="question-card"
-    aria-label="诊断配置"
+    aria-label="需求分析与诊断问句"
   >
     <StageHeader
-      title="诊断配置"
+      title="需求分析与诊断问句"
       :icon="Aim"
       :confirmed="confirmed"
     />
@@ -236,7 +236,7 @@
         :loading="busy"
         @click="submit"
       >
-        确认问句，配置监控 →
+        确认问句，配置平台与采样 →
       </ElButton>
     </footer>
   </article>

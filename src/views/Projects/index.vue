@@ -4,7 +4,7 @@
     <div class="header-container">
       <div class="header-title-group">
         <h1 class="header-title">
-          {{ isDetail ? "市场诊断报告详情" : "市场诊断报告" }}
+          {{ isDetail ? "AI 可见性诊断详情" : "分析报告" }}
         </h1>
         <template v-if="isDetail && detailMeta">
           <strong class="header-project-name">
@@ -39,6 +39,22 @@
         </ElButton>
       </div>
     </div>
+
+    <details
+      v-if="!isDetail && tasks.length"
+      class="intent-tasks"
+      open
+    >
+      <summary>用户意图洞察（{{ tasks.length }}）</summary>
+      <p
+        v-for="task in tasks"
+        :key="task.id"
+      >
+        {{ task.profile.brandName }} ·
+        {{ formatDateTime(new Date(task.createdAt)) }}
+        提交 · 预计 1 天后可查看（模拟任务，暂不生成正文）
+      </p>
+    </details>
 
     <!-- 项目详情页 -->
     <ProjectDetail
@@ -281,6 +297,10 @@ import {
 } from "../../utils/projectStatus.js";
 import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
 
+import { currentUser } from "../../stores/modules/account.js";
+import { readIntentTasks } from "../../utils/intentTasks.js";
+
+const tasks = readIntentTasks(currentUser.value.id);
 const route = useRoute();
 const router = useRouter();
 
@@ -470,6 +490,26 @@ watch(
 </script>
 
 <style scoped>
+.intent-tasks {
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  max-height: 160px;
+  overflow: auto;
+  color: #192c48;
+}
+
+.intent-tasks summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.intent-tasks p {
+  margin: 12px 0 0;
+  color: #60718a;
+  font-size: 14px;
+}
+
 .projects-page {
   display: flex;
   flex-direction: column;

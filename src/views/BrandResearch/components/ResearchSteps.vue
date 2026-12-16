@@ -7,11 +7,16 @@
     :class="['research-steps', { 'research-steps--compact': compact }]"
   >
     <ElStep title="输入产品/品牌" />
-    <ElStep title="确认基本信息" />
-    <ElStep title="确认品牌诊断信息" />
-    <ElStep title="确认诊断问句" />
-    <ElStep title="配置监控" />
-    <ElStep title="查看诊断结果" />
+    <template v-if="insight">
+      <ElStep title="确认基本信息" />
+      <ElStep title="确认品牌诊断信息" />
+      <ElStep title="生成洞察报告" />
+    </template>
+    <template v-else>
+      <ElStep title="确认诊断问句" />
+      <ElStep title="配置平台与采样" />
+      <ElStep title="执行诊断" />
+    </template>
   </ElSteps>
 </template>
 
@@ -21,6 +26,7 @@ import { ElStep, ElSteps } from "element-plus";
 defineProps({
   active: { type: Number, default: 0 },
   compact: Boolean,
+  insight: Boolean,
 });
 </script>
 

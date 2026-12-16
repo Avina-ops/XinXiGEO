@@ -55,7 +55,7 @@
         native-type="submit"
         :loading="busy"
       >
-        确认信息，进入诊断问句 →
+        生成用户意图洞察报告 →
       </ElButton>
     </ElForm>
   </article>

@@ -1,7 +1,7 @@
 <template>
   <ElDialog
     v-model="visible"
-    title="监控配置"
+    title="配置平台与采样"
     width="min(800px, 94vw)"
     top="6vh"
     append-to-body
@@ -38,6 +38,15 @@
         step-strictly
         aria-label="每条问句采样轮次"
       />
+      <h3>开始日期</h3>
+      <ElDatePicker
+        v-model="startDate"
+        type="date"
+        value-format="YYYY-MM-DD"
+        aria-label="开始日期"
+        :clearable="false"
+        :disabled-date="isPastDate"
+      />
       <h3>任务周期</h3>
       <ElSelect
         v-model="scheduleType"
@@ -50,7 +59,7 @@
           :value="item.value"
         />
       </ElSelect>
-      <p class="hint">开始日期为 {{ queryDate }}，{{ scheduleHint }}</p>
+      <p class="hint">{{ scheduleHint }}</p>
       <div
         class="quote"
         aria-live="polite"
@@ -96,11 +105,13 @@ import {
   ElButton,
   ElCheckbox,
   ElCheckboxGroup,
+  ElDatePicker,
   ElDialog,
   ElInputNumber,
   ElOption,
   ElSelect,
 } from "element-plus";
+import { formatDate } from "../../../utils/dateFormat.js";
 import { getDiagnosisQuote } from "../../../apis/brand.js";
 import { SCHEDULE_TYPE_OPTIONS } from "../../../utils/monitorConfig.js";
 import { platformColor } from "../../../utils/platformTheme.js";
@@ -137,6 +148,9 @@ const visible = defineModel({
 });
 const emit = defineEmits(["confirm"]);
 
+const today = formatDate(new Date(), "YYYY-MM-DD");
+const startDate = ref(props.queryDate >= today ? props.queryDate : today);
+const isPastDate = (date) => formatDate(date, "YYYY-MM-DD") < today;
 const selected = ref([...props.platforms]);
 const sampleCount = ref(2);
 const scheduleType = ref("once");
@@ -192,7 +206,10 @@ const loadQuote = () => {
 const confirm = () => {
   if (!visible.value || !quote.value) return;
   visible.value = false;
-  emit("confirm", config.value);
+  emit("confirm", {
+    ...config.value,
+    startDate: startDate.value,
+  });
 };
 
 onBeforeUnmount(() => clearTimeout(quoteTimer));

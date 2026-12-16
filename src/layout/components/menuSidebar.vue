@@ -100,7 +100,9 @@ import {
 const menuIcons = {
   home: House,
   geo: DataAnalysis,
+  intentInsight: Aim,
   brandResearch: Search,
+  questionBank: EditPen,
   projects: Document,
   optimize: Setting,
   optimization: Aim,

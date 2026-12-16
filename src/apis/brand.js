@@ -1,3 +1,4 @@
+import { saveIntentTask } from "../utils/intentTasks.js";
 import request from "../utils/request.js";
 import { generateQuestions } from "../mocks/diagnosisQuestions.js";
 import {
@@ -127,5 +128,18 @@ export const getBrandMonitorProject = (params) => {
   return Promise.resolve().then(() => ({
     code: 200,
     data: readMonitorProject(params),
+  }));
+};
+
+/** 提交用户意图洞察任务，保存品牌信息与查询范围。 */
+export const submitIntentInsight = (data) => {
+  // return request({
+  //   url: "/api/brands/intent-insights",
+  //   method: "post",
+  //   data: { ...data },
+  // });
+  return Promise.resolve().then(() => ({
+    code: 200,
+    data: saveIntentTask(data),
   }));
 };

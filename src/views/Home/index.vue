@@ -148,7 +148,7 @@
         class="list-container guide-panel"
       >
         <h2 class="panel-title">快速开始</h2>
-        <p class="guide-desc">四步完成 AI 推荐诊断</p>
+        <p class="guide-desc">四步完成 AI 可见性诊断</p>
         <div class="guide-steps">
           <div
             v-for="(step, index) in guideSteps"
@@ -319,9 +319,9 @@ let requestId = 0;
 
 const guideSteps = [
   { text: "输入产品/品牌", icon: Search },
-  { text: "确认产品/品牌资料", icon: Monitor },
-  { text: "监测配置", icon: DataAnalysis },
-  { text: "查看诊断结果", icon: MagicStick },
+  { text: "确认诊断问句", icon: Monitor },
+  { text: "配置平台与采样", icon: DataAnalysis },
+  { text: "执行诊断", icon: MagicStick },
 ];
 
 // 六步闭环流程，tone 对应启动/执行两阶段的配色。
@@ -369,7 +369,8 @@ const loadDashboard = () => {
 
 const runningProjectCount = computed(
   () =>
-    dashboard.projects.filter((item) => item.project_status === "running").length,
+    dashboard.projects.filter((item) => item.project_status === "running")
+      .length,
 );
 
 const pendingReviewCount = computed(

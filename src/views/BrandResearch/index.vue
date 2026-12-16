@@ -6,13 +6,14 @@
       :class="{ 'page-heading--with-steps': turns.length }"
     >
       <div class="page-heading-copy">
-        <h1>AI 市场洞察</h1>
+        <h1>{{ insight ? "用户意图洞察" : "AI 可见性诊断" }}</h1>
       </div>
       <div
         v-if="turns.length"
         class="page-heading-steps"
       >
         <ResearchSteps
+          :insight="insight"
           :active="currentStep"
           compact
         />
@@ -30,13 +31,16 @@
       </ElButton>
     </header>
 
-    <!-- AI 推荐诊断首屏 -->
+    <!-- 搜索洞察首屏 -->
     <div
       v-if="!turns.length"
       class="landing"
     >
       <div class="landing-steps">
-        <ResearchSteps :active="currentStep" />
+        <ResearchSteps
+          :insight="insight"
+          :active="currentStep"
+        />
       </div>
       <div class="landing-main">
         <span
@@ -45,11 +49,35 @@
         >
           GEO
         </span>
-        <h2 class="landing-title">你想诊断哪个产品或品牌？</h2>
-        <p class="landing-sub">
-          告诉我产品，我来帮你梳理卖点、客群与竞品，再模拟消费者提问，看看 AI
-          会不会推荐你。
-        </p>
+        <h2 class="landing-title">
+          {{
+            insight
+              ? "洞察消费者需求，理解用户决策意图"
+              : "诊断品牌 AI 可见性，评估竞争表现"
+          }}
+        </h2>
+        <div class="landing-sub">
+          <template v-if="insight">
+            <p>
+              消费者在选购产品时，都会关心什么？他们会向 AI
+              提出哪些问题，又会因为什么做出选择？
+            </p>
+            <p>
+              我们从真实的用户提问出发，深入挖掘消费者的兴趣、需求与决策关注点，让你更了解用户，也更清楚应该围绕哪些内容展开布局。
+            </p>
+          </template>
+          <template v-else>
+            <p>
+              当用户向 AI
+              寻求产品推荐时，你的品牌能否进入推荐名单？与竞争品牌相比，又有着怎样的表现？
+            </p>
+            <p>
+              我们从不同 AI
+              平台和用户提问场景出发，分析品牌的提及、推荐及竞品表现，让你看清品牌在
+              AI 世界中的真实曝光情况。
+            </p>
+          </template>
+        </div>
         <form
           class="landing-form"
           @submit.prevent="submitProduct"
@@ -68,7 +96,7 @@
             :loading="loading"
             :disabled="!draftProduct.trim()"
           >
-            <span>{{ loading ? "执行中" : "分析基本信息" }}</span>
+            <span>{{ loading ? "执行中" : actionLabel }}</span>
             <ElIcon v-if="!loading">
               <ArrowRight />
             </ElIcon>
@@ -109,8 +137,7 @@
           </span>
           <div class="msg-body">
             <div class="bubble">
-              你好，我是新熙GEO品牌分析助手。告诉我你想诊断的产品或品牌，我来帮你梳理卖点、客群与竞争对手，再模拟消费者提问，看看
-              AI 会不会推荐你。
+              {{ description }}
             </div>
           </div>
         </div>
@@ -189,9 +216,9 @@
                   v-else-if="message.kind === 'profile'"
                   :profile="turn.profile"
                   :busy="loading"
-                  :confirmed="!!turn.plan"
+                  :confirmed="!!turn.task"
                   @change="updateProfile(turn, $event)"
-                  @confirm="requestQuestions(turn, $event)"
+                  @confirm="submitInsight(turn, $event)"
                 />
                 <QuestionCard
                   v-else-if="message.kind === 'questions'"
@@ -200,14 +227,6 @@
                   :confirmed="!!turn.project"
                   @change="updateGroups(turn, $event)"
                   @confirm="openMonitorConfig(turn, $event)"
-                />
-                <!-- 监测轮次卡片 -->
-                <MonitorRoundCard
-                  v-else-if="message.kind === 'round'"
-                  :round="message.data"
-                  :monitor="turn.project.monitor"
-                  :index="message.index"
-                  @create-strategy="openStrategy(turn)"
                 />
               </div>
             </div>
@@ -228,71 +247,30 @@
             :emphasis="!turn.profile"
           />
 
-          <!-- 对话底部, 包含重试按钮和项目详情按钮 -->
+          <div
+            v-if="turn.task || turn.project"
+            class="turn-foot"
+          >
+            <ElButton
+              type="primary"
+              plain
+              @click="$router.push('/projects')"
+            >
+              前往分析报告
+            </ElButton>
+          </div>
           <div
             v-if="turn.retry && !turn.pending"
             class="turn-foot"
           >
             <ElButton @click="turn.retry()">重试</ElButton>
           </div>
-          <div
-            v-if="
-              turn.project && turn.project.rounds.at(-1)?.status !== 'completed'
-            "
-            class="turn-foot turn-foot--actions"
-          >
-            <div class="turn-action-row">
-              <ElButton
-                type="primary"
-                @click="
-                  router.push({
-                    path: '/projects',
-                    query: { project: turn.project.id },
-                  })
-                "
-              >
-                查看项目详情
-              </ElButton>
-            </div>
-          </div>
-          <div
-            v-else-if="turn.project"
-            class="turn-foot turn-foot--actions"
-          >
-            <div class="turn-foot-copy">
-              <p class="turn-points">
-                继续下一轮监测预计消耗
-                <strong>{{ turn.project.rounds.at(-1).points }}</strong> 积分
-              </p>
-            </div>
-            <div class="turn-action-row">
-              <ElButton
-                type="primary"
-                plain
-                :disabled="loading"
-                @click="startMonitoring(turn)"
-              >
-                继续下一轮监测
-              </ElButton>
-              <ElButton
-                type="primary"
-                @click="
-                  router.push({
-                    path: '/projects',
-                    query: { project: turn.project.id },
-                  })
-                "
-              >
-                查看完整诊断报告
-              </ElButton>
-            </div>
-          </div>
         </div>
       </div>
 
       <!-- 重新输入产品 -->
       <form
-        v-if="!loading && !activeTurn?.basic"
+        v-if="!loading && !activeTurn?.basic && !activeTurn?.plan"
         class="composer"
         @submit.prevent="submitProduct"
       >
@@ -337,12 +315,10 @@
             <ElIcon v-if="!loading">
               <Search />
             </ElIcon>
-            <span>{{ loading ? "执行中" : "分析基本信息" }}</span>
+            <span>{{ loading ? "执行中" : actionLabel }}</span>
           </ElButton>
         </div>
-        <p class="composer-note">
-          AI 将自动整理基本信息和品牌诊断信息，内容仅作演示
-        </p>
+        <p class="composer-note">当前使用模拟数据，内容仅作演示</p>
       </form>
     </div>
   </section>
@@ -358,7 +334,6 @@ import {
   ref,
   toRefs,
 } from "vue";
-import { useRouter } from "vue-router";
 import { ElButton, ElIcon, ElInput } from "element-plus";
 import { ArrowRight, Refresh, Search } from "@element-plus/icons-vue";
 import {
@@ -366,8 +341,7 @@ import {
   getBrandDiagnosisInfo,
   getDiagnosisQuestions,
   startBrandDiagnosis,
-  startBrandMonitorRound,
-  getBrandMonitorProject,
+  submitIntentInsight,
 } from "../../apis/brand.js";
 import { currentUser } from "../../stores/modules/account.js";
 import {
@@ -379,9 +353,18 @@ import MonitorConfigDialog from "./components/MonitorConfigDialog.vue";
 import QuestionCard from "./components/QuestionCard.vue";
 import StageHeader from "./components/StageHeader.vue";
 import ResearchCard from "./components/ResearchCard.vue";
-import MonitorRoundCard from "./components/MonitorRoundCard.vue";
+
 import ResearchSteps from "./components/ResearchSteps.vue";
 import AgentThinking from "./components/AgentThinking.vue";
+
+const { insight } = defineProps({
+  insight: Boolean,
+});
+const scope = (insight ? ":intent:" : ":visibility:") + currentUser.value.id;
+const actionLabel = insight ? "分析基本信息" : "生成诊断问句";
+const description = insight
+  ? "请输入产品或品牌名称，我们将整理相关产品信息与品牌关键词，并据此分析消费者的关注点和真实需求。"
+  : "请输入产品或品牌名称，我们将结合产品特点生成相关诊断问题。确认问题后，即可选择 AI 平台和采样轮次，开始品牌可见性检测。";
 
 // 示例产品
 const sampleProducts = ["传祺M8", "小米手环 9", "华为手环 10", "新熙科技"];
@@ -412,34 +395,43 @@ const openMonitorConfig = (turn, questions) => {
 const currentStep = computed(() => {
   const turn = activeTurn.value;
   if (!turn) return 0;
-  if (turn.project?.rounds?.length) return 5;
-  if (configVisible.value || turn.starting) return 4;
-  if (turn.plan) return 3;
-  if (turn.profile) return 2;
-  if (turn.basic) return 1;
-  return 0;
+  if (insight) {
+    if (turn.task) return 3;
+    if (turn.profile) return 2;
+    return turn.basic ? 1 : 0;
+  }
+  if (turn.project) return 3;
+  if (configVisible.value || turn.starting) return 2;
+  return turn.plan ? 1 : 0;
 });
-const router = useRouter();
 let disposed = false;
-let refreshTimer;
 
 // 保存草稿
 const saveDraft = () => {
   if (!draftProduct.value && !turns.value.length) return;
-  saveResearchDraft({
-    draftProduct: draftProduct.value,
-    turns: turns.value,
-  });
+  saveResearchDraft(
+    {
+      draftProduct: draftProduct.value,
+      turns: turns.value,
+    },
+    scope,
+  );
 };
 
 // 恢复草稿
 const restoreDraft = () => {
-  const draft = readResearchDraft();
+  const draft = readResearchDraft(scope);
   if (!draft) return;
   draftProduct.value =
     typeof draft.draftProduct === "string" ? draft.draftProduct : "";
   turns.value = draft.turns
-    .filter((turn) => turn?.basic?.summary && Array.isArray(turn.messages))
+    .filter((turn) => {
+      if (!Array.isArray(turn?.messages)) return false;
+      if (insight) return Boolean(turn.basic?.summary);
+      return (
+        turn.profile && turn.basic?.productName && turn.plan?.groups?.length
+      );
+    })
     .map((turn) => ({
       ...turn,
       pending: "",
@@ -450,8 +442,7 @@ const restoreDraft = () => {
 // 重新开始诊断
 const restartResearch = () => {
   if (loading.value) return;
-  clearTimeout(refreshTimer);
-  clearResearchDraft();
+  clearResearchDraft(scope);
   configVisible.value = false;
   pendingQuestions.value = [];
   turns.value = [];
@@ -500,17 +491,9 @@ const introduction = (turn, entry) => {
     case "basic":
       return turn.basic.introduction || `请核对「${product}」的基本信息。`;
     case "profile":
-      return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述、关键词和查询日期，确认后将据此生成诊断问句。`;
+      return `我们已根据「${product}」的产品定位和竞争环境整理了品牌诊断信息。请核对品牌描述、关键词和查询日期，确认后将据此生成用户意图洞察报告。`;
     case "questions":
-      return `我们已为「${turn.profile.brandName}」生成诊断问句。请先核对各类问句，再选择监测平台、采样轮次和任务周期。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
-    case "round": {
-      const name = `「${turn.profile.brandName}」第 ${entry.index} 轮诊断`;
-      if (entry.data.status === "pending")
-        return `${name}已排期，预计于 ${entry.data.time} 开始。`;
-      if (entry.data.status === "completed")
-        return `${name}已完成。以下是各平台的监测结果和诊断摘要。`;
-      return `${name}已启动。我们正在收集各平台的回答，完成后将自动展示诊断结果。`;
-    }
+      return `我们已为「${turn.profile.brandName}」分析用户需求并生成诊断问句。请先核对各类问句，再选择监测平台、采样轮次和任务周期。如需评估自然推荐率，可在「使用场景适配」中补充不含品牌或产品名的问题。`;
     default:
       return entry.text;
   }
@@ -566,6 +549,7 @@ const submitProduct = () => {
   });
   turns.value = [turn];
   saveDraft();
+  if (!insight) return requestQuestions(turn, productName);
   exchange(
     turn,
     productName,
@@ -609,23 +593,57 @@ const confirmBasic = (turn) => {
 
 // 更新品牌诊断信息
 const updateProfile = (turn, profile) => {
-  if (turn.plan) return;
+  if (turn.task) return;
+  turn.retry = null;
   turn.profile = profile;
   saveDraft();
 };
 
-// 生成诊断问句
-const requestQuestions = (turn, profile) => {
+const submitInsight = (turn, profile) => {
+  if (turn.task || loading.value) return;
   updateProfile(turn, profile);
   exchange(
     turn,
-    "确认品牌诊断信息，生成诊断问句",
-    "正在根据品牌信息生成诊断问句…",
+    "确认品牌诊断信息，生成用户意图洞察报告",
+    "正在提交洞察任务…",
     () =>
-      getDiagnosisQuestions({
+      submitIntentInsight({
+        id: turn.id,
+        userId: currentUser.value.id,
         productName: turn.basic.productName,
         profile: turn.profile,
       }),
+    (task) => {
+      turn.task = task;
+      turn.messages.push(
+        message(
+          "洞察任务已提交",
+          "「" +
+            profile.brandName +
+            "」用户意图洞察任务已提交，预计 1 天后完成，无需在页面上等待。你可以前往「分析报告」查看任务进度及分析结果。",
+        ),
+      );
+      clearResearchDraft(scope);
+    },
+  );
+};
+
+// 诊断入口自动分析需求，不要求用户重复确认洞察资料。
+const requestQuestions = (turn, productName) => {
+  exchange(
+    turn,
+    productName,
+    "正在分析用户需求，生成诊断问句…",
+    async () => {
+      const response = await getBrandDiagnosisInfo({ productName });
+      if (response?.code !== 200 || !response.data) return response;
+      turn.basic = { productName };
+      turn.profile = response.data;
+      return getDiagnosisQuestions({
+        productName,
+        profile: turn.profile,
+      });
+    },
     (plan) => {
       if (
         !plan.groups?.some((group) => group.questions?.length) ||
@@ -654,8 +672,10 @@ const updateGroups = (turn, groups) => {
 
 // 启动诊断
 const startMonitoring = (turn, config) => {
+  if (turn.project || loading.value) return;
   const roundId = crypto.randomUUID();
-  const text = turn.project ? "继续下一轮监测" : "确认监控配置并开始诊断";
+  turn.profile.queryDate = config.startDate;
+  const text = "确认平台和采样配置，执行诊断";
   exchange(
     turn,
     text,
@@ -674,7 +694,6 @@ const startMonitoring = (turn, config) => {
           time,
         })),
       };
-      if (turn.project) return startBrandMonitorRound(data);
       return startBrandDiagnosis({
         ...data,
         questions: pendingQuestions.value,
@@ -687,58 +706,30 @@ const startMonitoring = (turn, config) => {
     },
     (project) => {
       turn.project = project;
-      const round = project.rounds.at(-1);
-      // 保持响应式，轮询时直接更新 entry.data
-      const entry = reactive(
-        message("监测结果", round.question, {
-          kind: "round",
-          data: round,
-          index: project.rounds.length,
-        }),
+      const count = pendingQuestions.value.length;
+      const platforms = config.platforms.join("、");
+      turn.messages.push(
+        message(
+          "诊断任务已提交",
+          "「" +
+            turn.profile.brandName +
+            "」诊断任务已提交。共 " +
+            count +
+            " 条问句，将在 " +
+            platforms +
+            "进行检测，每条问题采样 " +
+            config.sampleCount +
+            " 轮。预计三个小时完成，无需在页面上等待。你可以前往「分析报告」查看任务进度及检测结果。",
+        ),
       );
-      turn.messages.push(entry);
-      clearResearchDraft();
-      if (round.status !== "pending") scheduleRefresh(turn, entry);
+      clearResearchDraft(scope);
     },
   );
-};
-
-// 轮询更新监测结果
-const scheduleRefresh = (turn, entry) => {
-  refreshTimer = setTimeout(() => {
-    exchange(
-      turn,
-      "",
-      "",
-      () =>
-        getBrandMonitorProject({
-          userId: currentUser.value.id,
-          projectId: turn.id,
-        }),
-      (project) => {
-        turn.project = project;
-        const latest = project.rounds.find(
-          (round) => round.id === entry.data?.id,
-        );
-        if (latest) entry.data = latest;
-        if (entry.data?.status === "running") scheduleRefresh(turn, entry);
-      },
-    );
-  }, 1500);
-};
-
-// 打开优化策略
-const openStrategy = (turn) => {
-  router.push({
-    path: "/optimization",
-    query: { project: turn.project.id },
-  });
 };
 
 onMounted(restoreDraft);
 onBeforeUnmount(() => {
   disposed = true;
-  clearTimeout(refreshTimer);
 });
 </script>
 
@@ -1037,11 +1028,20 @@ onBeforeUnmount(() => {
 }
 
 .landing-sub {
-  max-width: 620px;
+  max-width: 720px;
   margin: 12px 0 0;
   color: var(--insight-muted);
   font-size: 14px;
   line-height: 1.7;
+}
+
+.landing-sub p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.landing-sub p + p {
+  margin-top: 6px;
 }
 
 .landing-form {
