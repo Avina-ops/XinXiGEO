@@ -1,4 +1,3 @@
-import { attachRoundReports } from "./projectReport.js";
 import { currentUser } from "../stores/modules/account.js";
 import { createResults } from "./diagnosis.js";
 import { formatDate } from "../utils/dateFormat.js";
@@ -292,15 +291,12 @@ export const projectPart = (id, part) => {
   return structuredClone(record[part]);
 };
 
-/** 基于同一份项目快照返回轮次，并按需附加诊断报告。 */
-export const monitorRounds = (id, includeReport) => {
+/** 基于同一份项目快照返回轮次。 */
+export const monitorRounds = (id) => {
   const record = projectRecord(id);
   if (!record) throw new Error("未找到诊断报告，请返回列表刷新。");
   const rounds = structuredClone(record.rounds);
   rounds.sort((a, b) => b.round_no - a.round_no);
-  if (includeReport) {
-    attachRoundReports(rounds, record.profile, record.config.questions.length);
-  }
   return rounds;
 };
 
@@ -352,9 +348,29 @@ export const removeProjectRecord = (id) => {
   records.splice(records.indexOf(demo), 1);
 };
 
-export const filterMockProjects = (params) => {
+export const filterMockProjects = (params, includeSample = false) => {
   const keyword = (params.keyword || "").trim();
   const rows = [...storedRecords(), ...demoRecords()].map(({ row }) => row);
+  if (includeSample) {
+    rows.unshift({
+      project_id: "visibility-m8-20261215",
+      report_id: "m8",
+      project_name: "传祺M8",
+      sample: true,
+      project_status: "completed",
+      round_count: 1,
+      start_date: "2026-12-15",
+      end_date: "2026-12-15",
+      create_at: "2026-12-15",
+      create_user: "示例数据",
+      core_terms: [
+        {
+          core_term_id: "m8",
+          name: "传祺M8",
+        },
+      ],
+    });
+  }
   return rows.filter((item) => {
     const keywordMatched = !keyword || item.project_name.includes(keyword);
     const statusMatched =
@@ -364,4 +380,21 @@ export const filterMockProjects = (params) => {
     const endMatched = !params.end_date || createDate <= params.end_date;
     return keywordMatched && statusMatched && startMatched && endMatched;
   });
+};
+
+export const projectPage = (params, includeSample = false) => {
+  const rows = filterMockProjects(params, includeSample);
+  const page = Number(params.page) || 1;
+  const pageSize = Number(params.page_size) || 10;
+  return {
+    code: 200,
+    data: {
+      lists: rows.slice((page - 1) * pageSize, page * pageSize),
+      page_info: {
+        page,
+        page_size: pageSize,
+        total: rows.length,
+      },
+    },
+  };
 };

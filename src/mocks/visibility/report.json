@@ -1,0 +1,642 @@
+{
+  "brand": "传祺M8",
+  "date": "2026-12-15",
+  "source": "火山引擎示例数据",
+  "platforms": [
+    "豆包 Web 端",
+    "DeepSeek Web 端",
+    "元宝 Web 端",
+    "千问 Web 端"
+  ],
+  "questionCount": 50,
+  "sampleCount": 2,
+  "responseCount": 399,
+  "expectedCount": 400,
+  "score": 68,
+  "trendNote": "近 1 月评分趋势仅有 12 月 15 日的可核对数据，暂不绘制跨日趋势。DeepSeek 第 48 题仅返回 1 条回复。",
+  "citationNote": "榜单采用 PDF 统计口径。各平台合计 4,539 次，回复明细引用数合计 4,658 次，原报告未说明差异原因。",
+  "directNote": "仅支持 DeepSeek 和元宝的 Web 端及移动端。统计限于可识别回复。",
+  "cardStatus": "本次未选择适配平台",
+  "cardNote": "商品卡分析支持豆包、元宝、千问移动端。商品和店铺按名称原文分别统计。出卡率为含商品卡的回复数除以该平台采样回复数。",
+  "sources": [
+    {
+      "platform": "全部平台",
+      "total": 4539,
+      "sites": [
+        {
+          "name": "抖音",
+          "domain": "www.iesdouyin.com",
+          "count": 508,
+          "share": "11.2%"
+        },
+        {
+          "name": "广汽传祺",
+          "domain": "www.gacmotor.com",
+          "count": 430,
+          "share": "9.5%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "k.m.autohome.com.cn",
+          "count": 285,
+          "share": "6.3%"
+        },
+        {
+          "name": "手机新浪汽车",
+          "domain": "auto.sina.cn",
+          "count": 241,
+          "share": "5.3%"
+        },
+        {
+          "name": "车家号",
+          "domain": "chejiahao.autohome.com.cn",
+          "count": 167,
+          "share": "3.7%"
+        },
+        {
+          "name": "汽车之家论坛",
+          "domain": "club.autohome.com.cn",
+          "count": 163,
+          "share": "3.6%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "dealernew.autohome.com.cn",
+          "count": 139,
+          "share": "3.1%"
+        },
+        {
+          "name": "易车",
+          "domain": "dealer.yiche.com",
+          "count": 131,
+          "share": "2.9%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "k.autohome.com.cn",
+          "count": 128,
+          "share": "2.8%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "www.pcauto.com.cn",
+          "count": 125,
+          "share": "2.8%"
+        }
+      ]
+    },
+    {
+      "platform": "豆包",
+      "total": 929,
+      "sites": [
+        {
+          "name": "抖音",
+          "domain": "www.iesdouyin.com",
+          "count": 508,
+          "share": "54.7%"
+        },
+        {
+          "name": "广汽传祺",
+          "domain": "www.gacmotor.com",
+          "count": 101,
+          "share": "10.9%"
+        },
+        {
+          "name": "广汽集团",
+          "domain": "www.gacgroup.com",
+          "count": 42,
+          "share": "4.5%"
+        },
+        {
+          "name": "懂车帝",
+          "domain": "www.dongchedi.com",
+          "count": 22,
+          "share": "2.4%"
+        },
+        {
+          "name": "易车",
+          "domain": "car.yiche.com",
+          "count": 19,
+          "share": "2%"
+        },
+        {
+          "name": "GAC MOTOR Việt Nam",
+          "domain": "gacmotorvn.com.vn",
+          "count": 17,
+          "share": "1.8%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "price.pcauto.com.cn",
+          "count": 17,
+          "share": "1.8%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "m.autohome.com.cn",
+          "count": 10,
+          "share": "1.1%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "www.pcauto.com.cn",
+          "count": 10,
+          "share": "1.1%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "m.pcauto.com.cn",
+          "count": 9,
+          "share": "1%"
+        }
+      ]
+    },
+    {
+      "platform": "DeepSeek",
+      "total": 1249,
+      "sites": [
+        {
+          "name": "汽车之家",
+          "domain": "k.m.autohome.com.cn",
+          "count": 252,
+          "share": "20.2%"
+        },
+        {
+          "name": "易车",
+          "domain": "dealer.yiche.com",
+          "count": 97,
+          "share": "7.8%"
+        },
+        {
+          "name": "中关村在线汽车科技频道",
+          "domain": "auto.zol.com.cn",
+          "count": 94,
+          "share": "7.5%"
+        },
+        {
+          "name": "车质网",
+          "domain": "www.12365auto.com",
+          "count": 78,
+          "share": "6.2%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "dealernew.autohome.com.cn",
+          "count": 77,
+          "share": "6.2%"
+        },
+        {
+          "name": "太平洋汽车网",
+          "domain": "car.pcauto.com.cn",
+          "count": 48,
+          "share": "3.8%"
+        },
+        {
+          "name": "广汽传祺",
+          "domain": "www.gacmotor.com",
+          "count": 46,
+          "share": "3.7%"
+        },
+        {
+          "name": "车家号",
+          "domain": "chejiahao.autohome.com.cn",
+          "count": 38,
+          "share": "3%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "price.pcauto.com.cn",
+          "count": 37,
+          "share": "3%"
+        },
+        {
+          "name": "BitAuto",
+          "domain": "www.bitauto.com",
+          "count": 36,
+          "share": "2.9%"
+        }
+      ]
+    },
+    {
+      "platform": "元宝",
+      "total": 1262,
+      "sites": [
+        {
+          "name": "汽车之家",
+          "domain": "k.autohome.com.cn",
+          "count": 112,
+          "share": "8.9%"
+        },
+        {
+          "name": "手机新浪汽车",
+          "domain": "auto.sina.cn",
+          "count": 86,
+          "share": "6.8%"
+        },
+        {
+          "name": "汽车之家论坛",
+          "domain": "club.autohome.com.cn",
+          "count": 73,
+          "share": "5.8%"
+        },
+        {
+          "name": "易车",
+          "domain": "car.m.yiche.com",
+          "count": 64,
+          "share": "5.1%"
+        },
+        {
+          "name": "微信公众平台",
+          "domain": "mp.weixin.qq.com",
+          "count": 57,
+          "share": "4.5%"
+        },
+        {
+          "name": "广汽传祺",
+          "domain": "www.gacmotor.com",
+          "count": 51,
+          "share": "4%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "www.autohome.com.cn",
+          "count": 49,
+          "share": "3.9%"
+        },
+        {
+          "name": "手机新浪网",
+          "domain": "www.sina.cn",
+          "count": 45,
+          "share": "3.6%"
+        },
+        {
+          "name": "车家号",
+          "domain": "chejiahao.autohome.com.cn",
+          "count": 37,
+          "share": "2.9%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "club.m.autohome.com.cn",
+          "count": 35,
+          "share": "2.8%"
+        }
+      ]
+    },
+    {
+      "platform": "千问",
+      "total": 1099,
+      "sites": [
+        {
+          "name": "广汽传祺",
+          "domain": "www.gacmotor.com",
+          "count": 232,
+          "share": "21.1%"
+        },
+        {
+          "name": "手机新浪汽车",
+          "domain": "auto.sina.cn",
+          "count": 154,
+          "share": "14%"
+        },
+        {
+          "name": "车家号",
+          "domain": "chejiahao.autohome.com.cn",
+          "count": 92,
+          "share": "8.4%"
+        },
+        {
+          "name": "汽车之家论坛",
+          "domain": "club.autohome.com.cn",
+          "count": 83,
+          "share": "7.6%"
+        },
+        {
+          "name": "太平洋汽车",
+          "domain": "www.pcauto.com.cn",
+          "count": 79,
+          "share": "7.2%"
+        },
+        {
+          "name": "夸克",
+          "domain": "page.sm.cn",
+          "count": 63,
+          "share": "5.7%"
+        },
+        {
+          "name": "汽车之家",
+          "domain": "dealernew.autohome.com.cn",
+          "count": 60,
+          "share": "5.5%"
+        },
+        {
+          "name": "抖音",
+          "domain": "www.douyin.com",
+          "count": 48,
+          "share": "4.4%"
+        },
+        {
+          "name": "有驾",
+          "domain": "www.yoojia.com",
+          "count": 34,
+          "share": "3.1%"
+        },
+        {
+          "name": "有驾",
+          "domain": "m.yoojia.com",
+          "count": 22,
+          "share": "2%"
+        }
+      ]
+    }
+  ],
+  "direct": [
+    {
+      "platform": "DeepSeek Web 端",
+      "available": 99,
+      "mentions": 68,
+      "total": 441,
+      "answers": 68,
+      "rows": [
+        [
+          "汽车之家",
+          "k.m.autohome.com.cn",
+          "252",
+          "116",
+          "136"
+        ],
+        [
+          "易车",
+          "dealer.yiche.com",
+          "97",
+          "32",
+          "65"
+        ],
+        [
+          "中关村在线汽车科技频道",
+          "auto.zol.com.cn",
+          "94",
+          "30",
+          "64"
+        ]
+      ]
+    },
+    {
+      "platform": "元宝 Web 端",
+      "available": 1,
+      "mentions": 1,
+      "total": 12,
+      "answers": 1,
+      "rows": [
+        [
+          "手机新浪汽车",
+          "auto.sina.cn",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "新浪看点",
+          "k.sina.cn",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "易车",
+          "m.yiche.com",
+          "1",
+          "0",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "name": "内容质量",
+      "score": 58.5,
+      "labels": [
+        "准确性分",
+        "时效性分"
+      ],
+      "metrics": [
+        52,
+        75.5
+      ],
+      "heading": "内容质量分最低的提问词",
+      "advice": "核对回答原文与引用来源。发现错误或过期信息时，联系站点或作者更新或下线相关内容。",
+      "lows": [
+        {
+          "num": 8,
+          "platform": "元宝 Web 版",
+          "text": "传祺M8的后备箱容积多大",
+          "points": 0
+        },
+        {
+          "num": 3,
+          "platform": "千问 Web 版",
+          "text": "传祺M8有哪些版本配置",
+          "points": 25
+        },
+        {
+          "num": 30,
+          "platform": "元宝 Web 版",
+          "text": "买传祺M8要注意哪些费用",
+          "points": 25
+        }
+      ],
+      "ranks": [],
+      "key": "quality",
+      "scoreLabel": "内容质量分",
+      "note": "本品可核验事实 · 306 条已评分，93 条未触发质量核验，3 条触发一票否决。可在回复明细中核对错误位置和依据。",
+      "rules": [
+        "权重 70%",
+        "权重 30%"
+      ],
+      "rankLabels": []
+    },
+    {
+      "name": "品牌曝光分析",
+      "score": 74.9,
+      "labels": [
+        "提及率",
+        "Top3 率",
+        "Top1 率"
+      ],
+      "metrics": [
+        "75.7%",
+        "75.7%",
+        "71.7%"
+      ],
+      "heading": "品牌曝光分最低的提问词",
+      "advice": "先复核品牌提及判定，再优先补齐这些平台上缺少的产品信息。",
+      "lows": [
+        {
+          "num": 1,
+          "platform": "千问 Web 版",
+          "text": "传祺M8是什么车型",
+          "points": 0
+        },
+        {
+          "num": 6,
+          "platform": "元宝 Web 版",
+          "text": "传祺M8的官方指导价范围是多少",
+          "points": 0
+        },
+        {
+          "num": 11,
+          "platform": "DeepSeek Web 版",
+          "text": "传祺M8和别克GL8哪个更值得买",
+          "points": 0
+        }
+      ],
+      "ranks": [
+        [
+          "传祺M8",
+          "74.9",
+          "2,036",
+          "75.7%",
+          "75.7%",
+          "71.7%"
+        ],
+        [
+          "传祺",
+          "16.9",
+          "381",
+          "17%",
+          "17%",
+          "16.5%"
+        ],
+        [
+          "别克",
+          "15.4",
+          "324",
+          "19%",
+          "18.8%",
+          "1%"
+        ],
+        [
+          "广汽传祺",
+          "6",
+          "161",
+          "—",
+          "6%",
+          "6%"
+        ],
+        [
+          "丰田",
+          "5.6",
+          "174",
+          "7%",
+          "6.5%",
+          "0.8%"
+        ]
+      ],
+      "key": "exposure",
+      "scoreLabel": "品牌曝光分",
+      "note": "302 条回复标记为提及，286 条首次提及排名为第 1。榜单的提及次数与回复条数口径不同。全部问句均已点名传祺M8，Top1 率不代表自然推荐率。",
+      "rules": [
+        "权重 50%",
+        "权重 30%",
+        "权重 20%"
+      ],
+      "rankLabels": [
+        "品牌",
+        "品牌曝光分",
+        "提及次数",
+        "提及率",
+        "Top3 率",
+        "Top1 率"
+      ]
+    },
+    {
+      "name": "品牌情感分析",
+      "score": 64.9,
+      "labels": [
+        "正向率",
+        "中性率",
+        "负向率"
+      ],
+      "metrics": [
+        "32.1%",
+        "65.6%",
+        "2.3%"
+      ],
+      "heading": "情感分最低提问词",
+      "advice": "针对这些场景补充客观事实与正面表达，回应用户对产品缺点的顾虑。",
+      "lows": [
+        {
+          "num": 42,
+          "platform": "豆包 Web 版",
+          "text": "传祺M8有哪些常见缺点",
+          "points": 0
+        },
+        {
+          "num": 42,
+          "platform": "DeepSeek Web 版",
+          "text": "传祺M8有哪些常见缺点",
+          "points": 0
+        },
+        {
+          "num": 48,
+          "platform": "DeepSeek Web 版",
+          "text": "传祺M8有没有什么通病",
+          "points": 0
+        }
+      ],
+      "ranks": [
+        [
+          "米其林",
+          "100",
+          "100%",
+          "—",
+          "—"
+        ],
+        [
+          "爱信",
+          "75",
+          "50%",
+          "—",
+          "—"
+        ],
+        [
+          "荣威",
+          "70",
+          "40%",
+          "—",
+          "—"
+        ],
+        [
+          "现代",
+          "68.2",
+          "36.4%",
+          "—",
+          "—"
+        ],
+        [
+          "传祺M8",
+          "64.9",
+          "32.1%",
+          "65.6%",
+          "2.3%"
+        ]
+      ],
+      "key": "sentiment",
+      "scoreLabel": "品牌情感分",
+      "note": "302 条有情感标签的回复中，正面 97 条、中性 198 条、负面 7 条。其余 97 条未标注。",
+      "rules": [
+        "计 100 分",
+        "计 50 分",
+        "计 0 分"
+      ],
+      "rankLabels": [
+        "品牌",
+        "品牌情感分",
+        "正向率",
+        "中性率",
+        "负向率"
+      ]
+    }
+  ]
+}
