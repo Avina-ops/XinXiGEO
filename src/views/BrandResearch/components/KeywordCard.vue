@@ -61,13 +61,28 @@ import { nextTick, ref } from "vue";
 import { ElIcon, ElInput } from "element-plus";
 
 const props = defineProps({
-  title: { type: String, required: true },
-  icon: { type: [Object, Function], required: true },
-  modelValue: { type: Array, default: () => [] },
-  variant: { type: String, default: "brand" },
+  title: {
+    type: String,
+    required: true,
+  },
+  icon: {
+    type: [Object, Function],
+    required: true,
+  },
+  modelValue: {
+    type: Array,
+    default: () => [],
+  },
+  variant: {
+    type: String,
+    default: "brand",
+  },
   required: Boolean,
   disabled: Boolean,
-  addLabel: { type: String, default: "" },
+  addLabel: {
+    type: String,
+    default: "",
+  },
 });
 const emit = defineEmits(["update:modelValue"]);
 

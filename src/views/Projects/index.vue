@@ -1,5 +1,5 @@
 <template>
-  <!-- 项目列表 -->
+  <!-- 诊断报告列表 -->
   <section class="projects-page">
     <div class="header-container">
       <h1 class="header-title">可见性诊断报告</h1>
@@ -227,8 +227,7 @@ import {
 } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
 import ErrorBar from "../../components/ErrorBar.vue";
-import { deleteProject } from "../../apis/project.js";
-import { getVisibilityList } from "../../apis/reports.js";
+import { deleteProject, getProjectList } from "../../apis/project.js";
 import {
   getProjectStatus,
   PROJECT_STATUS_OPTIONS,
@@ -294,7 +293,7 @@ const loadProjects = () => {
   const currentRequestId = ++requestId;
   projectList.loading = true;
   projectList.error = "";
-  getVisibilityList(buildParams())
+  getProjectList(buildParams())
     .then((response) => {
       if (currentRequestId !== requestId) return;
       if (response?.code !== 200 || !Array.isArray(response.data?.lists)) {

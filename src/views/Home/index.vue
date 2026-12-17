@@ -30,7 +30,10 @@
 
     <!-- 4个 KPI 卡片 -->
     <template v-else>
-      <div class="kpi-grid">
+      <div
+        v-loading="dashboard.loading"
+        class="kpi-grid"
+      >
         <!-- 监测中项目 -->
         <article class="kpi-card">
           <div class="kpi-head">
@@ -175,6 +178,7 @@
 
       <div
         v-else-if="dashboard.projects.length"
+        v-loading="dashboard.loading"
         class="work-grid"
       >
         <section class="list-container work-panel">

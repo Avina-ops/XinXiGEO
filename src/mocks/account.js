@@ -103,7 +103,7 @@ export const loginMockAccount = async (data) => {
  */
 export const logoutMockAccount = () => {
   localStorage.removeItem(sessionKey);
-  return Promise.resolve({ code: 200, user: null });
+  return Promise.resolve({ user: null });
 };
 
 /**

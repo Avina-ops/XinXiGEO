@@ -1,6 +1,8 @@
 <template>
   <div class="header-container">
-    <h1 class="header-title">回复明细{{ brand ? " —— " + brand : "" }}</h1>
+    <h1 class="header-title">
+      回复明细{{ list.brand ? " —— " + list.brand : "" }}
+    </h1>
     <ElButton
       :icon="Back"
       @click="returnToReport"
@@ -8,15 +10,16 @@
       返回诊断报告
     </ElButton>
   </div>
+  <!-- AI 回复 -->
   <section class="module">
     <h2>
       <ElIcon><ChatLineSquare /></ElIcon>
       AI 回复
-      <span v-if="result">共 {{ result.page_info.total }} 条</span>
+      <span v-if="list.result">共 {{ list.result.page_info.total }} 条</span>
     </h2>
     <div class="filters">
       <ElInput
-        v-model="query"
+        v-model="list.keyword"
         placeholder="搜索问句或回复 ID"
         clearable
         @input="search"
@@ -24,30 +27,46 @@
       <ElSelect
         v-for="field in filters"
         :key="field.key"
-        v-model="values[field.key]"
+        v-model="list.filters[field.key]"
         :placeholder="field.label"
         :aria-label="field.label"
         clearable
         @change="search"
       >
+        <template
+          v-if="field.key === 'platform'"
+          #label="{ value }"
+        >
+          <AiPlatform
+            :name="value"
+            show-name
+          />
+        </template>
         <ElOption
-          v-for="value in result?.options[field.key] || []"
+          v-for="value in list.result?.options[field.key] || []"
           :key="value"
           :label="field.label + ' · ' + value"
           :value="value"
-        />
+        >
+          <AiPlatform
+            v-if="field.key === 'platform'"
+            :name="value"
+            show-name
+          />
+          <template v-else>{{ field.label }} · {{ value }}</template>
+        </ElOption>
       </ElSelect>
       <ElButton @click="reset">重置</ElButton>
     </div>
     <ErrorBar
-      v-if="error"
-      :message="error"
+      v-if="list.error"
+      :message="list.error"
       @retry="load"
     />
     <ElTable
       v-else
-      v-loading="pending"
-      :data="result?.lists || []"
+      v-loading="list.loading"
+      :data="list.result?.lists || []"
       row-key="id"
       empty-text="没有匹配的回复，请调整筛选条件"
     >
@@ -67,7 +86,7 @@
         min-width="158"
       >
         <template #default="{ row }">
-          {{ row.platform }} · {{ row.sample }}
+          <AiPlatform :name="row.platform" /> 第 {{ row.sample }} 轮
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -95,15 +114,16 @@
       </ElTableColumn>
     </ElTable>
     <ElPagination
-      v-model:current-page="page"
-      :page-size="10"
-      :total="result?.page_info.total ?? 0"
+      v-model:current-page="list.page"
+      :page-size="list.pageSize"
+      :total="list.result?.page_info.total ?? 0"
       layout="total, prev, pager, next"
       :pager-count="5"
       @current-change="load"
     />
+    <!-- AI 回复详情 -->
     <ElDrawer
-      v-model="drawer"
+      v-model="detail.visible"
       title="AI 回复详情"
       size="min(860px, 96vw)"
       append-to-body
@@ -111,25 +131,30 @@
       @close="cancel"
     >
       <div
-        v-if="selected"
-        v-loading="loading"
+        v-if="detail.row"
+        v-loading="detail.loading"
         class="detail"
       >
-        <h3>{{ selected.question }}</h3>
+        <h3>{{ detail.row.question }}</h3>
         <p>
-          {{ selected.platform }} · 第 {{ selected.sample }} 轮 · 回复 ID
-          {{ selected.id }}
+          <AiPlatform
+            :name="detail.row.platform"
+            show-name
+          />
+          · 第 {{ detail.row.sample }} 轮 · 回复 ID
+          {{ detail.row.id }}
         </p>
         <ElButton
-          v-if="failed"
-          @click="open(selected)"
+          v-if="detail.failed"
+          @click="open(detail.row)"
         >
           明细加载失败，点击重试
         </ElButton>
-        <template v-if="record">
+        <template v-if="detail.record">
           <ElAlert
             v-if="
-              record.mentioned === '否' && record.answer?.includes(record.brand)
+              detail.record.mentioned === '否' &&
+              detail.record.answer?.includes(detail.record.brand)
             "
             title="原文含品牌名，但原表标记为未提及，请结合原文复核。"
             type="warning"
@@ -141,12 +166,12 @@
               :key="key"
             >
               <dt>{{ label }}</dt>
-              <dd>{{ display(record[key]) }}</dd>
+              <dd>{{ display(detail.record[key]) }}</dd>
             </template>
           </dl>
           <a
-            v-if="record.share"
-            :href="record.share"
+            v-if="detail.record.share"
+            :href="detail.record.share"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -158,7 +183,7 @@
             :open="key === 'answer'"
           >
             <summary>{{ label }}</summary>
-            <div class="text">{{ display(record[key]) }}</div>
+            <div class="text">{{ display(detail.record[key]) }}</div>
           </details>
         </template>
       </div>
@@ -167,7 +192,8 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from "vue";
+import AiPlatform from "../../components/AiPlatform.vue";
+import { onBeforeUnmount, reactive, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Back, ChatLineSquare } from "@element-plus/icons-vue";
 import {
@@ -176,7 +202,6 @@ import {
   ElDrawer,
   ElIcon,
   ElInput,
-  ElLoading,
   ElOption,
   ElPagination,
   ElSelect,
@@ -188,7 +213,6 @@ import ErrorBar from "../../components/ErrorBar.vue";
 
 const route = useRoute();
 const router = useRouter();
-const brand = ref("");
 const returnToReport = () => {
   router.push({
     name: "visibilityReport",
@@ -196,60 +220,70 @@ const returnToReport = () => {
   });
 };
 
-const vLoading = ElLoading.directive;
-const page = ref(1);
-const query = ref("");
-const values = ref({});
-const drawer = ref(false);
-const selected = ref(null);
-const result = ref(null);
-const pending = ref(false);
-const error = ref("");
+// AI 回复
+const list = reactive({
+  brand: "",
+  page: 1,
+  pageSize: 10,
+  keyword: "",
+  filters: {},
+  result: null,
+  loading: false,
+  error: "",
+});
 let requestId = 0;
 
 const load = async () => {
   const id = ++requestId;
-  pending.value = true;
-  error.value = "";
+  list.loading = true;
+  list.error = "";
   try {
     const response = await getReportReplies(route.params.reportId, {
-      page: page.value,
-      page_size: 10,
-      keyword: query.value,
-      ...values.value,
+      page: list.page,
+      page_size: list.pageSize,
+      keyword: list.keyword,
+      ...list.filters,
     });
     if (id !== requestId) return;
-    if (response?.code !== 200 || !response.data) {
+    if (
+      response?.code !== 200 ||
+      !Array.isArray(response.data?.lists) ||
+      !response.data.page_info
+    ) {
       throw new Error(response?.message || "未获取到回复列表数据。");
     }
-    result.value = response.data;
-    brand.value = response.data.lists[0]?.brand || brand.value;
+    list.result = response.data;
+    list.brand = response.data.lists[0]?.brand || list.brand;
   } catch (reason) {
     if (id !== requestId) return;
-    result.value = null;
-    error.value = reason?.message || "回复列表加载失败，请重试。";
+    list.result = null;
+    list.error = reason?.message || "回复列表加载失败，请重试。";
   } finally {
-    if (id === requestId) pending.value = false;
+    if (id === requestId) list.loading = false;
   }
 };
 
-onBeforeUnmount(() => {
-  requestId++;
+// AI 回复详情
+const detail = reactive({
+  visible: false,
+  row: null,
+  record: null,
+  loading: false,
+  failed: false,
 });
-
-const record = ref(null);
-const loading = ref(false);
-const failed = ref(false);
 let replyId = 0;
 
 const cancel = () => {
   replyId++;
-  record.value = null;
-  loading.value = false;
-  failed.value = false;
+  detail.record = null;
+  detail.loading = false;
+  detail.failed = false;
 };
 
-onBeforeUnmount(cancel);
+onBeforeUnmount(() => {
+  requestId++;
+  cancel();
+});
 
 const columns = [
   ["mentioned", "是否提及"],
@@ -304,13 +338,13 @@ const display = (value) => (value === "" || value == null ? "—" : value);
 
 // 清空筛选条件
 const clearFilters = () => {
-  query.value = "";
-  values.value = {};
+  list.keyword = "";
+  list.filters = {};
 };
 
 // 回到第一页查询
 const search = () => {
-  page.value = 1;
+  list.page = 1;
   load();
 };
 
@@ -322,21 +356,21 @@ const reset = () => {
 
 const open = async (row) => {
   cancel();
-  selected.value = row;
-  drawer.value = true;
+  detail.row = row;
+  detail.visible = true;
   const id = replyId;
-  loading.value = true;
+  detail.loading = true;
   try {
     const response = await getReportReply(route.params.reportId, row.id);
     if (id !== replyId) return;
     if (response?.code !== 200 || !response.data) {
       throw new Error(response?.message || "未找到回复明细。");
     }
-    record.value = response.data;
+    detail.record = response.data;
   } catch {
-    if (id === replyId) failed.value = true;
+    if (id === replyId) detail.failed = true;
   } finally {
-    if (id === replyId) loading.value = false;
+    if (id === replyId) detail.loading = false;
   }
 };
 
@@ -344,12 +378,12 @@ watch(
   () => route.fullPath,
   () => {
     cancel();
-    drawer.value = false;
-    result.value = null;
-    brand.value = "";
+    detail.visible = false;
+    list.result = null;
+    list.brand = "";
     const { keyword, platform } = route.query;
-    query.value = typeof keyword === "string" ? keyword : "";
-    values.value = typeof platform === "string" ? { platform } : {};
+    list.keyword = typeof keyword === "string" ? keyword : "";
+    list.filters = typeof platform === "string" ? { platform } : {};
     search();
   },
   { immediate: true },

@@ -57,7 +57,7 @@ nav {
   background: linear-gradient(135deg, #4b8dff, #2563eb);
   box-shadow: 0 4px 12px rgb(37 99 235 / 28%);
   color: #fff;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -93,7 +93,7 @@ nav .el-button {
 
 .module-title {
   margin: 4px 0 -4px;
-  font-size: 22px;
+  font-size: 20px;
   scroll-margin-top: 12px;
 }
 
@@ -106,12 +106,16 @@ section > h2,
   padding-bottom: 14px;
   border-bottom: 1px solid #eaf0f8;
   color: #162f51;
-  font-size: 18px;
 }
 
 .section-heading {
+  font-size: 18px;
   flex-wrap: wrap;
   justify-content: space-between;
+}
+
+section > h2 {
+  font-size: 20px;
 }
 
 .section-heading h3 {
@@ -136,19 +140,6 @@ section > h2 .el-icon,
 
 .section-heading h3 .tip-icon:hover {
   color: #3275ee;
-}
-
-.section-tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  margin-left: auto;
-  gap: 10px;
-}
-
-.section-tools .el-input,
-.section-tools .el-select {
-  width: 175px;
 }
 
 p,
@@ -180,7 +171,7 @@ dt {
   white-space: nowrap;
   padding: 1px 9px;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
 }

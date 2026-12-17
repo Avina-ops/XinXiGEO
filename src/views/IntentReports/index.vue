@@ -10,21 +10,22 @@
         发起新洞察
       </ElButton>
     </div>
+    <!-- 洞察报告列表 -->
     <div class="intent-tasks">
       <ElInput
-        v-model="keyword"
+        v-model="list.keyword"
         placeholder="搜索产品或品牌"
         :prefix-icon="Search"
         clearable
       />
       <ErrorBar
-        v-if="error"
-        :message="error"
+        v-if="list.error"
+        :message="list.error"
         @retry="load"
       />
       <ElTable
         v-else
-        v-loading="loading"
+        v-loading="list.loading"
         :data="filteredTasks"
         row-key="id"
         empty-text="暂无匹配的洞察报告"
@@ -76,40 +77,35 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive } from "vue";
 import { useRouter } from "vue-router";
-import {
-  ElButton,
-  ElInput,
-  ElLoading,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-} from "element-plus";
+import { ElButton, ElInput, ElTable, ElTableColumn, ElTag } from "element-plus";
 import { Plus, Search } from "@element-plus/icons-vue";
 import { formatDateTime } from "../../utils/dateFormat.js";
 import ErrorBar from "../../components/ErrorBar.vue";
 import { getIntentReports } from "../../apis/reports.js";
 
-const vLoading = ElLoading.directive;
-const data = ref(null);
-const loading = ref(false);
-const error = ref("");
+const list = reactive({
+  keyword: "",
+  rows: [],
+  loading: false,
+  error: "",
+});
 
 const load = async () => {
-  if (loading.value) return;
-  loading.value = true;
-  error.value = "";
+  if (list.loading) return;
+  list.loading = true;
+  list.error = "";
   try {
     const response = await getIntentReports();
     if (response?.code !== 200 || !Array.isArray(response.data?.lists)) {
       throw new Error(response?.message || "洞察报告列表加载失败。");
     }
-    data.value = response.data;
+    list.rows = response.data.lists;
   } catch (reason) {
-    error.value = reason?.message || "洞察报告列表加载失败，请重试。";
+    list.error = reason?.message || "洞察报告列表加载失败，请重试。";
   } finally {
-    loading.value = false;
+    list.loading = false;
   }
 };
 
@@ -121,10 +117,9 @@ const openReport = (reportId) => {
   });
 };
 
-const keyword = ref("");
 const filteredTasks = computed(() => {
-  const term = keyword.value.trim().toLowerCase();
-  return (data.value?.lists || []).filter((task) =>
+  const term = list.keyword.trim().toLowerCase();
+  return list.rows.filter((task) =>
     task.profile.brandName.toLowerCase().includes(term),
   );
 });

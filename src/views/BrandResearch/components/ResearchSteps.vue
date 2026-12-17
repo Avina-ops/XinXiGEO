@@ -24,7 +24,10 @@
 import { ElStep, ElSteps } from "element-plus";
 
 defineProps({
-  active: { type: Number, default: 0 },
+  active: {
+    type: Number,
+    default: 0,
+  },
   compact: Boolean,
   insight: Boolean,
 });

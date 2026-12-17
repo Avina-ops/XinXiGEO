@@ -1,7 +1,6 @@
-import request from "../utils/request.js";
 import {
-  articleDetail,
   articleList,
+  articleDetail,
   articleCitations,
   reviewContent,
   updateContent,
@@ -9,9 +8,14 @@ import {
   deliverContent,
   saveDeliveryUrl,
 } from "../mocks/content.js";
+// import request from "../utils/request.js";
 
 export const getArticleList = (params = {}) => {
-  // return request({ url: `/article-tasks`, method: "get", params });
+  // return request({
+  //   url: `/article-tasks`,
+  //   method: "get",
+  //   params,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: articleList(params),
@@ -24,7 +28,10 @@ export const getArticleList = (params = {}) => {
  * @returns {Promise<Object>} 接口响应，data 为带渠道与投放阶段的文章。
  */
 export const getArticleDetail = (params = {}) => {
-  // return request({ url: `/article-tasks/${params.article_id}`, method: "get", params });
+  // return request({
+  //   url: `/article-tasks/${encodeURIComponent(params.article_id)}`,
+  //   method: "get",
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: articleDetail(params),
@@ -32,31 +39,32 @@ export const getArticleDetail = (params = {}) => {
 };
 
 export const getArticleCitationStats = (params = {}) => {
-  // return request({ url: `/article-tasks/${params.article_id}/citations`, method: "get", params });
+  // return request({
+  //   url: `/article-tasks/${encodeURIComponent(params.article_id)}/citations`,
+  //   method: "get",
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: articleCitations(params),
   }));
 };
 
-export const reviewArticle = (data = {}) => {
-  // return request({ url: `/article-tasks/${data.article_id}`, method: "put", data });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: reviewContent(data),
-  }));
-};
-
 /**
- * 保存文章标题与正文，保存后回到待审核状态。
- * @param {Object} data 请求参数，包含 article_id、title、body。
+ * 提交审核意见，或更新标题和正文并回到待审核状态。
+ * @param {Object} data 请求参数，包含 article_id 和审核字段或正文。
  * @returns {Promise<Object>} 接口响应，data 为更新后的文章字段。
  */
 export const updateArticle = (data = {}) => {
-  // return request({ url: `/article-tasks/${data.article_id}`, method: "put", data });
+  // return request({
+  //   url: `/article-tasks/${encodeURIComponent(data.article_id)}`,
+  //   method: "put",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
-    data: updateContent(data),
+    data: Object.hasOwn(data, "decision")
+      ? reviewContent(data)
+      : updateContent(data),
   }));
 };
 
@@ -66,7 +74,11 @@ export const updateArticle = (data = {}) => {
  * @returns {Promise<Object>} 接口响应，data.groups 为渠道分组列表。
  */
 export const getDeliveryChannels = (params = {}) => {
-  // return request({ url: `/media/channels`, method: "get", params });
+  // return request({
+  //   url: `/media/channels`,
+  //   method: "get",
+  //   params,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: { groups: CHANNEL_GROUPS },
@@ -79,7 +91,11 @@ export const getDeliveryChannels = (params = {}) => {
  * @returns {Promise<Object>} 接口响应，data 为更新后的文章。
  */
 export const publishArticle = (data = {}) => {
-  // return request({ url: `/article-tasks/${data.article_id}/deliveries`, method: "post", data });
+  // return request({
+  //   url: `/article-tasks/${encodeURIComponent(data.article_id)}/deliveries`,
+  //   method: "post",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: deliverContent(data),
@@ -92,7 +108,11 @@ export const publishArticle = (data = {}) => {
  * @returns {Promise<Object>} 接口响应，data 为更新后的文章。
  */
 export const updateDeliveryUrl = (data = {}) => {
-  // return request({ url: `/article-tasks/${data.article_id}/deliveries/${data.channel_code}`, method: "patch", data });
+  // return request({
+  //   url: `/article-tasks/${encodeURIComponent(data.article_id)}/deliveries/${encodeURIComponent(data.channel_code)}`,
+  //   method: "patch",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: saveDeliveryUrl(data),

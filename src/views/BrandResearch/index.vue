@@ -183,8 +183,8 @@
                   />
                   <div class="basic-list">
                     <div
-                      v-for="(row, index) in basicRows(turn.basic.summary)"
-                      :key="index"
+                      v-for="row in basicRows(turn.basic.summary)"
+                      :key="row.number"
                       class="basic-row"
                     >
                       <span class="basic-num">{{ row.number }}</span>
@@ -232,9 +232,9 @@
           <!-- 监控配置弹窗 -->
           <MonitorConfigDialog
             v-if="turn.plan && !turn.project"
-            v-model="configVisible"
+            v-model="monitorConfig.visible"
             :platforms="turn.plan.platforms"
-            :question-count="pendingQuestions.length"
+            :question-count="monitorConfig.questions.length"
             :query-date="turn.profile.queryDate"
             @confirm="startMonitoring(turn, $event)"
           />
@@ -377,15 +377,18 @@ const state = reactive({
 const { draftProduct, turns, loading } = toRefs(state);
 const activeTurn = computed(() => turns.value[0]); // 当前会话
 
-const configVisible = ref(false);
-const pendingQuestions = ref([]);
+// 配置平台与采样
+const monitorConfig = reactive({
+  visible: false,
+  questions: [],
+});
 
 // 打开监测配置弹窗
 const openMonitorConfig = (turn, questions) => {
   if (turn.project || loading.value) return;
   turn.retry = null;
-  pendingQuestions.value = questions;
-  configVisible.value = true;
+  monitorConfig.questions = questions;
+  monitorConfig.visible = true;
 };
 
 // 诊断进度
@@ -398,7 +401,7 @@ const currentStep = computed(() => {
     return turn.basic ? 1 : 0;
   }
   if (turn.project) return 3;
-  if (configVisible.value || turn.starting) return 2;
+  if (monitorConfig.visible || turn.starting) return 2;
   return turn.plan ? 1 : 0;
 });
 let disposed = false;
@@ -440,8 +443,8 @@ const restoreDraft = () => {
 const restartResearch = () => {
   if (loading.value) return;
   clearResearchDraft(scope);
-  configVisible.value = false;
-  pendingQuestions.value = [];
+  monitorConfig.visible = false;
+  monitorConfig.questions = [];
   turns.value = [];
   draftProduct.value = "";
 };
@@ -519,11 +522,14 @@ const exchange = (turn, text, pending, request, apply) => {
       turn.retry = () => exchange(turn, "", pending, request, apply);
     })
     .finally(() => {
+      if (disposed) return;
       loading.value = false;
       turn.pending = "";
       turn.starting = false;
       nextTick(() => {
+        if (disposed || turn.id !== activeTurn.value?.id) return;
         const latest = turn.messages.at(-1);
+        if (!latest) return;
         const card = chatLog.value?.querySelector(
           `[data-message="${latest.id}"]`,
         );
@@ -633,7 +639,9 @@ const requestQuestions = (turn, productName) => {
     "正在分析用户需求，生成诊断问句…",
     async () => {
       const response = await getBrandDiagnosisInfo({ productName });
-      if (response?.code !== 200 || !response.data) return response;
+      if (disposed || response?.code !== 200 || !response.data) {
+        return response;
+      }
       turn.basic = { productName };
       turn.profile = response.data;
       return getDiagnosisQuestions({
@@ -671,7 +679,11 @@ const updateGroups = (turn, groups) => {
 const startMonitoring = (turn, config) => {
   if (turn.project || loading.value) return;
   const roundId = crypto.randomUUID();
-  turn.profile.queryDate = config.startDate;
+  const questions = monitorConfig.questions;
+  const profile = {
+    ...turn.profile,
+    queryDate: config.startDate,
+  };
   const text = "确认平台和采样配置，执行诊断";
   exchange(
     turn,
@@ -693,17 +705,18 @@ const startMonitoring = (turn, config) => {
       };
       return startBrandDiagnosis({
         ...data,
-        questions: pendingQuestions.value,
+        questions,
         platforms: config.platforms,
         sampleCount: config.sampleCount,
         scheduleType: config.scheduleType,
         productName: turn.basic.productName,
-        profile: turn.profile,
+        profile,
       });
     },
     (project) => {
       turn.project = project;
-      const count = pendingQuestions.value.length;
+      turn.profile = profile;
+      const count = questions.length;
       const platforms = config.platforms.join("、");
       turn.messages.push(
         message(

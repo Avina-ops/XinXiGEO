@@ -1,40 +1,33 @@
 // 评分卡维度的展示顺序、配色与派生计算，页面与导出工具共用。
 
 /** 评分构成从左到右的顺序：曝光 → 情感 → 质量。 */
-export const scoreBlockOrder = ["exposure", "sentiment", "quality"];
+const scoreBlockOrder = ["exposure", "sentiment", "quality"];
 
-/** 各维度的分数色、图标底色与图标色，quality 需额外展示短板提示。 */
+/** 各维度的分数色、图标底色与图标色：曝光蓝、情感橙、质量红。 */
 export const dimensionTheme = {
   exposure: {
     score: "#2e63e0",
-    badgeBg: "#eaf1ff",
-    badgeColor: "#4f7ff5",
   },
   sentiment: {
     score: "#e8703a",
-    badgeBg: "#fff2e8",
-    badgeColor: "#e8703a",
   },
   quality: {
-    score: "#e34f4f",
-    badgeBg: "#ffeded",
-    badgeColor: "#e34f4f",
+    score: "#e5484d",
     shortfall: true,
   },
 };
 
-/** 指标配色：曝光蓝、情感按正负向、质量按准确性。 */
-export const metricTone = (key, label) => {
-  const tones = {
-    exposure: "#2e63e0",
-    sentiment: label.includes("正向")
-      ? "#2eb872"
-      : label.includes("负向")
-        ? "#e34f4f"
-        : "#9aa4b2",
-    quality: label.includes("准确") ? "#e34f4f" : "#2e63e0",
-  };
-  return tones[key] || "#2e63e0";
+/** 指标配色：进度条统一沿用所属维度的主题色。 */
+export const metricTone = (key) =>
+  dimensionTheme[key]?.score || dimensionTheme.exposure.score;
+
+/** 情感三率展示配色：正向绿、中性灰蓝、负向红，页面与导出工具共用。 */
+export const sentimentTones = ["#12a05c", "#7185a8", "#e1251b"];
+
+/** 指标值统一保留一位小数，无效值按 0.0 展示。 */
+export const metricValue = (value) => {
+  const num = parseFloat(value);
+  return Number.isFinite(num) ? num.toFixed(1) : "0.0";
 };
 
 /** 把指标值收敛为 0-100 的进度百分比。 */

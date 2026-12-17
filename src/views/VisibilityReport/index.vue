@@ -1,24 +1,15 @@
 <template>
-  <p
-    v-if="loading"
-    role="status"
-  >
-    正在加载报告…
-  </p>
-  <ErrorBar
-    v-else-if="error"
-    :message="error"
-    @retry="load"
-  />
   <article
-    v-else-if="report"
     :key="route.params.reportId"
     ref="root"
     class="report"
   >
     <header>
       <div>
-        <h1>AI 可见性诊断报告 —— {{ report.brand }}</h1>
+        <h1>
+          AI 可见性诊断报告
+          <span v-if="report">—— {{ report.brand }}</span>
+        </h1>
       </div>
       <ElButton
         :icon="Back"
@@ -28,11 +19,15 @@
       </ElButton>
     </header>
 
+    <!-- 报告导览 -->
     <nav
       ref="reportNav"
       aria-label="报告导览"
     >
-      <span class="nav-date">
+      <span
+        v-if="report"
+        class="nav-date"
+      >
         <ElIcon class="nav-date__icon">
           <Calendar />
         </ElIcon>
@@ -63,113 +58,126 @@
         type="primary"
         :icon="Download"
         :loading="exporting"
+        :disabled="!complete"
         @click="exportReport"
       >
         导出 HTML
       </ElButton>
     </nav>
 
+    <!-- 研究范围：独立于整体表现总览模块 -->
+    <div
+      v-if="report"
+      class="scope"
+    >
+      <span class="scope__label">
+        <ElIcon><InfoFilled /></ElIcon>
+        研究范围
+      </span>
+      <span class="scope__platforms">
+        <AiPlatform
+          v-for="name in report.platforms"
+          :key="name"
+          :name="name"
+          show-name
+        />
+      </span>
+      <span>{{ report.questionCount }} 条提问词</span>
+      <span>每题每平台采样 {{ report.sampleCount }} 轮</span>
+      <ElButton
+        class="scope__replies"
+        type="primary"
+        @click="showReplies()"
+      >
+        查看 {{ report.responseCount }} 条回复 →
+      </ElButton>
+    </div>
+
     <!-- 整体表现总览 -->
     <section>
       <h2>
         <ElIcon><DataAnalysis /></ElIcon> 整体表现总览
         <ElTooltip
-          :content="sectionTips.overview"
+          content="综合总分反映品牌在所选 AI 平台上的整体表现。"
           placement="top"
           width="280"
         >
           <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
         </ElTooltip>
       </h2>
-      <div class="scope">
-        <span>研究范围 · {{ report.platforms.length }} 个 AI 平台</span>
-        <span>{{ report.platforms.join("、") }}</span>
-        <span>{{ report.questionCount }} 条提问词</span>
-        <span>每题每平台采样 {{ report.sampleCount }} 轮</span>
-        <ElButton
-          link
-          type="primary"
-          @click="showReplies()"
-        >
-          查看 {{ report.responseCount }} 条回复 →
-        </ElButton>
-      </div>
-      <h3>评分构成与驱动指标</h3>
-      <div class="scores">
-        <div class="total">
-          <div class="total__head">
-            <span>综合总分</span>
-            <strong>{{ report.score }} <small>/ 100</small></strong>
-          </div>
-        </div>
-        <div
-          v-for="block in scoreBlocks"
-          :key="block.key"
-          class="dimension-card"
-        >
-          <div class="dimension-card__head">
-            <span class="dimension-card__label">
-              {{ block.scoreLabel }}
-              <ElTooltip
-                :content="sectionTips[block.key]"
-                placement="top"
-                width="280"
-              >
-                <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
-              </ElTooltip>
-            </span>
-            <span
-              class="dimension-card__badge"
-              :style="{
-                background: dimensionTheme[block.key].badgeBg,
-                color: dimensionTheme[block.key].badgeColor,
-              }"
-            >
-              <ElIcon><component :is="icons[block.key]" /></ElIcon>
-            </span>
+      <ModuleContent
+        :state="modules.overview"
+        @retry="loadModule('overview')"
+      >
+        <!-- 评分构成与驱动指标 -->
+        <h3>评分构成与驱动指标</h3>
+        <div class="scores">
+          <div class="total">
+            <div class="score-head">
+              <span class="score-title">综合总分</span>
+              <strong>{{ report.score }} <small>/ 100</small></strong>
+            </div>
           </div>
           <div
-            class="dimension-card__score"
-            :style="{ color: dimensionTheme[block.key].score }"
+            v-for="block in scoreBlocks"
+            :key="block.key"
+            class="dimension-card"
           >
-            {{ block.score }} <small>/ 100</small>
-          </div>
-          <div
-            v-for="(label, i) in block.labels"
-            :key="label"
-            class="dim-metric"
-          >
-            <div class="dim-metric__row">
-              <span>
-                {{ label }}
-                <em>{{ block.rules[i] }}</em>
+            <div class="score-head">
+              <span class="score-title">
+                {{ block.scoreLabel }}
+                <ElTooltip
+                  :content="sectionTips[block.key]"
+                  placement="top"
+                  width="280"
+                >
+                  <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
+                </ElTooltip>
               </span>
-              <b :style="{ color: metricTone(block.key, label) }">
-                {{ block.metrics[i] }}
-              </b>
+              <div
+                class="dimension-card__score"
+                :style="{ color: dimensionTheme[block.key].score }"
+              >
+                {{ block.score }} <small>/ 100</small>
+              </div>
             </div>
-            <div class="dim-metric__bar">
-              <span
-                :style="{
-                  width: metricPercent(block.metrics[i]) + '%',
-                  background: metricTone(block.key, label),
-                }"
-              ></span>
+            <div
+              v-for="(label, i) in block.labels"
+              :key="label"
+              class="dim-metric"
+            >
+              <div class="dim-metric__row">
+                <span>
+                  {{ label }}
+                  <em>{{ block.rules[i] }}</em>
+                </span>
+                <b :style="{ color: metricTone(block.key) }">
+                  {{ block.metrics[i] }}
+                </b>
+              </div>
+              <div class="dim-metric__bar">
+                <span
+                  :style="{
+                    width: metricPercent(block.metrics[i]) + '%',
+                    background: metricTone(block.key),
+                  }"
+                />
+              </div>
             </div>
-          </div>
-          <div
-            v-if="dimensionTheme[block.key].shortfall"
-            class="dimension-card__shortfall"
-          >
-            {{ shortfallOf(block) }}
+            <div
+              v-if="dimensionTheme[block.key].shortfall"
+              class="dimension-card__shortfall"
+            >
+              {{ shortfallOf(block) }}
+            </div>
           </div>
         </div>
-      </div>
-      <ScoreTrend
-        v-if="report.trend"
-        :trend="report.trend"
-        data-chart="overview"
-      />
+        <ScoreTrend
+          v-if="report.trend"
+          :trend="report.trend"
+          data-chart="overview"
+        />
+      </ModuleContent>
     </section>
 
     <!-- 内容质量 / 品牌曝光分析 / 品牌情感分析 -->
@@ -192,121 +200,182 @@
           class="weight-summary"
           >{{ block.weightSummary }}</span
         >
-      </h2>
-      <div
-        v-if="block.key === 'quality'"
-        class="quality-metrics"
-      >
-        <div class="quality-card quality-card--total">
-          <div class="quality-card__head">
-            <span>{{ block.scoreLabel }}</span>
-            <em
-              v-if="block.riskTag"
-              class="risk-tag"
-              >{{ block.riskTag }}</em
-            >
-          </div>
-          <div class="quality-card__score">
-            <b>{{ block.score }}</b> <small>/ 100</small>
-          </div>
-          <p
-            v-if="block.riskHint"
-            class="risk-hint"
-          >
-            <ElIcon><WarningFilled /></ElIcon>{{ block.riskHint }}
-          </p>
-        </div>
-        <div
-          v-for="(label, i) in block.labels"
-          :key="label"
-          class="quality-card"
+        <span
+          v-if="block.key === 'sentiment' && !block.weightSummary"
+          class="section-score"
         >
-          <div class="quality-card__head">
-            <span>{{ label }}</span>
-            <small>{{ block.rules[i] }}</small>
-          </div>
-          <div class="quality-card__score">
-            <b :class="i === 0 ? 'score--red' : 'score--blue'">{{
-              block.metrics[i]
-            }}</b>
-            <small>/ 100</small>
-          </div>
-          <ElProgress
-            :percentage="parseFloat(block.metrics[i])"
-            :show-text="false"
-            :color="i === 0 ? '#e5484d' : '#2f6bff'"
-            :stroke-width="8"
-          />
-          <p
-            v-if="block.metricHints?.[i]"
-            class="quality-card__hint"
-          >
-            {{ block.metricHints[i] }}
-          </p>
-        </div>
-      </div>
-      <div
-        v-else
-        class="metrics"
-      >
-        <div class="dimension-score">
           {{ block.scoreLabel }}
-          <div>
-            <b>{{ block.score }}</b> / 100
+          <b>{{ block.score }}</b
+          ><small>/ 100</small>
+        </span>
+      </h2>
+      <ModuleContent
+        :state="modules[block.key]"
+        @retry="loadModule(block.key)"
+      >
+        <div
+          v-if="block.key === 'quality'"
+          class="quality-metrics"
+        >
+          <div class="quality-card quality-card--total">
+            <div class="score-head">
+              <span class="score-title">{{ block.scoreLabel }}</span>
+              <em
+                v-if="block.riskTag"
+                class="risk-tag"
+                >{{ block.riskTag }}</em
+              >
+              <div class="quality-card__score">
+                <b>{{ block.score }}</b> <small>/ 100</small>
+              </div>
+            </div>
+          </div>
+          <div
+            v-for="(label, i) in block.labels"
+            :key="label"
+            class="quality-card"
+          >
+            <div class="score-head">
+              <span class="score-title">{{ label }}</span>
+              <small>{{ block.rules[i] }}</small>
+              <div class="quality-card__score">
+                <b :class="i === 0 ? 'score--red' : 'score--blue'">{{
+                  block.metrics[i]
+                }}</b>
+                <small>/ 100</small>
+              </div>
+            </div>
+            <ElProgress
+              :percentage="parseFloat(block.metrics[i])"
+              :show-text="false"
+              :color="i === 0 ? '#e5484d' : '#2f6bff'"
+              :stroke-width="8"
+            />
+          </div>
+        </div>
+        <!-- 品牌情感分析：正向率、中性率、负向率独立卡片 -->
+        <div
+          v-else-if="block.key === 'sentiment'"
+          class="sentiment-metrics"
+        >
+          <div
+            v-for="(label, i) in block.labels"
+            :key="label"
+            class="sentiment-card"
+          >
+            <div class="score-head">
+              <span class="score-title">{{ label }}</span>
+              <small>{{ block.rules[i] }}</small>
+              <div
+                class="sentiment-card__value"
+                :style="{ color: sentimentTones[i] }"
+              >
+                <b>{{ metricValue(block.metrics[i]) }}</b>
+                <span>%</span>
+              </div>
+            </div>
+            <div class="sentiment-card__bar">
+              <span
+                :style="{
+                  width: metricPercent(block.metrics[i]) + '%',
+                  background: sentimentTones[i],
+                }"
+              />
+            </div>
           </div>
         </div>
         <div
-          v-for="(label, i) in block.labels"
-          :key="label"
+          v-else
+          class="metrics"
         >
-          <div class="metric">
-            {{ label }}
-            <b>{{ block.metrics[i] }}</b>
+          <div class="dimension-score score-head">
+            <span class="score-title">{{ block.scoreLabel }}</span>
+            <div>
+              <b>{{ block.score }}</b> / 100
+            </div>
           </div>
-          <small>{{ block.rules[i] }}</small>
-          <ElProgress
-            :percentage="parseFloat(block.metrics[i])"
-            :show-text="false"
-            :color="block.key === 'sentiment' ? colors[i] : '#4275f5'"
-          />
-        </div>
-      </div>
-      <template v-if="block.ranks.length">
-        <h3>
-          {{ block.key === "exposure" ? "品牌曝光分榜单" : "品牌情感对比" }}
-        </h3>
-        <RankTable
-          :labels="block.rankLabels"
-          :target="report.brand"
-          :rows="block.ranks"
-        />
-      </template>
-      <ScoreTrend
-        v-if="block.trend"
-        :trend="block.trend"
-        :data-chart="block.key"
-      />
-      <h3>{{ block.heading }}</h3>
-      <div class="low-list">
-        <button
-          v-for="item in block.lows"
-          :key="item.platform + item.num"
-          @click="showReplies(item)"
-        >
-          <span
-            >Q{{ String(item.num).padStart(3, "0") }}　{{ item.platform }}</span
+          <div
+            v-for="(label, i) in block.labels"
+            :key="label"
+            :class="block.key === 'exposure' ? 'exposure-metric' : undefined"
           >
-          <b>{{ item.points }} 分</b>
-          <span class="question">{{ item.text }}</span>
-          <span class="link">查看回复 →</span>
-        </button>
-      </div>
-      <p
-        v-if="block.advice?.trim()"
-        class="advice"
-      >
-        <b>行动建议　</b>{{ block.advice }}
-      </p>
+            <template v-if="block.key === 'exposure'">
+              <div class="score-head">
+                <span class="score-title">{{ label }}</span>
+                <small>{{ block.rules[i] }}</small>
+                <div class="exposure-metric__value">
+                  <b>{{ parseFloat(block.metrics[i]) }}</b>
+                  <span>%</span>
+                </div>
+              </div>
+              <ElProgress
+                :percentage="parseFloat(block.metrics[i])"
+                :show-text="false"
+                color="#2f6bff"
+              />
+            </template>
+            <template v-else>
+              <div class="score-head">
+                <span class="score-title">{{ label }}</span>
+                <small>{{ block.rules[i] }}</small>
+                <b>{{ block.metrics[i] }}</b>
+              </div>
+              <ElProgress
+                :percentage="parseFloat(block.metrics[i])"
+                :show-text="false"
+                color="#4275f5"
+              />
+            </template>
+          </div>
+        </div>
+        <template v-if="block.ranks.length">
+          <h3>
+            {{ block.key === "exposure" ? "品牌曝光分榜单" : "品牌情感对比" }}
+          </h3>
+          <RankTable
+            :labels="block.rankLabels"
+            :target="report?.brand"
+            :rows="block.ranks"
+          />
+        </template>
+        <ScoreTrend
+          v-if="block.trend"
+          :trend="block.trend"
+          :data-chart="block.key"
+        />
+        <h3>{{ block.heading }}</h3>
+        <div
+          class="low-list"
+          :data-dimension="block.key"
+        >
+          <button
+            v-for="item in block.lows"
+            :key="item.platform + item.num"
+            @click="showReplies(item)"
+          >
+            <span class="question-line question-line--head">
+              <AiPlatform
+                :name="item.platform"
+                show-name
+              />
+              <span class="link">查看回复 →</span>
+            </span>
+            <span class="question-line question-line--body">
+              <span class="question-index">
+                Q{{ String(item.num).padStart(3, "0") }}
+              </span>
+              <span class="question">{{ item.text }}</span>
+              <b>{{ item.points }} 分</b>
+            </span>
+          </button>
+        </div>
+        <p
+          v-if="block.advice?.trim()"
+          class="advice"
+        >
+          <b>行动建议　</b>{{ block.advice }}
+        </p>
+      </ModuleContent>
     </section>
 
     <!-- 引用源分析 -->
@@ -314,43 +383,43 @@
       <h2>
         <ElIcon><Link /></ElIcon> 引用源分析
         <ElTooltip
-          :content="sectionTips.citation"
+          content="统计 AI 回答引用各站点的次数及其占比。"
           placement="top"
           width="280"
         >
           <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
         </ElTooltip>
       </h2>
-
-      <div v-if="citations.overview">
-        <h3>综合引用Top{{ citations.overview.rows.length }}</h3>
-      </div>
-      <RankTable
-        :labels="['引用站点', '域名', '次数', '占比']"
-        :rows="citations.overview?.rows ?? []"
-      />
-      <h3>各平台明细</h3>
-      <ElRadioGroup
-        v-if="selected"
-        class="platform-tabs"
-        :model-value="selected.platform"
-        @change="platform = $event"
+      <ModuleContent
+        :state="modules.citation"
+        @retry="loadModule('citation')"
       >
-        <ElRadioButton
-          v-for="source in citations.details"
-          :key="source.platform"
-          :value="source.platform"
-        >
-          {{ source.platform }}
-        </ElRadioButton>
-      </ElRadioGroup>
-      <p v-else>暂无平台明细</p>
-      <template v-if="selected?.summary">
+        <!-- 综合引用 -->
+        <div v-if="citations.overview">
+          <h3>综合引用Top{{ citations.overview.rows.length }}</h3>
+        </div>
         <RankTable
           :labels="['引用站点', '域名', '次数', '占比']"
-          :rows="selected.summary.rows"
+          :rows="citations.overview?.rows ?? []"
         />
-      </template>
+        <!-- 各平台明细 -->
+        <div class="platform-heading">
+          <h3>各平台明细</h3>
+          <AiPlatformTabs
+            v-if="selected"
+            :platforms="citations.details.map((source) => source.platform)"
+            :model-value="selected.platform"
+            @update:model-value="platform = $event"
+          />
+        </div>
+        <p v-if="!selected">暂无平台明细</p>
+        <template v-if="selected?.summary">
+          <RankTable
+            :labels="['引用站点', '域名', '次数', '占比']"
+            :rows="selected.summary.rows"
+          />
+        </template>
+      </ModuleContent>
     </section>
 
     <!-- 直接引用分析 -->
@@ -358,31 +427,55 @@
       <h2>
         <ElIcon><Connection /></ElIcon> 直接引用分析
         <ElTooltip
-          :content="directCitationDefinition"
+          :content="directTips.definition"
           placement="top"
           width="280"
         >
           <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
         </ElTooltip>
       </h2>
-      <p><b>引用缺口</b>　{{ citationGapNote }}</p>
-      <p v-if="!report.direct?.length">暂无直接引用数据</p>
-      <div
-        v-for="direct in report.direct"
-        :key="direct.platform"
+      <ModuleContent
+        :state="modules.direct"
+        @retry="loadModule('direct')"
       >
-        <h3>{{ direct.platform }}</h3>
-        <div class="scope">
-          <span>可识别 {{ direct.available }} 条回复</span>
-          <span>提及{{ report.brand }} {{ direct.mentions }} 条</span>
-          <span>含直接引用的回答 {{ direct.answers }} 条</span>
-          <b>直接引用 {{ direct.total }} 次</b>
+        <p v-if="!modules.direct.data.direct?.length">暂无直接引用数据</p>
+        <div
+          v-for="direct in modules.direct.data.direct"
+          :key="direct.platform"
+        >
+          <div class="direct-row">
+            <h3 class="direct-platform">
+              <AiPlatform
+                :name="direct.platform"
+                show-name
+              />
+            </h3>
+            <div class="direct-stats">
+              <div class="direct-stat">
+                <span>可识别回复</span>
+                <b>{{ direct.available }} <small>条</small></b>
+              </div>
+              <div class="direct-stat">
+                <span>提及{{ report?.brand || "品牌" }}</span>
+                <b>{{ direct.mentions }} <small>条</small></b>
+              </div>
+              <div class="direct-stat">
+                <span>含直接引用回答</span>
+                <b>{{ direct.answers }} <small>条</small></b>
+              </div>
+              <div class="direct-stat direct-stat--accent">
+                <span>直接引用</span>
+                <b>{{ direct.total }} <small>次</small></b>
+              </div>
+            </div>
+          </div>
+          <RankTable
+            :labels="['站点', '域名', '平台引用', '品牌引用', '引用差值']"
+            :rows="direct.rows"
+            :header-tips="directTips.headers"
+          />
         </div>
-        <RankTable
-          :labels="['站点', '域名', '平台引用', '品牌引用', '引用差值']"
-          :rows="direct.rows"
-        />
-      </div>
+      </ModuleContent>
     </section>
 
     <!-- 商品卡分析 -->
@@ -390,41 +483,40 @@
       <h2>
         <ElIcon><ShoppingBag /></ElIcon> 商品卡分析
         <ElTooltip
-          :content="sectionTips.card"
+          content="统计 AI 回答中展示商品卡的情况。"
           placement="top"
           width="280"
         >
           <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
         </ElTooltip>
       </h2>
-      <b v-if="report.cardStatus">{{ report.cardStatus }}</b>
-      <p v-if="report.cardNote">{{ report.cardNote }}</p>
+      <ModuleContent
+        :state="modules.card"
+        @retry="loadModule('card')"
+      >
+        <b v-if="modules.card.data.cardStatus">
+          {{ modules.card.data.cardStatus }}
+        </b>
+        <p v-if="modules.card.data.cardNote">
+          {{ modules.card.data.cardNote }}
+        </p>
+      </ModuleContent>
     </section>
   </article>
 </template>
 
 <script setup>
-import {
-  visibilityNavigation,
-  visibilitySections,
-} from "../../stores/modules/visibilityNavigation.js";
+import AiPlatformTabs from "../../components/AiPlatformTabs.vue";
+import AiPlatform from "../../components/AiPlatform.vue";
+import { visibilitySections } from "../../utils/visibilitySections.js";
+import { visibilityNavigation } from "../../stores/modules/visibilityNavigation.js";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  reactive,
-  ref,
-  toRefs,
-  watch,
-} from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import {
   ElButton,
   ElIcon,
   ElMessage,
   ElProgress,
-  ElRadioButton,
-  ElRadioGroup,
   ElTooltip,
 } from "element-plus";
 import {
@@ -435,11 +527,11 @@ import {
   DocumentChecked,
   Download,
   Histogram,
+  InfoFilled,
   Link,
   PieChart,
   QuestionFilled,
   ShoppingBag,
-  WarningFilled,
 } from "@element-plus/icons-vue";
 import {
   onBeforeRouteLeave,
@@ -447,20 +539,26 @@ import {
   useRoute,
   useRouter,
 } from "vue-router";
-import ErrorBar from "../../components/ErrorBar.vue";
-import { getVisibilityReport } from "../../apis/reports.js";
-import ScoreTrend from "./ScoreTrend.vue";
+import ModuleContent from "./ModuleContent.vue";
 import {
-  citationGapNote,
-  directCitationDefinition,
-  groupReportCitations,
-} from "../../utils/reportCitations.js";
+  getVisibilityOverview,
+  getVisibilityQuality,
+  getVisibilityExposure,
+  getVisibilitySentiment,
+  getVisibilitySources,
+  getVisibilityDirect,
+  getVisibilityCards,
+} from "../../apis/reports.js";
+import ScoreTrend from "./ScoreTrend.vue";
+import { groupReportCitations } from "../../utils/reportCitations.js";
 import RankTable from "./RankTable.vue";
 import { multiTags } from "../../stores/modules/tags.js";
 import {
   dimensionTheme,
   metricPercent,
   metricTone,
+  metricValue,
+  sentimentTones,
   shortfallOf,
   sortScoreBlocks,
 } from "../../utils/visibilityScore.js";
@@ -468,67 +566,93 @@ import {
 const route = useRoute();
 const router = useRouter();
 
-// 报告加载状态：报告数据、加载中与错误信息属于同一业务。
-const reportState = reactive({
-  report: null,
-  loading: false,
-  error: "",
-});
-const { report, loading, error } = toRefs(reportState);
+// 报告模块与接口
+const requests = {
+  overview: getVisibilityOverview,
+  quality: getVisibilityQuality,
+  exposure: getVisibilityExposure,
+  sentiment: getVisibilitySentiment,
+  citation: getVisibilitySources,
+  direct: getVisibilityDirect,
+  card: getVisibilityCards,
+};
+const moduleKeys = Object.keys(requests);
+const modules = reactive(
+  Object.fromEntries(
+    moduleKeys.map((key) => [
+      key,
+      {
+        data: null,
+        loading: false,
+        error: "",
+      },
+    ]),
+  ),
+);
+const exporting = ref(false);
+const complete = computed(() => moduleKeys.every((key) => modules[key].data));
 let requestId = 0;
+
+const loadModule = async (key, id = requestId) => {
+  const state = modules[key];
+  state.loading = true;
+  state.error = "";
+  state.data = null;
+  try {
+    const response = await requests[key](route.params.reportId);
+    if (id !== requestId) return;
+    if (response?.code !== 200 || !response.data) {
+      throw new Error(response?.message || "未获取到模块数据。");
+    }
+    state.data = response.data;
+  } catch (reason) {
+    if (id === requestId) {
+      state.error = reason?.message || "模块加载失败，请重试。";
+    }
+  } finally {
+    if (id === requestId) state.loading = false;
+  }
+};
+
+const restorePosition = async (id) => {
+  await nextTick();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const wrap = root.value?.closest(".el-scrollbar__wrap");
+  if (!wrap || id !== requestId) return;
+  // 加载期间用户已经开始阅读时，保留当前滚动位置。
+  if (wrap.scrollTop > 0) return;
+  const target = visibilityNavigation.target || route.hash;
+  visibilityNavigation.target = "";
+  const index = sectionIndex(target);
+  if (index >= 0) goToSection(index);
+  else wrap.scrollTop = currentTag()?.reportView?.scrollTop ?? 0;
+};
 
 const load = async () => {
   const id = ++requestId;
-  loading.value = true;
-  error.value = "";
-  try {
-    const response = await getVisibilityReport(route.params.reportId);
-    if (id !== requestId) return;
-    if (response?.code !== 200 || !response.data) {
-      throw new Error(response?.message || "未获取到报告数据。");
-    }
-    report.value = response.data;
-  } catch (reason) {
-    if (id !== requestId) return;
-    report.value = null;
-    error.value = reason?.message || "报告加载失败，请重试。";
-  } finally {
-    if (id === requestId) {
-      loading.value = false;
-      // 等待榜单表格完成首轮布局，避免靠近页尾的位置被截断。
-      await nextTick();
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const wrap = root.value?.closest(".el-scrollbar__wrap");
-      if (wrap && id === requestId) {
-        const index = sections.value.findIndex(
-          (item) => "#" + item.key === route.hash,
-        );
-        if (index >= 0) goToSection(index);
-        else wrap.scrollTop = currentTag()?.reportView?.scrollTop ?? 0;
-      }
-    }
-  }
+  await Promise.all(moduleKeys.map((key) => loadModule(key, id)));
+  if (id === requestId) await restorePosition(id);
 };
 
 onBeforeUnmount(() => {
   requestId++;
-  visibilityNavigation.value = null;
+  visibilityNavigation.target = "";
+  visibilityNavigation.activeIndex = 0;
+  visibilityNavigation.sections = visibilitySections();
 });
 
-const blocks = computed(() => report.value?.blocks || []);
-const scoreBlocks = computed(() => sortScoreBlocks(blocks.value));
-const citations = computed(() => groupReportCitations(report.value));
+const report = computed(() => modules.overview.data);
+
+const scoreBlocks = computed(() => sortScoreBlocks(report.value.dimensions));
+const citations = computed(() => groupReportCitations(modules.citation.data));
 const root = ref(null);
-const sections = computed(() => visibilitySections(report.value?.blocks));
+const sections = computed(() => visibilitySections(report.value?.dimensions));
+const sectionIndex = (path) =>
+  sections.value.findIndex((item) => "#" + item.key === path);
 const navigation = computed(() => sections.value.map((item) => item.name));
 const { reportNav, activeIndex, goToSection } = useReportNavigation(() =>
   Array.from(root.value?.querySelectorAll(":scope > section") ?? []),
 );
-visibilityNavigation.value = {
-  sections,
-  activeIndex,
-  goToSection,
-};
 
 const platform = ref("");
 const selected = computed(
@@ -536,20 +660,37 @@ const selected = computed(
     citations.value.details.find((item) => item.platform === platform.value) ||
     citations.value.details[0],
 );
-const colors = ["#1da789", "#8296ba", "#e97756"];
 const icons = {
   quality: DocumentChecked,
   exposure: Histogram,
   sentiment: PieChart,
 };
+// 模块数据来自独立接口，可能不带 key；统一用导览 section 的 key 驱动样式分支。
+const blocks = computed(() =>
+  sections.value
+    .filter((section) => icons[section.key])
+    .map((section) => ({
+      ...section,
+      ...(modules[section.key].data ?? {}),
+      key: section.key,
+    })),
+);
+// 直接引用分析
+const directTips = {
+  definition:
+    "品牌直接引用指 AI 在描述品牌或产品时，在句内直接标注来源站点的情况。",
+  headers: {
+    引用差值:
+      "“引用差值”即平台引用次数减去品牌引用次数，表示 AI 引用了该站点、但未用于描述本品牌的次数。缺口越大，越值得优先检查该站点是否需要补充品牌信息。",
+  },
+};
+
+// 内容质量、品牌曝光分析、品牌情感分析
 const sectionTips = {
-  overview: "综合总分反映品牌在所选 AI 平台上的整体表现。",
   quality: "评估 AI 回答中品牌信息的准确性和时效性。",
   exposure:
     "提及率表示提到品牌的回答占比。Top1 率和 Top3 率分别表示品牌排在首位和前三位的回答占比，不等同于主动推荐率。",
   sentiment: "展示 AI 提及品牌时，正向、中性和负向评价各自的占比。",
-  citation: "统计 AI 回答引用各站点的次数及其占比。",
-  card: "统计 AI 回答中展示商品卡的情况。",
 };
 const showReplies = (item) => {
   router.push({
@@ -579,20 +720,42 @@ const saveReportView = () => {
 onBeforeRouteLeave(saveReportView);
 onBeforeRouteUpdate(saveReportView);
 
-const exporting = ref(false);
 const exportReport = async () => {
-  if (exporting.value || !report.value) return;
+  if (exporting.value || !complete.value) return;
+  const id = requestId;
   exporting.value = true;
   try {
     const { downloadVisibilityReport } =
       await import("../../utils/downloadVisibilityReport.js");
-    downloadVisibilityReport(report.value, root.value);
+    if (id !== requestId || !complete.value || !root.value) return;
+    const snapshot = {
+      ...report.value,
+      blocks: blocks.value,
+      ...modules.citation.data,
+      ...modules.direct.data,
+      ...modules.card.data,
+    };
+    await downloadVisibilityReport(snapshot, root.value, directTips);
   } catch {
     ElMessage.error("报告导出失败，请重试。");
   } finally {
     exporting.value = false;
   }
 };
+
+watch([sections, activeIndex], ([items, index]) => {
+  visibilityNavigation.sections = items;
+  visibilityNavigation.activeIndex = index;
+});
+
+watch(
+  () => visibilityNavigation.target,
+  (target) => {
+    if (!target || !root.value) return;
+    goToSection(sectionIndex(target));
+    visibilityNavigation.target = "";
+  },
+);
 
 watch(
   () => route.params.reportId,
@@ -617,8 +780,7 @@ watch(
 
 nav,
 header,
-.scope,
-.metric {
+.scope {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -651,7 +813,7 @@ nav {
   background: linear-gradient(135deg, #4b8dff, #2563eb);
   box-shadow: 0 4px 12px rgb(37 99 235 / 28%);
   color: #fff;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -686,9 +848,120 @@ nav .el-button {
 }
 
 .scope {
+  box-sizing: border-box;
   justify-content: flex-start;
-  gap: 16px 28px;
-  margin: 12px 0 16px;
+  gap: 12px 20px;
+  padding: 12px 16px;
+  margin: 0;
+  border: 1px solid #e3ebf6;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.scope__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.scope__label .el-icon {
+  color: #409eff;
+  font-size: 14px;
+}
+
+.scope__platforms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scope__platforms :deep(.ai-platform) {
+  --platform-icon-size: 16px;
+  padding: 4px 10px;
+  border: 1px solid #e6ecf6;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.scope__replies.el-button {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: #eaf1ff;
+  color: #2459cc;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.scope__replies.el-button:hover,
+.scope__replies.el-button:focus {
+  background: #dce8ff;
+  color: #1d4bb5;
+}
+
+.direct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 6px 0 12px;
+}
+
+.direct-platform {
+  margin: 0;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.direct-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.direct-stat {
+  min-width: 96px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f5f7fa;
+}
+
+.direct-stat > span {
+  display: block;
+  color: #98a2b3;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.direct-stat b {
+  color: #1e293b;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.direct-stat small {
+  color: #98a2b3;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.direct-stat--accent {
+  background: #eff4ff;
+}
+
+.direct-stat--accent > span,
+.direct-stat--accent b {
+  color: #2459cc;
+}
+
+.direct-stat--accent small {
+  color: #2459cc;
 }
 
 h1 {
@@ -712,7 +985,7 @@ h1 {
   margin: 0 0 16px;
   padding-bottom: 14px;
   border-bottom: 1px solid #eaf0f8;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .report :deep(h2 .el-icon) {
@@ -733,43 +1006,45 @@ h1 {
 .weight-summary {
   margin-left: auto;
   color: #98a2b3;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
+}
+
+.section-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-left: auto;
+  color: #7b8ba3;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.section-score b {
+  color: #e8703a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.section-score small {
+  color: #a3afbf;
+  font-size: 14px;
 }
 
 .quality-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
 .quality-card {
   box-sizing: border-box;
-  padding: 16px 18px;
-  border: 1px solid #e6ecf6;
-  border-radius: 12px;
+  padding: 16px;
+  border-radius: 10px;
   background: #fff;
-}
-
-.quality-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #344054;
-  font-size: 14px;
-}
-
-.quality-card__head > small {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #f0f3f8;
-  color: #8a94a6;
-  font-size: 12px;
+  box-shadow: 0 2px 10px rgb(23 43 99 / 8%);
 }
 
 .quality-card__score {
-  margin: 12px 0 10px;
   color: #1d2939;
 }
 
@@ -792,22 +1067,12 @@ h1 {
   font-size: 14px;
 }
 
-.quality-card--total {
-  border-color: #fde3e3;
-  background: #fff5f5;
-}
-
-.quality-card--total .quality-card__head > span {
-  color: #b42318;
-  font-weight: 600;
-}
-
 .risk-tag {
   padding: 2px 9px;
   border-radius: 6px;
   background: #fee4e2;
   color: #b42318;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
 }
 
@@ -815,39 +1080,66 @@ h1 {
   color: #e5484d;
 }
 
-.risk-hint,
-.quality-card__hint {
+.sentiment-metrics {
+  display: grid;
+  gap: 14px;
+}
+
+.sentiment-card {
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(23 43 99 / 6%);
+}
+
+.sentiment-card__value {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 10px 0 0;
-  color: #b42318;
-  font-size: 13px;
-  line-height: 1.5;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
 }
 
-.risk-hint .el-icon {
-  color: #e5484d;
-  font-size: 15px;
+.sentiment-card__value b {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.quality-card__hint {
-  color: #98a2b3;
+.sentiment-card__value span {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .quality-metrics {
-    grid-template-columns: 1fr;
-  }
+.sentiment-card__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #e9edf5;
+  overflow: hidden;
+}
+
+.sentiment-card__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
 }
 
 h3 {
   margin: 22px 0 12px;
-  font-size: 16px;
+  font-size: 18px;
 }
 
-.platform-tabs {
-  margin: 16px 0;
+.platform-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 22px 0 12px;
+}
+
+.platform-heading h3 {
+  margin: 0;
 }
 
 p {
@@ -868,43 +1160,25 @@ p {
 .low-list button,
 .metrics > div,
 .advice {
-  background: #f6f9fe;
   border-radius: 10px;
   padding: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(23 43 99 / 8%);
 }
 
-.dimension-card__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dimension-card__label {
+.score-title {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: #243a59;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 
-.dimension-card__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  font-size: 18px;
-  flex: none;
-}
-
 .dimension-card__score {
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
-  margin: 8px 0 14px;
   white-space: nowrap;
 }
 
@@ -931,18 +1205,18 @@ p {
   justify-content: space-between;
   gap: 8px;
   color: #546a87;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .dim-metric__row em {
   color: #93a3bb;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   margin-left: 4px;
 }
 
 .dim-metric__row b {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -965,15 +1239,40 @@ p {
   margin-top: 14px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #fff1f1;
-  color: #d9483f;
-  font-size: 13px;
+  background: #f2f4f7;
+  color: #6b7280;
+  font-size: 16px;
   line-height: 1.6;
 }
 
 .metrics .dimension-score b {
-  font-size: 28px;
+  font-size: 30px;
   color: #285ee0;
+}
+
+.metrics .exposure-metric {
+  box-sizing: border-box;
+  border: 1px solid #e6ecf6;
+}
+
+.exposure-metric__value {
+  color: #2f6bff;
+  line-height: 1;
+}
+
+.metrics .exposure-metric__value b {
+  font-size: 30px;
+  font-weight: 700;
+  color: #2f6bff;
+}
+
+.exposure-metric__value span {
+  margin-left: 3px;
+  font-size: 16px;
+}
+
+.metrics .exposure-metric .el-progress {
+  margin-top: 0;
 }
 
 .metrics .el-progress {
@@ -985,11 +1284,8 @@ p {
   color: white;
 }
 
-.total__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.score-head .score-title {
+  color: inherit;
 }
 
 .total strong {
@@ -1003,43 +1299,61 @@ p {
   color: rgb(255 255 255 / 78%);
 }
 
-.metric {
-  margin-top: 6px;
-  color: #546a87;
-  font-size: 15px;
-}
-
-.metrics .metric {
-  margin: 0 0 12px;
-}
-
 .metrics b {
   font-size: 20px;
   color: #213753;
 }
 
-.low-list button {
-  font-size: 15px;
+.low-list > button {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 16px;
   border: 1px solid transparent;
   cursor: pointer;
   color: #536b8d;
   text-align: left;
+  background: linear-gradient(180deg, #fff6f6 0%, #fff 70%);
 }
 
-.low-list button:hover {
+.question-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.question-line--head {
+  justify-content: space-between;
+}
+
+.question-index {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.low-list > button:hover {
   border-color: #86acf7;
 }
 
+.low-list[data-dimension="exposure"] > button {
+  background: linear-gradient(180deg, #fffaf0 0%, #fff 70%);
+}
+
 .low-list b {
-  float: right;
+  margin-left: auto;
   color: #bd5029;
+  white-space: nowrap;
 }
 
 .question {
-  display: block;
-  margin: 12px 0;
   font-size: 16px;
   color: #192c48;
+}
+
+.low-list .link {
+  white-space: nowrap;
 }
 
 .link,
@@ -1054,3 +1368,5 @@ p {
   --el-table-border-color: #eaf0f8;
 }
 </style>
+
+<style scoped src="./scoreHeader.css"></style>

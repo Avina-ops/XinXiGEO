@@ -1,13 +1,13 @@
-import request from "../utils/request.js";
 import {
-  createArticleTask,
-  createDraftTask,
   listOptimizeProjects,
   readOptimizeProject,
+  createDraftTask,
   readOptimizeTask,
-  removeOptimizeProject,
   saveStrategy,
+  createArticleTask,
+  removeOptimizeProject,
 } from "../mocks/optimize.js";
+// import request from "../utils/request.js";
 
 /**
  * 获取优化策略项目列表。
@@ -15,7 +15,14 @@ import {
  * @returns {Promise<Object>} 接口响应，data.lists 为项目列表，data.page_info 为分页信息。
  */
 export const getOptimizeProjectList = (params = {}) => {
-  // return request({ url: "/projects", method: "get", params: { project_type: "intel_optim", ...params } });
+  // return request({
+  //   url: "/projects",
+  //   method: "get",
+  //   params: {
+  //     ...params,
+  //     project_type: "intel_optim",
+  //   },
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: listOptimizeProjects(params),
@@ -28,7 +35,11 @@ export const getOptimizeProjectList = (params = {}) => {
  * @returns {Promise<Object>} 接口响应，data 为项目详情。
  */
 export const getOptimizeProjectDetail = (params = {}) => {
-  // return request({ url: `/projects/${params.project_id}`, method: "get", params: { ...params } });
+  // return request({
+  //   url: `/projects/${encodeURIComponent(params.project_id)}`,
+  //   method: "get",
+  //   params: { strategy_id: params.strategy_id },
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: readOptimizeProject(params),
@@ -41,7 +52,11 @@ export const getOptimizeProjectDetail = (params = {}) => {
  * @returns {Promise<Object>} 接口响应，data.task_id 为任务 ID。
  */
 export const generateOptimizeStrategy = (data = {}) => {
-  // return request({ url: "/tasks/generate-total-plans-precomputed", method: "post", data });
+  // return request({
+  //   url: "/tasks/generate-total-plans-precomputed",
+  //   method: "post",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: createDraftTask(data),
@@ -54,7 +69,10 @@ export const generateOptimizeStrategy = (data = {}) => {
  * @returns {Promise<Object>} 接口响应，data.status 为 running、completed 或 failed。
  */
 export const getOptimizeTaskStatus = (params = {}) => {
-  // return request({ url: `/tasks/${params.task_id}/status`, method: "get" });
+  // return request({
+  //   url: `/tasks/${encodeURIComponent(params.task_id)}/status`,
+  //   method: "get",
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: readOptimizeTask(params),
@@ -67,7 +85,11 @@ export const getOptimizeTaskStatus = (params = {}) => {
  * @returns {Promise<Object>} 接口响应，data.strategy_id 为策略 ID。
  */
 export const saveOptimizeStrategy = (data = {}) => {
-  // return request({ url: `/projects/${data.project_id}/total-plans`, method: "post", data });
+  // return request({
+  //   url: `/projects/${encodeURIComponent(data.project_id)}/total-plans`,
+  //   method: "post",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: saveStrategy(data),
@@ -80,7 +102,11 @@ export const saveOptimizeStrategy = (data = {}) => {
  * @returns {Promise<Object>} 接口响应，data.task_id 为任务 ID。
  */
 export const executeOptimizeStrategy = (data = {}) => {
-  // return request({ url: "/tasks/generate-article", method: "post", data });
+  // return request({
+  //   url: "/tasks/generate-article",
+  //   method: "post",
+  //   data,
+  // });
   return Promise.resolve().then(() => ({
     code: 200,
     data: createArticleTask(data),
@@ -93,7 +119,7 @@ export const executeOptimizeStrategy = (data = {}) => {
  * @returns {Promise<Object>} 接口响应。
  */
 export const deleteOptimizeProject = (params = {}) => {
-  // return request({ url: `/projects/${params.project_id}`, method: "delete" });
+  // 待后端确认策略删除接口，不能复用项目删除地址。
   return Promise.resolve().then(() => ({
     code: 200,
     data: removeOptimizeProject(params),

@@ -1,0 +1,58 @@
+/* 报告榜单与离线 HTML 共用 */
+.report-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f2f4f7;
+  color: #65748b;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  print-color-adjust: exact;
+}
+
+.report-rank[data-rank="1"] {
+  color: white;
+  background: linear-gradient(145deg, #ffbd22, #ff9100);
+  box-shadow: 0 3px 6px #ffa00040;
+}
+
+.report-rank[data-rank="2"] {
+  color: white;
+  background: linear-gradient(145deg, #c7cfda, #96a3b5);
+  box-shadow: 0 3px 6px #8492a540;
+}
+
+.report-rank[data-rank="3"] {
+  color: white;
+  background: linear-gradient(145deg, #ed8733, #b74608);
+  box-shadow: 0 3px 6px #c45c1640;
+}
+
+.report .el-table th.el-table__cell,
+.report-table th {
+  height: 46px;
+}
+
+.report .el-table .el-table__row > td.el-table__cell,
+.report-table tbody > tr:not(.children) > td {
+  height: 56px;
+  padding-block: 12px;
+}
+
+.report-table .rank-cell {
+  text-align: center;
+}
+
+@media print {
+  .report-table th,
+  .report-table tbody > tr:not(.children) > td {
+    height: auto;
+    padding-block: 6px;
+  }
+}

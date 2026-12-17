@@ -31,8 +31,14 @@
 
 <script setup>
 defineProps({
-  text: { type: String, default: "正在处理，请稍候" },
-  emphasis: { type: Boolean, default: false },
+  text: {
+    type: String,
+    default: "正在处理，请稍候",
+  },
+  emphasis: {
+    type: Boolean,
+    default: false,
+  },
 });
 </script>
 

@@ -6,7 +6,9 @@
     <header class="page-heading">
       <div class="page-heading-copy">
         <h1>内容生产</h1>
-        <p class="header-desc">优化策略执行后生成的文章草稿，可预览内容并回溯来源策略。</p>
+        <p class="header-desc">
+          优化策略执行后生成的文章草稿，可预览内容并回溯来源策略。
+        </p>
       </div>
       <ElButton
         v-if="detailRequested"
@@ -67,13 +69,12 @@
           </ElIcon>
           {{ selected.create_at || "暂无生成时间" }}
         </span>
-        <span
+
+        <!-- 平台图标组件 -->
+        <AiPlatform
           v-if="selected.platform"
-          class="platform-chip"
-          :style="{ '--platform-color': platformColor(selected.platform) }"
-        >
-          <span class="platform-chip__dot"></span>{{ selected.platform }}
-        </span>
+          :name="selected.platform"
+        />
       </div>
 
       <template v-if="editing">
@@ -306,12 +307,7 @@
               class="cite-row"
             >
               <div class="cite-row__head">
-                <span
-                  class="platform-chip"
-                  :style="{ '--platform-color': platformColor(row.platform) }"
-                >
-                  <span class="platform-chip__dot"></span>{{ row.platform }}
-                </span>
+                <AiPlatform :name="row.platform" />
                 <span class="cite-row__count">{{ row.citations }} 次引用</span>
                 <span class="cite-row__meta">
                   提及 {{ row.mentions }} 次 · 最近 {{ row.lastAt }}
@@ -448,10 +444,9 @@ import {
   getArticleList,
   getArticleDetail,
   getArticleCitationStats,
-  reviewArticle,
   updateArticle,
 } from "../../apis/content.js";
-import { platformColor } from "../../utils/platformTheme.js";
+import AiPlatform from "../../components/AiPlatform.vue";
 import {
   GEO_BLOCK_TITLES,
   buildJsonLd,
@@ -563,7 +558,7 @@ const canExport = computed(
     activeBlocks.value.some((block) => String(block.text || "").trim()),
 );
 const detailRequested = computed(() =>
-  Boolean(route.query.article || route.query.strategy),
+  Boolean(route.query.article),
 );
 let requestId = 0;
 
@@ -577,32 +572,31 @@ const load = () => {
   editing.value = false;
   const params = {
     article_id: route.query.article,
-    project_id: route.query.project,
-    strategy_id: route.query.strategy,
   };
   const request = detailRequested.value
     ? getArticleDetail(params)
     : getArticleList();
-  return request.then((response) => {
-    if (id !== requestId) return;
-    if (response.code === 200) {
-      const data = response.data;
-      if (!detailRequested.value) {
-        articles.value = data.lists;
-        return;
+  return request
+    .then((response) => {
+      if (id !== requestId) return;
+      if (response.code === 200) {
+        const data = response.data;
+        if (!detailRequested.value) {
+          articles.value = data.lists;
+          return;
+        }
+        selected.value = data;
+        if (data) {
+          return getArticleCitationStats({ article_id: data.article_id }).then(
+            (statsResponse) => {
+              if (id === requestId && statsResponse.code === 200) {
+                citation.value = statsResponse.data;
+              }
+            },
+          );
+        }
       }
-      selected.value = data;
-      if (data) {
-        return getArticleCitationStats({ article_id: data.article_id }).then(
-          (statsResponse) => {
-            if (id === requestId && statsResponse.code === 200) {
-              citation.value = statsResponse.data;
-            }
-          },
-        );
-      }
-    }
-  })
+    })
     .catch((cause) => {
       if (id === requestId)
         error.value = cause.message || "文章读取失败，请重试。";
@@ -616,7 +610,7 @@ const review = (decision) => {
   if (saving.value || !selected.value) return;
   const id = requestId;
   saving.value = true;
-  reviewArticle({
+  updateArticle({
     article_id: selected.value.article_id,
     decision,
     comment: reviewComment.value,
@@ -1049,26 +1043,6 @@ watch(
   font-size: var(--geo-font-size-base);
 }
 
-.platform-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border: 1px solid var(--platform-color);
-  border-radius: 10px;
-  color: var(--platform-color);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.platform-chip__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--platform-color);
-}
-
 .block {
   padding: 14px 0;
   border-bottom: 1px dashed var(--el-border-color-lighter);
@@ -1252,26 +1226,6 @@ watch(
   font-size: var(--geo-font-size-base);
 }
 
-.empty-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 40px 20px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
-}
-
-.empty-state .el-icon {
-  font-size: var(--geo-font-size-base);
-}
-
-.empty-state p {
-  margin: 0;
-}
 
 @media (max-width: 720px) {
   .page-heading {

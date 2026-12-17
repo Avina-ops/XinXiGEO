@@ -356,24 +356,4 @@ onMounted(load);
   line-height: 18px;
 }
 
-.empty-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 40px 20px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
-}
-
-.empty-state .el-icon {
-  font-size: var(--geo-font-size-base);
-}
-
-.empty-state p {
-  margin: 0;
-}
 </style>

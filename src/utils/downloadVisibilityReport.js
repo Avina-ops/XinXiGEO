@@ -1,30 +1,30 @@
-import {
-  citationGapNote,
-  citationUrl,
-  directCitationDefinition,
-  groupReportCitations,
-} from "./reportCitations.js";
+import scoreHeaderCss from "../views/VisibilityReport/scoreHeader.css?raw";
+import { platformIcon } from "./platformTheme.js";
+import tableCss from "../styles/reportTable.css?raw";
+import { downloadReportHtml, escapeHtml, rankCell } from "./reportHtml.js";
+import { citationUrl, groupReportCitations } from "./reportCitations.js";
 import trendCss from "../views/VisibilityReport/trend.css?raw";
 import reportCss from "../views/VisibilityReport/export.css?raw";
 import {
   dimensionTheme,
   metricPercent,
   metricTone,
+  metricValue,
+  sentimentTones,
   shortfallOf,
   sortScoreBlocks,
 } from "./visibilityScore.js";
 
-// 转义 HTML 特殊字符
-const escapeHtml = (value) =>
-  String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-
 // 排行榜表格：首列为排名，其余列由 labels 给出，target 行高亮
-const rankTable = (labels, rows, target = "") => {
-  const head = labels.map((label) => `<th>${escapeHtml(label)}</th>`).join("");
+const rankTable = (labels, rows, target = "", headerTips = {}) => {
+  const head = labels
+    .map((label) => {
+      const tip = headerTips[label]
+        ? `<span class="table-head">${escapeHtml(label)}<span class="tip-icon" title="${escapeHtml(headerTips[label])}">?</span></span>`
+        : escapeHtml(label);
+      return `<th>${tip}</th>`;
+    })
+    .join("");
   const body = rows
     .map((row, index) => {
       const cells = row
@@ -37,11 +37,11 @@ const rankTable = (labels, rows, target = "") => {
           return `<td${cls}>${escapeHtml(cell)}</td>`;
         })
         .join("");
-      return `<tr><td>${index + 1}</td>${cells}</tr>`;
+      return `<tr>${rankCell(index + 1)}${cells}</tr>`;
     })
     .join("");
-  return `<table>
-    <thead><tr><th>排名</th>${head}</tr></thead>
+  return `<table class="report-table">
+    <thead><tr><th class='rank-cell'>排名</th>${head}</tr></thead>
     <tbody>${body}</tbody>
   </table>`;
 };
@@ -53,7 +53,7 @@ const scoresBlock = (report, blocks) => {
       const theme = dimensionTheme[block.key] || dimensionTheme.exposure;
       const metrics = block.labels
         .map((label, i) => {
-          const tone = metricTone(block.key, label);
+          const tone = metricTone(block.key);
           const width = metricPercent(block.metrics[i]);
           return `<div class="dim-metric">
             <div class="dim-metric__row"><span>${escapeHtml(label)} <em>${escapeHtml(block.rules[i] ?? "")}</em></span><b style="color:${tone}">${escapeHtml(block.metrics[i])}</b></div>
@@ -65,11 +65,10 @@ const scoresBlock = (report, blocks) => {
         ? `<div class="dimension-card__shortfall">${escapeHtml(shortfallOf(block))}</div>`
         : "";
       return `<div class="dimension-card">
-        <div class="dimension-card__head">
-          <span class="dimension-card__label">${escapeHtml(block.scoreLabel)}</span>
-          <span class="dimension-card__badge" style="background:${theme.badgeBg};color:${theme.badgeColor}">●</span>
+        <div class="score-head">
+          <span class="score-title">${escapeHtml(block.scoreLabel)}</span>
+          <div class="dimension-card__score" style="color:${theme.score}">${escapeHtml(block.score)} <small>/ 100</small></div>
         </div>
-        <div class="dimension-card__score" style="color:${theme.score}">${escapeHtml(block.score)} <small>/ 100</small></div>
         ${metrics}
         ${shortfall}
       </div>`;
@@ -77,28 +76,80 @@ const scoresBlock = (report, blocks) => {
     .join("");
   return `<div class="scores">
     <div class="total">
-      <div class="total__head"><span>综合总分</span><strong>${escapeHtml(report.score)} <small>/ 100</small></strong></div>
+      <div class="score-head"><span class="score-title">综合总分</span><strong>${escapeHtml(report.score)} <small>/ 100</small></strong></div>
       <span>本次采样 ${escapeHtml(report.responseCount)} / ${escapeHtml(report.expectedCount)}</span>
     </div>
     ${cards}
   </div>`;
 };
 
+// 导出时内嵌本地平台图标，离线打开仍可查看。
+const createPlatformRenderer = async (names) => {
+  const icons = new Map();
+  const urls = [...new Set(names.map(platformIcon).filter(Boolean))];
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        icons.set(url, btoa(String.fromCharCode(...bytes)));
+      } catch {
+        // 图标不可用时保留平台文字。
+      }
+    }),
+  );
+  return (name, showName = true) => {
+    const data = icons.get(platformIcon(name));
+    const label = escapeHtml(name);
+    if (!data) return label;
+    return `<span class="ai-platform" title="${label}"><img src="data:image/png;base64,${data}" alt="${showName ? "" : label}">${showName ? label : ""}</span>`;
+  };
+};
+
 // 内容质量 / 品牌曝光分析 / 品牌情感分析
-const blockSection = (block, brand, chart) => {
+const blockSection = (block, brand, chart, renderPlatform) => {
   const metrics = block.labels
     .map((label, i) => {
       const raw = parseFloat(block.metrics[i]);
       const percentage = Number.isFinite(raw)
         ? Math.min(100, Math.max(0, raw))
         : 0;
+      if (block.key === "sentiment") {
+        const tone = sentimentTones[i] ?? metricTone(block.key);
+        return `<div class="sentiment-card">
+          <div class="score-head"><span class="score-title">${escapeHtml(label)}</span> <small>${escapeHtml(block.rules[i] ?? "")}</small>
+          <div class="sentiment-card__value" style="color:${tone}"><b>${escapeHtml(metricValue(block.metrics[i]))}</b> <span>%</span></div>
+          </div>
+          <span class="sentiment-card__bar"><i style="width:${percentage}%;background:${tone}"></i></span>
+        </div>`;
+      }
+      if (block.key === "exposure") {
+        return `<div class="exposure-metric">
+          <div class="score-head"><span class="score-title">${escapeHtml(label)}</span> <small>${escapeHtml(block.rules[i])}</small>
+          <div class="exposure-metric__value"><b>${Number.isFinite(raw) ? raw : 0}</b> <span>%</span></div>
+          </div>
+          <span class="rank-bar"><i style="width:${percentage}%"></i></span>
+        </div>`;
+      }
       return `<div>
-        <div class="metric">${escapeHtml(label)} <b>${escapeHtml(block.metrics[i])}${block.key === "quality" ? " / 100" : ""}</b></div>
-        <small>${escapeHtml(block.rules[i])}</small>
+        <div class="score-head"><span class="score-title">${escapeHtml(label)}</span> <small>${escapeHtml(block.rules[i])}</small> <b>${escapeHtml(block.metrics[i])}${block.key === "quality" ? " / 100" : ""}</b></div>
         <span class="rank-bar"><i style="width:${percentage}%"></i></span>
       </div>`;
     })
     .join("");
+  const titleScore =
+    block.key === "sentiment"
+      ? `<span class="section-score">${escapeHtml(block.scoreLabel)} <b>${escapeHtml(block.score)}</b><small>/ 100</small></span>`
+      : "";
+  const scoreCard =
+    block.key === "sentiment"
+      ? ""
+      : `<div>
+        <div class="score-head"><span class="score-title">${escapeHtml(block.scoreLabel)}</span> <b>${escapeHtml(block.score)} / 100</b></div>
+      </div>`;
+  const metricsClass =
+    block.key === "sentiment" ? "metrics sentiment-metrics" : "metrics";
   const rank = block.ranks.length
     ? `<h3>${block.key === "exposure" ? "品牌曝光分榜单" : "品牌情感对比"}</h3>
          ${rankTable(block.rankLabels, block.ranks, brand)}`
@@ -106,24 +157,27 @@ const blockSection = (block, brand, chart) => {
   const lows = block.lows
     .map(
       (item) => `<div>
-        <span>Q${String(item.num).padStart(3, "0")}　${escapeHtml(item.platform)}</span>
-        <b>${escapeHtml(item.points)} 分</b>
-        <span class="question">${escapeHtml(item.text)}</span>
+        <span class="question-line question-line--head">
+          ${renderPlatform(item.platform)}
+        </span>
+        <span class="question-line question-line--body">
+          <span class="question-index">Q${String(item.num).padStart(3, "0")}</span>
+          <span class="question">${escapeHtml(item.text)}</span>
+          <b>${escapeHtml(item.points)} 分</b>
+        </span>
       </div>`,
     )
     .join("");
   return `<section>
-    <h2>${escapeHtml(block.name)}</h2>
-    <div class="metrics">
-      <div>
-        <div class="metric">${escapeHtml(block.scoreLabel)} <b>${escapeHtml(block.score)} / 100</b></div>
-      </div>
+    <h2>${escapeHtml(block.name)}${titleScore}</h2>
+    <div class="${metricsClass}">
+      ${scoreCard}
       ${metrics}
     </div>
     ${rank}
     ${chart ?? ""}
     <h3>${escapeHtml(block.heading)}</h3>
-    <div class="low-list">${lows}</div>
+    <div class="low-list" data-dimension="${escapeHtml(block.key)}">${lows}</div>
     ${
       block.advice?.trim()
         ? `<p class="advice"><b>行动建议　</b>${escapeHtml(block.advice)}</p>`
@@ -138,23 +192,42 @@ const sourceTable = (summary) => {
     ${rankTable(["引用站点", "域名", "次数", "占比"], summary.rows)}`;
 };
 
-const directTable = (item, brand) => {
-  return `<h3>${escapeHtml(item.platform)}</h3>
-    <div class="scope">
-      <span>可识别 ${escapeHtml(item.available)} 条回复</span>
-      <span>提及${escapeHtml(brand)} ${escapeHtml(item.mentions)} 条</span>
-      <span>含直接引用的回答 ${escapeHtml(item.answers)} 条</span>
-      <b>直接引用 ${escapeHtml(item.total)} 次</b>
+const directTable = (item, brand, renderPlatform, headerTips) => {
+  return `<div class="direct-row">
+      <h3 class="direct-platform">${renderPlatform(item.platform)}</h3>
+      <div class="direct-stats">
+        <div class="direct-stat">
+          <span>可识别回复</span>
+          <b>${escapeHtml(item.available)} <small>条</small></b>
+        </div>
+        <div class="direct-stat">
+          <span>提及${escapeHtml(brand)}</span>
+          <b>${escapeHtml(item.mentions)} <small>条</small></b>
+        </div>
+        <div class="direct-stat">
+          <span>含直接引用回答</span>
+          <b>${escapeHtml(item.answers)} <small>条</small></b>
+        </div>
+        <div class="direct-stat direct-stat--accent">
+          <span>直接引用</span>
+          <b>${escapeHtml(item.total)} <small>次</small></b>
+        </div>
+      </div>
     </div>
-    ${rankTable(["站点", "域名", "平台引用", "品牌引用", "引用差值"], item.rows)}`;
+    ${rankTable(
+      ["站点", "域名", "平台引用", "品牌引用", "引用差值"],
+      item.rows,
+      "",
+      headerTips,
+    )}`;
 };
 
 // 引用源分析：导出所有平台，不受页面当前选中项影响。
-const citationSection = (report) => {
+const citationSection = (report, renderPlatform) => {
   const { overview, details } = groupReportCitations(report);
   const platforms = details
     .map(
-      ({ platform, summary }) => `<h4>${escapeHtml(platform)}</h4>
+      ({ platform, summary }) => `<h4>${renderPlatform(platform)}</h4>
         ${sourceTable(summary)}`,
     )
     .join("");
@@ -168,7 +241,7 @@ const citationSection = (report) => {
 };
 
 /** 按报告数据重建自包含、可打印的静态 HTML。 */
-const buildHtml = (report, root) => {
+const buildHtml = (report, root, renderPlatform, directTips) => {
   const charts = new Map(
     [...root.querySelectorAll(".score-trend")].map((chart) => [
       chart.dataset.chart,
@@ -186,31 +259,42 @@ const buildHtml = (report, root) => {
       html: html.replace("<section", `<section id="${id}"`),
     });
   };
+  const addPartWithLead = (label, leadingHtml, html) => {
+    const id = `part-${parts.length}`;
+    parts.push({
+      label,
+      id,
+      html: `${leadingHtml}${html.replace("<section", `<section id="${id}"`)}`,
+    });
+  };
 
-  addPart(
+  addPartWithLead(
     "整体表现总览",
+    `<div id="part-${parts.length}" class="scope">
+      <span class="scope__label"><span class="scope__info">i</span>研究范围</span>
+      <span class="scope__platforms">${report.platforms.map((name) => renderPlatform(name)).join("")}</span>
+      <span>${report.questionCount} 条提问词</span>
+      <span>每题每平台采样 ${report.sampleCount} 轮</span>
+      <span class="scope__replies">查看 ${report.responseCount} 条回复 →</span>
+    </div>`,
     `<section>
       <h2>整体表现总览</h2>
-      <div class="scope">
-        <span>研究范围 · ${report.platforms.length} 个 AI 平台</span>
-        <span>${escapeHtml(report.platforms.join("、"))}</span>
-        <span>${report.questionCount} 条提问词</span>
-        <span>每题每平台采样 ${report.sampleCount} 轮</span>
-      </div>
       <h3>评分构成与驱动指标</h3>
-      ${scoresBlock(report, report.blocks)}
+      ${scoresBlock(report, report.dimensions)}
       ${charts.get("overview") ?? ""}
     </section>`,
   );
   report.blocks.forEach((block) => {
     addPart(
       block.name,
-      blockSection(block, report.brand, charts.get(block.key)),
+      blockSection(block, report.brand, charts.get(block.key), renderPlatform),
     );
   });
-  addPart("引用源分析", citationSection(report));
+  addPart("引用源分析", citationSection(report, renderPlatform));
   const directTables = (report.direct ?? [])
-    .map((item) => directTable(item, report.brand))
+    .map((item) =>
+      directTable(item, report.brand, renderPlatform, directTips.headers),
+    )
     .join("");
   addPart(
     "直接引用分析",
@@ -218,9 +302,8 @@ const buildHtml = (report, root) => {
       <h2>直接引用分析</h2>
       <details>
         <summary>什么是品牌直接引用？</summary>
-        <p>${escapeHtml(directCitationDefinition)}</p>
+        <p>${escapeHtml(directTips.definition)}</p>
       </details>
-      <p><b>引用缺口</b>　${escapeHtml(citationGapNote)}</p>
       ${directTables || "<p>暂无直接引用数据</p>"}
     </section>`,
   );
@@ -243,7 +326,9 @@ const buildHtml = (report, root) => {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
   <style>${reportCss}
-${trendCss}</style>
+${trendCss}
+${tableCss}
+${scoreHeaderCss}</style>
 </head>
 <body>
   <article class="report">
@@ -263,22 +348,14 @@ ${trendCss}</style>
 };
 
 /** 在浏览器下载自包含的可见性诊断报告。 */
-export const downloadVisibilityReport = (report, root) => {
-  const html = buildHtml(report, root);
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download =
-    `${report.brand}_AI可见性诊断报告_${report.date}.html`.replace(
-      /[\\/:*?"<>|]/g,
-      "_",
-    );
-  try {
-    document.body.append(link);
-    link.click();
-  } finally {
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+export const downloadVisibilityReport = async (report, root, directTips) => {
+  const renderPlatform = await createPlatformRenderer([
+    ...report.platforms,
+    ...(report.direct ?? []).map((item) => item.platform),
+  ]);
+  const html = buildHtml(report, root, renderPlatform, directTips);
+  downloadReportHtml(
+    html,
+    `${report.brand}_AI可见性诊断报告_${report.date}.html`,
+  );
 };

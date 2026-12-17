@@ -26,15 +26,7 @@
         min-width="120"
       >
         <template #default="{ row }">
-          <div class="platform-cell">
-            <span
-              class="platform-badge"
-              :style="{ '--platform-color': platformColor(row.platform) }"
-            >
-              {{ platformInitial(row.platform) }}
-            </span>
-            <strong>{{ row.platform }}</strong>
-          </div>
+          <AiPlatform :name="row.platform" />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -138,18 +130,12 @@
         v-if="activeAnswer"
         ref="preview"
         class="answer-preview"
-        :style="{ '--answer-accent': platformColor(activeAnswer.platform) }"
       >
         <div class="answer-preview__head">
-          <span
-            class="platform-badge"
-            :style="{
-              '--platform-color': platformColor(activeAnswer.platform),
-            }"
-          >
-            {{ platformInitial(activeAnswer.platform) }}
-          </span>
-          <strong>{{ activeAnswer.platform }}</strong>
+          <AiPlatform
+            :name="activeAnswer.platform"
+            show-name
+          />
           <ElButton
             class="answer-preview__close"
             link
@@ -199,7 +185,7 @@
 import { nextTick, ref } from "vue";
 import { ElButton, ElIcon, ElTable, ElTableColumn } from "element-plus";
 import { Close } from "@element-plus/icons-vue";
-import { platformColor, platformInitial } from "../utils/platformTheme.js";
+import AiPlatform from "./AiPlatform.vue";
 import { SENTIMENT_LABELS } from "../utils/monitorConfig.js";
 
 /**
@@ -250,25 +236,6 @@ const closeAnswer = () => {
   font-size: 12px;
 }
 
-.platform-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.platform-badge {
-  display: inline-grid;
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--platform-color);
-  color: #fff;
-  font-size: var(--geo-font-size-base);
-  font-weight: 700;
-}
-
 .platform-tag {
   display: inline-block;
   padding: 1px 7px;
@@ -304,7 +271,7 @@ const closeAnswer = () => {
   overflow: hidden;
   margin-top: 12px;
   border: 1px solid var(--el-border-color-light);
-  border-left: 3px solid var(--answer-accent);
+  border-left: 3px solid var(--el-color-primary);
   border-radius: 10px;
   background: #fff;
 }
@@ -339,7 +306,7 @@ const closeAnswer = () => {
   position: absolute;
   top: 12px;
   left: 10px;
-  color: var(--answer-accent);
+  color: var(--el-color-primary);
   content: "\201C";
   font-family: Georgia, serif;
   font-size: 28px;

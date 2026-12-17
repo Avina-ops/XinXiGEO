@@ -34,7 +34,7 @@
               <span class="field-label">监控品牌</span>
               {{ report.data.brand }}
               <template v-if="report.data.platform">
-                · {{ report.data.platform }}
+                · <AiPlatform :name="report.data.platform" />
               </template>
             </p>
           </div>
@@ -249,12 +249,7 @@
             min-width="130"
           >
             <template #default="{ row }">
-              <span
-                class="platform-chip"
-                :style="{ '--platform-color': platformColor(row.platform) }"
-              >
-                <span class="platform-chip__dot"></span>{{ row.platform }}
-              </span>
+              <AiPlatform :name="row.platform" />
             </template>
           </ElTableColumn>
           <ElTableColumn
@@ -349,15 +344,7 @@
                 :key="item.platform"
               >
                 <span class="trend-word">
-                  <span
-                    class="platform-chip"
-                    :style="{
-                      '--platform-color': platformColor(item.platform),
-                    }"
-                  >
-                    <span class="platform-chip__dot"></span>
-                    {{ item.platform }}
-                  </span>
+                  <AiPlatform :name="item.platform" />
                 </span>
                 <span class="trend-value">
                   <i>{{ rateText(item.before) }}</i>
@@ -450,7 +437,7 @@ import {
 } from "@element-plus/icons-vue";
 import ErrorBar from "../../../components/ErrorBar.vue";
 import { getOptimizationResultDetail } from "../../../apis/results.js";
-import { platformColor } from "../../../utils/platformTheme.js";
+import AiPlatform from "../../../components/AiPlatform.vue";
 
 /**
  * 优化结果详情组件。

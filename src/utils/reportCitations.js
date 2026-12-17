@@ -39,9 +39,3 @@ export const citationUrl = (value) => {
     return "";
   }
 };
-
-export const directCitationDefinition =
-  "品牌直接引用指 AI 在描述品牌或产品时，在句内直接标注来源站点的情况。";
-
-export const citationGapNote =
-  "表中的“引用差值”即平台引用次数减去品牌引用次数，表示 AI 引用了该站点、但未用于描述本品牌的次数。缺口越大，越值得优先检查该站点是否需要补充品牌信息。";

@@ -4,8 +4,24 @@
 }
 
 .score-trend figcaption {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
+}
+
+.score-trend figcaption small {
+  margin-left: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #627492;
+}
+
+.score-trend .lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .score-trend .plot {
@@ -13,7 +29,7 @@
   margin: 22px 28px 40px 42px;
   height: 185px;
   color: #627492;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .score-trend .tick {
@@ -46,7 +62,14 @@
   print-color-adjust: exact;
 }
 
+.score-trend .plot i:hover {
+  z-index: 1;
+  transform: translate(-50%, 50%) scale(1.6);
+}
+
 .score-trend .plot i {
+  width: 6px;
+  height: 6px;
   position: absolute;
   transform: translate(-50%, 50%);
   box-shadow: 0 0 0 1px white;
@@ -57,7 +80,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px 22px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 @media (max-width: 900px) {

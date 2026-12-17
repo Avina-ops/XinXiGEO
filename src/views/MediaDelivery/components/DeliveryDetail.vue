@@ -265,12 +265,7 @@
             min-width="140"
           >
             <template #default="{ row }">
-              <span
-                class="cite-platform"
-                :style="{ '--platform-color': platformColor(row.platform) }"
-              >
-                <i></i>{{ row.platform }}
-              </span>
+              <AiPlatform :name="row.platform" />
             </template>
           </ElTableColumn>
           <ElTableColumn
@@ -350,7 +345,7 @@ import {
   publishArticle,
   updateDeliveryUrl,
 } from "../../../apis/content.js";
-import { platformColor } from "../../../utils/platformTheme.js";
+import AiPlatform from "../../../components/AiPlatform.vue";
 import { checkPublishedUrl } from "../../../utils/publishedUrl.js";
 
 /** 文章状态映射：接口返回的中文状态 → 标签配色。 */
@@ -823,26 +818,6 @@ watch(() => props.articleId, load, { immediate: true });
   background: var(--el-fill-color-light);
   color: var(--el-text-color-secondary);
   font-weight: 500;
-}
-
-.cite-platform {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border: 1px solid var(--platform-color);
-  border-radius: 10px;
-  color: var(--platform-color);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.cite-platform i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--platform-color);
 }
 
 .cite-strong {

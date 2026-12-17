@@ -1,12 +1,11 @@
-import { projectPage } from "../mocks/projectRecords.js";
-import request from "../utils/request.js";
 import {
   intentList,
   intentReport,
-  visibilityReport,
+  visibilityModule,
   replyPage,
   replyDetail,
 } from "../mocks/reports.js";
+// import request from "../utils/request.js";
 
 /**
  * 查询当前用户的洞察报告列表。
@@ -40,33 +39,94 @@ export const getIntentReport = (reportId) => {
 };
 
 /**
- * 查询可见性诊断报告和进行中的项目。
- * @param {Object} params 分页、关键词、项目状态及起止日期。
- * @returns {Promise<Object>} 包含 lists 和 page_info 的分页响应。
+ * 整体表现总览
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 平台、采样、评分摘要和评分趋势。
  */
-export const getVisibilityList = (params) => {
+export const getVisibilityOverview = (reportId) => {
   // return request({
-  //   url: "/projects",
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/overview`,
   //   method: "get",
-  //   params: { ...params },
   // });
-  return Promise.resolve().then(() => projectPage(params, true));
+  return Promise.resolve().then(() => visibilityModule(reportId, "overview"));
 };
 
 /**
- * 获取 AI 可见性诊断报告。
+ * 内容质量
  * @param {string} reportId 报告 ID。
- * @returns {Promise<Object>} 接口响应。
+ * @returns {Promise<Object>} 质量指标、质量趋势和低分提问词。
  */
-export const getVisibilityReport = (reportId) => {
+export const getVisibilityQuality = (reportId) => {
   // return request({
-  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}`,
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/quality`,
   //   method: "get",
   // });
-  return Promise.resolve().then(async () => ({
-    code: 200,
-    data: await visibilityReport(reportId),
-  }));
+  return Promise.resolve().then(() => visibilityModule(reportId, "quality"));
+};
+
+/**
+ * 品牌曝光分析
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 曝光指标、品牌榜单、可见性趋势和低分提问词。
+ */
+export const getVisibilityExposure = (reportId) => {
+  // return request({
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/exposure`,
+  //   method: "get",
+  // });
+  return Promise.resolve().then(() => visibilityModule(reportId, "exposure"));
+};
+
+/**
+ * 品牌情感分析
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 情感指标、品牌对比和低分提问词。
+ */
+export const getVisibilitySentiment = (reportId) => {
+  // return request({
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/sentiment`,
+  //   method: "get",
+  // });
+  return Promise.resolve().then(() => visibilityModule(reportId, "sentiment"));
+};
+
+/**
+ * 引用源分析
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 综合引用和各平台引用源榜单。
+ */
+export const getVisibilitySources = (reportId) => {
+  // return request({
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/sources`,
+  //   method: "get",
+  // });
+  return Promise.resolve().then(() => visibilityModule(reportId, "sources"));
+};
+
+/**
+ * 直接引用分析
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 各平台直接引用统计和站点明细。
+ */
+export const getVisibilityDirect = (reportId) => {
+  // return request({
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/direct`,
+  //   method: "get",
+  // });
+  return Promise.resolve().then(() => visibilityModule(reportId, "direct"));
+};
+
+/**
+ * 商品卡分析
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 商品卡状态和说明。
+ */
+export const getVisibilityCards = (reportId) => {
+  // return request({
+  //   url: `/api/reports/visibility/${encodeURIComponent(reportId)}/cards`,
+  //   method: "get",
+  // });
+  return Promise.resolve().then(() => visibilityModule(reportId, "cards"));
 };
 
 /**

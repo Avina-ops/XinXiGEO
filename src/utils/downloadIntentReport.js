@@ -1,14 +1,8 @@
+import tableCss from "../styles/reportTable.css?raw";
+import { downloadReportHtml, escapeHtml, rankCell } from "./reportHtml.js";
 import reportCss from "../views/IntentReport/report.css?raw";
 import questionsCss from "../views/IntentReport/questions.css?raw";
 import printCss from "../views/IntentReport/export.css?raw";
-
-// 转义HTML特殊字符
-const escapeHtml = (value) =>
-  String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 
 const questionRow = (row) => {
   const url = /^https?:\/\//i.test(row.sourceUrl)
@@ -19,7 +13,7 @@ const questionRow = (row) => {
     return `<span class="attribute${tone}">${escapeHtml(item)}</span>`;
   });
   return `<tr>
-    <td>${escapeHtml(row.rank)}</td>
+    ${rankCell(row.rank)}
     <td>${escapeHtml(row.text)}
       ${url ? `<a class="source" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>` : ""}
     </td>
@@ -30,7 +24,7 @@ const questionRow = (row) => {
 
 const questionTable = (rows, id = "hot") => `
   <div class="questions">
-    <table>
+    <table class="report-table">
       <thead>
         <tr>
           <th>序号</th>
@@ -61,7 +55,7 @@ const groupTable = ({ groups, seed }, sectionIndex) => {
         <input class="toggle" type="checkbox" id="${id}">
         <label for="${id}" aria-label="展开或收起问题"><span>›</span></label>
       </td>
-      ${seed ? `<td>${index + 1}</td>` : ""}
+      ${seed ? rankCell(index + 1) : ""}
       <td>${escapeHtml(group.name)}</td>
       <td>
         <div class="share">
@@ -77,11 +71,11 @@ const groupTable = ({ groups, seed }, sectionIndex) => {
       </td>
     </tr>`;
   });
-  return `<table class="groups">
+  return `<table class="groups report-table">
     <thead>
       <tr>
         <th></th>
-        ${seed ? "<th>排名</th>" : ""}
+        ${seed ? "<th class='rank-cell'>排名</th>" : ""}
         <th>${seed ? "种子词" : "主题类型"}</th>
         <th>占比</th>
         ${seed ? "<th>核心意图归纳</th>" : ""}
@@ -120,7 +114,8 @@ const buildHtml = (page, report, sections) => {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
-  <style>${reportCss}\n${questionsCss}\n${printCss}</style>
+  <style>${reportCss}\n${questionsCss}\n${printCss}
+${tableCss}</style>
 </head>
 <body>
   <article class="report">
@@ -144,20 +139,8 @@ const buildHtml = (page, report, sections) => {
 /** 在浏览器下载自包含的洞察报告，不包含登录信息和其他报告。 */
 export const downloadIntentReport = (page, report, sections) => {
   const html = buildHtml(page, report, sections);
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download =
-    `${report.brand}_用户意图洞察报告_${report.date}.html`.replace(
-      /[\\/:*?"<>|]/g,
-      "_",
-    );
-  try {
-    document.body.append(link);
-    link.click();
-  } finally {
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  downloadReportHtml(
+    html,
+    `${report.brand}_用户意图洞察报告_${report.date}.html`,
+  );
 };

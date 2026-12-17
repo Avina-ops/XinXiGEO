@@ -1,3 +1,6 @@
+import { pendingRequests } from "../stores/modules/layout.js";
+import { currentUser } from "../stores/modules/account.js";
+
 /**
  * 将查询参数拼接到地址上，跳过空值，避免出现无意义的空字段。
  * @param {Object} [params] 查询参数。
@@ -22,23 +25,37 @@ const buildQuery = (params) => {
  * @param {Object} [config.params] URL 查询参数。
  * @param {Object} [config.data] 请求体。
  * @param {Object} [config.opt] 单次请求的可选配置，如自定义请求头。
- * @returns {Promise<Object>} 接口响应，业务成功与否由调用方按 code 判断。
+ * @returns {Promise<Object>} 接口响应，请求或业务失败时抛出错误。
  */
-const request = ({ url, method = "get", params, data, opt = {} }) => {
-  return fetch(`${url}${buildQuery(params)}`, {
-    ...opt,
-    method,
-    headers: {
-      ...(data ? { "Content-Type": "application/json" } : {}),
-      ...opt.headers,
-    },
-    body: data ? JSON.stringify(data) : undefined,
-  }).then((response) =>
-    response.json().then((result) => {
-      if (response.ok && result.code === 200) return result;
-      throw new Error(result.message || "请求失败");
-    }),
-  );
+const request = async ({ url, method = "get", params, data, opt = {} }) => {
+  const path = url.startsWith("/api/") ? url : "/api" + url;
+  pendingRequests.value++;
+  try {
+    const response = await fetch(path + buildQuery(params), {
+      ...opt,
+      method,
+      headers: {
+        ...(data !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...opt.headers,
+      },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    if (response.status === 401) currentUser.value = null;
+    const result = await response.json();
+    if (!response.ok || result?.code !== 200) {
+      throw new Error(result?.message || "请求失败，请重试");
+    }
+    if (!Object.hasOwn(result, "data")) {
+      throw new Error("接口响应缺少数据字段");
+    }
+    return result;
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new Error("服务器响应格式错误");
+    if (error instanceof TypeError) throw new Error("网络请求失败，请重试");
+    throw error;
+  } finally {
+    pendingRequests.value--;
+  }
 };
 
 export default request;

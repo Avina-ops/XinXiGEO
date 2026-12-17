@@ -16,7 +16,7 @@
       </p>
       <h3>AI 平台</h3>
       <ElCheckboxGroup
-        v-model="selected"
+        v-model="form.platforms"
         class="options"
         aria-label="AI 平台"
       >
@@ -26,13 +26,15 @@
           :value="name"
           border
         >
-          <i :style="{ backgroundColor: platformColor(name) }"></i>
-          {{ name }}
+          <AiPlatform
+            :name="name"
+            show-name
+          />
         </ElCheckbox>
       </ElCheckboxGroup>
       <h3>每条问句采样轮次</h3>
       <ElInputNumber
-        v-model="sampleCount"
+        v-model="form.sampleCount"
         :min="1"
         :step="1"
         step-strictly
@@ -40,7 +42,7 @@
       />
       <h3>开始日期</h3>
       <ElDatePicker
-        v-model="startDate"
+        v-model="form.startDate"
         type="date"
         value-format="YYYY-MM-DD"
         aria-label="开始日期"
@@ -49,7 +51,7 @@
       />
       <h3>任务周期</h3>
       <ElSelect
-        v-model="scheduleType"
+        v-model="form.scheduleType"
         aria-label="任务周期"
       >
         <ElOption
@@ -61,12 +63,12 @@
       </ElSelect>
       <p class="hint">{{ scheduleHint }}</p>
       <div
+        v-loading="estimate.loading"
         class="quote"
         aria-live="polite"
       >
-        <p v-if="quoting">正在获取预计积分…</p>
-        <div v-else-if="quoteError">
-          {{ quoteError }}
+        <div v-if="estimate.error">
+          {{ estimate.error }}
           <ElButton
             link
             type="primary"
@@ -75,22 +77,22 @@
             重新获取
           </ElButton>
         </div>
-        <template v-else-if="quote">
-          <strong>预计每份报告消耗 {{ quote.points }} 积分</strong>
+        <template v-else-if="estimate.quote">
+          <strong>预计每份报告消耗 {{ estimate.quote.points }} 积分</strong>
           <p>
-            {{ questionCount }} 条问句 × {{ selected.length }} 个平台 ×
-            {{ sampleCount }} 轮采样 ＝ {{ quote.total }} 次查询
+            {{ questionCount }} 条问句 × {{ form.platforms.length }} 个平台 ×
+            {{ form.sampleCount }} 轮采样 ＝ {{ estimate.quote.total }} 次查询
           </p>
-          <p>当前档位 {{ quote.range }} 次，每次执行生成一份报告。</p>
+          <p>当前档位 {{ estimate.quote.range }} 次，每次执行生成一份报告。</p>
         </template>
-        <p v-else>请至少选择一个平台并填写采样轮次。</p>
+        <p v-else-if="!estimate.loading">请至少选择一个平台并填写采样轮次。</p>
       </div>
     </div>
     <template #footer>
       <ElButton @click="visible = false">返回修改问句</ElButton>
       <ElButton
         type="primary"
-        :disabled="!quote"
+        :disabled="!estimate.quote"
         @click="confirm"
       >
         确认并开始诊断
@@ -100,7 +102,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, watch } from "vue";
 import {
   ElButton,
   ElCheckbox,
@@ -114,7 +116,7 @@ import {
 import { formatDate } from "../../../utils/dateFormat.js";
 import { getDiagnosisQuote } from "../../../apis/brand.js";
 import { SCHEDULE_TYPE_OPTIONS } from "../../../utils/monitorConfig.js";
-import { platformColor } from "../../../utils/platformTheme.js";
+import AiPlatform from "../../../components/AiPlatform.vue";
 
 /** 任务周期说明。 */
 const SCHEDULE_HINTS = {
@@ -145,33 +147,42 @@ const props = defineProps({
 });
 const visible = defineModel({
   type: Boolean,
+  required: true,
 });
 const emit = defineEmits(["confirm"]);
 
 const today = formatDate(new Date(), "YYYY-MM-DD");
-const startDate = ref(props.queryDate >= today ? props.queryDate : today);
 const isPastDate = (date) => formatDate(date, "YYYY-MM-DD") < today;
-const selected = ref([...props.platforms]);
-const sampleCount = ref(2);
-const scheduleType = ref("once");
-const quote = ref(null);
-const quoting = ref(false);
-const quoteError = ref("");
-const scheduleHint = computed(() => SCHEDULE_HINTS[scheduleType.value]);
+
+// 配置平台与采样
+const form = reactive({
+  startDate: props.queryDate >= today ? props.queryDate : today,
+  platforms: [...props.platforms],
+  sampleCount: 2,
+  scheduleType: "once",
+});
+const scheduleHint = computed(() => SCHEDULE_HINTS[form.scheduleType]);
 const config = computed(() => ({
-  platforms: [...selected.value],
-  sampleCount: sampleCount.value,
-  scheduleType: scheduleType.value,
+  platforms: [...form.platforms],
+  sampleCount: form.sampleCount,
+  scheduleType: form.scheduleType,
 }));
+
+// 预计积分
+const estimate = reactive({
+  quote: null,
+  loading: false,
+  error: "",
+});
 let quoteTimer;
 let quoteRequestId = 0;
 
 // 获取预计积分
 const loadQuote = () => {
   clearTimeout(quoteTimer);
-  quote.value = null;
-  quoteError.value = "";
-  quoting.value = false;
+  estimate.quote = null;
+  estimate.error = "";
+  estimate.loading = false;
   const requestId = ++quoteRequestId;
   const settings = config.value;
   if (
@@ -182,39 +193,45 @@ const loadQuote = () => {
   ) {
     return;
   }
-  quoting.value = true;
+  estimate.loading = true;
   quoteTimer = setTimeout(() => {
-    getDiagnosisQuote({ questionCount: props.questionCount, ...settings })
+    getDiagnosisQuote({
+      questionCount: props.questionCount,
+      ...settings,
+    })
       .then((response) => {
         if (requestId !== quoteRequestId) return;
         if (response?.code !== 200 || !response.data) {
           throw new Error(response?.message || "未获取到有效报价");
         }
-        quote.value = response.data;
+        estimate.quote = response.data;
       })
       .catch((error) => {
         if (requestId !== quoteRequestId) return;
-        quoteError.value = error.message || "积分预估失败";
+        estimate.error = error.message || "积分预估失败";
       })
       .finally(() => {
-        if (requestId === quoteRequestId) quoting.value = false;
+        if (requestId === quoteRequestId) estimate.loading = false;
       });
   }, 200);
 };
 
 // 确认并开始诊断
 const confirm = () => {
-  if (!visible.value || !quote.value) return;
+  if (!visible.value || !estimate.quote) return;
   visible.value = false;
   emit("confirm", {
     ...config.value,
-    startDate: startDate.value,
+    startDate: form.startDate,
   });
 };
 
-onBeforeUnmount(() => clearTimeout(quoteTimer));
+onBeforeUnmount(() => {
+  quoteRequestId++;
+  clearTimeout(quoteTimer);
+});
 
-watch([visible, config, () => props.questionCount], () => loadQuote(), {
+watch([visible, config, () => props.questionCount], loadQuote, {
   immediate: true,
 });
 </script>
@@ -262,20 +279,13 @@ h3 {
   background: #f3f7ff;
 }
 
-i {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 3px;
-  border-radius: 50%;
-}
-
 .el-select,
 .el-input-number {
   width: 192px;
 }
 
 .quote {
+  min-height: 84px;
   margin-top: 16px;
   padding: 12px 16px;
   background: #f3f7ff;

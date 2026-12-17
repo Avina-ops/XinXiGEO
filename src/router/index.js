@@ -62,7 +62,7 @@ router.beforeEach((to) => {
   }
   return getAccount()
     .then((resData) => {
-      currentUser.value = resData.user;
+      currentUser.value = resData.data.user;
       return currentUser.value ? true : { name: "login" };
     })
     .catch(() => {

@@ -1,18 +1,24 @@
-import request from "../utils/request.js";
 import {
   getMockAccount,
   loginMockAccount,
-  logoutMockAccount,
   registerMockAccount,
+  logoutMockAccount,
 } from "../mocks/account.js";
+// import request from "../utils/request.js";
 
 /**
  * 获取当前登录用户。
  * @returns {Promise<Object>} 接口响应，user 为 null 表示未登录。
  */
 export const getAccount = () => {
-  // return request({ url: "/api/auth/me", method: "get" });
-  return getMockAccount();
+  // return request({
+  //   url: "/api/auth/me",
+  //   method: "get",
+  // });
+  return Promise.resolve().then(async () => ({
+    code: 200,
+    data: await getMockAccount(),
+  }));
 };
 
 /**
@@ -21,8 +27,15 @@ export const getAccount = () => {
  * @returns {Promise<Object>} 接口响应。
  */
 export const loginAccount = (data) => {
-  // return request({ url: "/api/auth/login", method: "post", data });
-  return loginMockAccount(data);
+  // return request({
+  //   url: "/api/auth/login",
+  //   method: "post",
+  //   data,
+  // });
+  return Promise.resolve().then(async () => ({
+    code: 200,
+    data: await loginMockAccount(data),
+  }));
 };
 
 /**
@@ -31,8 +44,15 @@ export const loginAccount = (data) => {
  * @returns {Promise<Object>} 接口响应。
  */
 export const registerAccount = (data) => {
-  // return request({ url: "/api/auth/register", method: "post", data });
-  return registerMockAccount(data);
+  // return request({
+  //   url: "/api/auth/register",
+  //   method: "post",
+  //   data,
+  // });
+  return Promise.resolve().then(async () => ({
+    code: 200,
+    data: await registerMockAccount(data),
+  }));
 };
 
 /**
@@ -40,6 +60,13 @@ export const registerAccount = (data) => {
  * @returns {Promise<Object>} 接口响应。
  */
 export const logoutAccount = () => {
-  // return request({ url: "/api/auth/logout", method: "post", data: {} });
-  return logoutMockAccount();
+  // return request({
+  //   url: "/api/auth/logout",
+  //   method: "post",
+  //   data: {},
+  // });
+  return Promise.resolve().then(async () => ({
+    code: 200,
+    data: await logoutMockAccount(),
+  }));
 };

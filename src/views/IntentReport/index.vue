@@ -1,17 +1,16 @@
 <template>
-  <p
-    v-if="loading"
-    role="status"
-  >
-    正在加载报告…
-  </p>
+  <LoadingPanel v-if="loading" />
   <ErrorBar
     v-else-if="error"
     :message="error"
     @retry="load"
   />
+  <ElEmpty
+    v-else-if="!report"
+    description="暂无已生成的洞察报告"
+  />
   <article
-    v-else-if="report"
+    v-else
     ref="reportPage"
     :key="route.params.reportId"
     class="report"
@@ -29,6 +28,7 @@
       </ElButton>
     </header>
 
+    <!-- 报告导览 -->
     <nav
       ref="reportNav"
       v-if="!demandOnly"
@@ -64,6 +64,7 @@
       </ElButton>
     </nav>
 
+    <!-- 报告说明 -->
     <section
       v-if="!demandOnly"
       ref="intro"
@@ -85,6 +86,7 @@
       </dl>
     </section>
 
+    <!-- 分析范围与种子词 -->
     <section
       v-if="!demandOnly"
       ref="scope"
@@ -110,6 +112,7 @@
       </dl>
     </section>
 
+    <!-- 用户需求洞察 -->
     <h2
       v-if="!demandOnly"
       ref="analysis"
@@ -118,48 +121,34 @@
       {{ moduleTitle }}
     </h2>
 
+    <!-- 用户问题 -->
     <section>
       <div class="section-heading">
         <h3>
           <ElIcon><ChatLineSquare /></ElIcon>
           用户问题 Top{{ report.hot.length }}
           <ElTooltip
-            :content="sectionTips.hot"
+            content="展示用户围绕品牌提问最多的问题榜单，按提问热度从高到低排列。越靠前代表越多用户关心，可优先作为内容与营销的选题方向。"
             placement="top"
             width="280"
           >
             <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
           </ElTooltip>
         </h3>
-        <div class="section-tools">
-          <ElInput
-            v-model="hotFilter.query"
-            :prefix-icon="Search"
-            placeholder="搜索当前榜单"
-            clearable
-          />
-          <ElSelect
-            v-model="hotFilter.attribute"
-            placeholder="提问词属性"
-            clearable
-          >
-            <ElOption
-              v-for="item in hotAttributes"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </ElSelect>
-        </div>
+        <QuestionFilters
+          v-model:query="filters.hot.query"
+          v-model:attribute="filters.hot.attribute"
+          :attributes="hotAttributes"
+        />
       </div>
       <QuestionList
         :questions="report.hot"
-        external-filter
-        :filter-query="hotFilter.query"
-        :filter-attribute="hotFilter.attribute"
+        :filter-query="filters.hot.query"
+        :filter-attribute="filters.hot.attribute"
       />
     </section>
 
+    <!-- 种子词维度聚类 / 用户问题：总主题分布 -->
     <section
       v-for="part in sections"
       :key="part.key"
@@ -176,26 +165,11 @@
             <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
           </ElTooltip>
         </h3>
-        <div class="section-tools">
-          <ElInput
-            v-model="part.filter.query"
-            :prefix-icon="Search"
-            placeholder="搜索当前榜单"
-            clearable
-          />
-          <ElSelect
-            v-model="part.filter.attribute"
-            placeholder="提问词属性"
-            clearable
-          >
-            <ElOption
-              v-for="item in partAttributes(part)"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </ElSelect>
-        </div>
+        <QuestionFilters
+          v-model:query="part.filter.query"
+          v-model:attribute="part.filter.attribute"
+          :attributes="part.attributes"
+        />
       </div>
       <ElTable
         :ref="(table) => (groupTables[part.key] = table)"
@@ -209,19 +183,13 @@
             <div class="detail">
               <QuestionList
                 :questions="row.questions"
-                external-filter
                 :filter-query="part.filter.query"
                 :filter-attribute="part.filter.attribute"
               />
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn
-          v-if="part.seed"
-          type="index"
-          label="排名"
-          width="68"
-        />
+        <ReportRankColumn v-if="part.seed" />
         <ElTableColumn
           :label="part.seed ? '种子词' : '主题类型'"
           prop="name"
@@ -258,8 +226,9 @@
 </template>
 
 <script setup>
+import ReportRankColumn from "../../components/ReportRankColumn.vue";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
-import { computed, reactive, onBeforeUnmount, ref, watch } from "vue";
+import { computed, reactive, onBeforeUnmount, ref, toRefs, watch } from "vue";
 import {
   Back,
   Calendar,
@@ -270,22 +239,21 @@ import {
   Histogram,
   PieChart,
   QuestionFilled,
-  Search,
 } from "@element-plus/icons-vue";
 import {
   ElButton,
+  ElEmpty,
   ElIcon,
-  ElInput,
   ElMessage,
-  ElOption,
-  ElSelect,
   ElTable,
   ElTableColumn,
   ElTooltip,
 } from "element-plus";
 import { useRoute } from "vue-router";
+import LoadingPanel from "../../components/LoadingPanel.vue";
 import ErrorBar from "../../components/ErrorBar.vue";
 import { getIntentReport, getIntentReports } from "../../apis/reports.js";
+import QuestionFilters from "./QuestionFilters.vue";
 import QuestionList from "./QuestionList.vue";
 
 const route = useRoute();
@@ -297,7 +265,6 @@ const wordTone = {
   行业核心词: "industry",
 };
 const sectionTips = {
-  hot: "展示用户围绕品牌提问最多的问题榜单，按提问热度从高到低排列。越靠前代表越多用户关心，可优先作为内容与营销的选题方向。",
   seeds:
     "按品牌词、产品词、行业核心词等种子词分组，统计每组关联的用户问题。用于判断用户讨论集中在哪些关键词方向上。",
   topics:
@@ -322,30 +289,43 @@ const navigation = [
 ];
 
 // 加载报告数据
-const report = ref(null);
-const loading = ref(false);
-const error = ref("");
+const reportState = reactive({
+  report: null,
+  loading: false,
+  error: "",
+  exporting: false,
+});
+const { report, loading, error, exporting } = toRefs(reportState);
 let requestId = 0;
 
 const load = async () => {
   const id = ++requestId;
   loading.value = true;
+  report.value = null;
   error.value = "";
   try {
     let reportId = route.params.reportId;
     if (demandOnly.value) {
       const list = await getIntentReports();
       if (id !== requestId) return;
-      if (list?.code !== 200) {
+      if (list?.code !== 200 || !Array.isArray(list.data?.lists)) {
         throw new Error(list?.message || "洞察报告列表加载失败。");
       }
-      reportId = list.data?.lists?.find((item) => item.report_id)?.report_id;
-      if (!reportId) throw new Error("暂无已生成的洞察报告。");
+      reportId = list.data.lists.find((item) => item.report_id)?.report_id;
+      if (!reportId) return;
     }
     const response = await getIntentReport(reportId);
     if (id !== requestId) return;
     if (response?.code !== 200 || !response.data) {
       throw new Error(response?.message || "未获取到报告数据。");
+    }
+    const { hot, seeds, topics, rangeWords } = response.data;
+    if (
+      ![hot, seeds, topics, rangeWords].every(Array.isArray) ||
+      !rangeWords.every((group) => Array.isArray(group.words)) ||
+      ![...seeds, ...topics].every((group) => Array.isArray(group.questions))
+    ) {
+      throw new Error("洞察报告数据不完整，请重试。");
     }
     report.value = response.data;
   } catch (reason) {
@@ -361,15 +341,16 @@ onBeforeUnmount(() => {
   requestId++;
 });
 
-// 过滤用户问题
-const hotFilter = reactive({
+// 用户需求洞察
+const createFilter = () => ({
   query: "",
   attribute: "",
 });
-
-// 榜单筛选状态
-const seedFilter = reactive({ query: "", attribute: "" });
-const topicFilter = reactive({ query: "", attribute: "" });
+const filters = reactive({
+  hot: createFilter(),
+  seeds: createFilter(),
+  topics: createFilter(),
+});
 
 // 提取提问词属性
 const attributeOptions = (groups) => [
@@ -384,22 +365,21 @@ const attributeOptions = (groups) => [
 const hotAttributes = computed(() =>
   attributeOptions([{ questions: report.value.hot }]),
 );
-const partAttributes = (part) => attributeOptions(part.groups);
 
 const groupTables = {};
 const reportPage = ref(null);
 const { reportNav, activeIndex, goToSection } = useReportNavigation(() =>
   navigation.map((item) => item.target.value),
 );
-const exporting = ref(false);
 
 const exportReport = async () => {
   if (exporting.value || !reportPage.value) return;
+  const id = requestId;
   exporting.value = true;
   try {
     const { downloadIntentReport } =
       await import("../../utils/downloadIntentReport.js");
-    if (reportPage.value && !demandOnly.value) {
+    if (id === requestId && reportPage.value && !demandOnly.value) {
       downloadIntentReport(reportPage.value, report.value, sections.value);
     }
   } catch {
@@ -419,22 +399,27 @@ const sections = computed(() => [
       report.value.seeds.length +
       " 分布",
     groups: report.value.seeds,
+    attributes: attributeOptions(report.value.seeds),
     seed: true,
-    filter: seedFilter,
+    filter: filters.seeds,
   },
   {
     key: "topics",
     icon: PieChart,
     title: "用户问题：总主题分布",
     groups: report.value.topics,
+    attributes: attributeOptions(report.value.topics),
     seed: false,
-    filter: topicFilter,
+    filter: filters.topics,
   },
 ]);
 
 watch(
   [demandOnly, () => route.params.reportId],
   () => {
+    for (const filter of Object.values(filters)) {
+      Object.assign(filter, createFilter());
+    }
     load();
   },
   { immediate: true },

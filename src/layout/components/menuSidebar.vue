@@ -50,7 +50,7 @@
             </ElMenuItem>
             <template v-if="item.menu_code === 'visibilityGroup'">
               <ElMenuItem
-                v-for="section in sections"
+                v-for="section in visibilityNavigation.sections"
                 :key="section.key"
                 :index="'#' + section.key"
                 class="submenu-title-noDropdown select-none"
@@ -66,6 +66,22 @@
                   />
                 </ElIcon>
                 <span class="menu-label">{{ section.name }}</span>
+              </ElMenuItem>
+              <ElMenuItem
+                index="replies"
+                class="submenu-title-noDropdown select-none"
+              >
+                <ElIcon class="menu-icon">
+                  <Loading
+                    v-if="pendingSection === 'replies'"
+                    class="is-loading"
+                  />
+                  <component
+                    v-else
+                    :is="getMenuIcon('replies')"
+                  />
+                </ElIcon>
+                <span class="menu-label">回复明细</span>
               </ElMenuItem>
             </template>
           </ElSubMenu>
@@ -115,15 +131,11 @@ import {
   EditPen,
   Promotion,
   TrendCharts,
+  Tickets,
   Menu,
-  Fold,
-  Expand,
 } from "@element-plus/icons-vue";
 import { multiTags } from "../../stores/modules/tags.js";
-import {
-  visibilityNavigation,
-  visibilitySections,
-} from "../../stores/modules/visibilityNavigation.js";
+import { visibilityNavigation } from "../../stores/modules/visibilityNavigation.js";
 import { menuLists } from "../../stores/modules/menu.js";
 import {
   sidebarCollapsed,
@@ -148,6 +160,7 @@ const menuIcons = {
   citation: Link,
   direct: Connection,
   card: ShoppingBag,
+  replies: Tickets,
   optimize: Setting,
   optimization: Aim,
   contentProduction: EditPen,
@@ -160,58 +173,66 @@ const getMenuIcon = (code) => menuIcons[code] || Menu;
 const route = useRoute();
 const isCollapse = computed(() => sidebarCollapsed.value);
 const router = useRouter();
-const sections = computed(
-  () => visibilityNavigation.value?.sections.value ?? visibilitySections(),
-);
 const defaultActive = computed(() => {
+  if (route.name === "visibilityReplies") return "replies";
   if (route.name !== "visibilityReport")
     return route.meta.activeMenu || route.path;
-  const index = visibilityNavigation.value?.activeIndex.value ?? 0;
-  return "#" + sections.value[index]?.key;
+  const { sections, activeIndex } = visibilityNavigation;
+  return "#" + sections[activeIndex]?.key;
 });
 
 const pendingSection = ref("");
 let selection = 0;
-const selectMenu = async (path) => {
-  if (pendingSection.value === path) return;
-  pendingSection.value = "";
-  const id = ++selection;
-  if (!path.startsWith("#")) return router.push(path);
-  const nav = visibilityNavigation.value;
-  if (nav) {
-    nav.goToSection(
-      sections.value.findIndex((item) => "#" + item.key === path),
-    );
-    return;
-  }
-
+const findReportId = async (id, pendingKey) => {
   const openReport = multiTags.value.findLast(
     (tag) => router.resolve(tag.path).name === "visibilityReport",
   );
   let reportId =
-    route.name === "visibilityReplies"
+    route.name === "visibilityReport" || route.name === "visibilityReplies"
       ? route.params.reportId
       : openReport && router.resolve(openReport.path).params.reportId;
-  if (!reportId) {
-    try {
-      pendingSection.value = path;
-      const { getVisibilityList } = await import("../../apis/reports.js");
-      if (id !== selection) return;
-      const response = await getVisibilityList({
-        page: 1,
-        page_size: 1,
-        project_status: "completed",
-      });
-      if (id !== selection) return;
-      if (response.code !== 200) throw new Error(response.message);
-      reportId = response.data?.lists?.[0]?.report_id;
-    } catch (error) {
-      if (id !== selection) return;
-      ElMessage.error(error.message || "获取诊断报告失败，请从列表重试。");
-    } finally {
-      if (id === selection) pendingSection.value = "";
-    }
+  if (reportId) return reportId;
+  try {
+    pendingSection.value = pendingKey;
+    const { getProjectList } = await import("../../apis/project.js");
+    if (id !== selection) return "";
+    const response = await getProjectList({
+      page: 1,
+      page_size: 1,
+      project_status: "completed",
+    });
+    if (id !== selection) return "";
+    if (response.code !== 200) throw new Error(response.message);
+    return response.data?.lists?.[0]?.report_id || "";
+  } catch (error) {
+    if (id !== selection) return "";
+    ElMessage.error(error.message || "获取诊断报告失败，请从列表重试。");
+    return "";
+  } finally {
+    if (id === selection) pendingSection.value = "";
   }
+};
+
+const selectMenu = async (path) => {
+  if (pendingSection.value === path) return;
+  pendingSection.value = "";
+  const id = ++selection;
+  if (!path.startsWith("#") && path !== "replies") return router.push(path);
+  if (path === "replies") {
+    const reportId = await findReportId(id, path);
+    if (id !== selection) return;
+    if (!reportId) return router.push("/projects");
+    return router.push({
+      name: "visibilityReplies",
+      params: { reportId },
+    });
+  }
+  if (route.name === "visibilityReport") {
+    visibilityNavigation.target = path;
+    return;
+  }
+  const reportId = await findReportId(id, path);
+  if (id !== selection) return;
   if (!reportId) return router.push("/projects");
   return router.push({
     name: "visibilityReport",

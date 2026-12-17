@@ -87,13 +87,15 @@ const keywords = [
     variant: "industry",
   },
 ];
-const form = reactive({
-  brandName: props.profile.brandName,
-  brandDescription: props.profile.brandDescription,
-  brandKeywords: [...props.profile.brandKeywords],
-  productKeywords: [...props.profile.productKeywords],
-  industryKeywords: [...props.profile.industryKeywords],
+const copyProfile = (profile) => ({
+  brandName: profile.brandName,
+  brandDescription: profile.brandDescription,
+  brandKeywords: [...profile.brandKeywords],
+  productKeywords: [...profile.productKeywords],
+  industryKeywords: [...profile.industryKeywords],
 });
+
+const form = reactive(copyProfile(props.profile));
 
 const submit = () => {
   if (props.busy || props.confirmed) return;
@@ -104,10 +106,14 @@ const submit = () => {
   }
   if (!form.brandKeywords.length)
     return ElMessage.warning("请至少添加一个品牌词");
-  emit("confirm", { ...form });
+  emit("confirm", copyProfile(form));
 };
 
-watch(form, () => emit("change", { ...form }));
+watch(form, () => {
+  if (!props.busy && !props.confirmed) {
+    emit("change", copyProfile(form));
+  }
+});
 </script>
 
 <style scoped>

@@ -271,12 +271,12 @@ const props = defineProps({
 const emit = defineEmits(["change", "confirm"]);
 
 // 问句组数据
-const groups = ref(
-  props.plan.groups.map((group) => ({
+const copyGroups = (items) =>
+  items.map((group) => ({
     ...group,
     questions: group.questions.map((question) => ({ ...question })),
-  })),
-);
+  }));
+const groups = ref(copyGroups(props.plan.groups));
 
 // 当前展开的意图
 const opened = ref(groups.value[0]?.id);
@@ -413,7 +413,13 @@ const submit = () => {
   emit("confirm", selected.value);
 };
 
-watch(groups, () => emit("change", groups.value), { deep: true });
+watch(
+  groups,
+  (items) => {
+    emit("change", copyGroups(items));
+  },
+  { deep: true },
+);
 </script>
 
 <style scoped>

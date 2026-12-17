@@ -11,7 +11,7 @@
       v-if="error"
       @click="loadQuestions"
     >
-      加载失败，点击重试
+      {{ error }}，点击重试
     </ElButton>
     <ElTable
       v-else
@@ -43,21 +43,14 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import {
-  ElButton,
-  ElInput,
-  ElTable,
-  ElTableColumn,
-  ElLoading,
-} from "element-plus";
+import { ElButton, ElInput, ElTable, ElTableColumn } from "element-plus";
 import { getProjects } from "../../apis/monitor.js";
 import { currentUser } from "../../stores/modules/account.js";
 
-const vLoading = ElLoading.directive;
 const keyword = ref("");
 const questions = ref([]);
 const loading = ref(false);
-const error = ref(false);
+const error = ref("");
 const filtered = computed(() => {
   const search = keyword.value.trim().toLowerCase();
   return questions.value.filter(({ product, intentLabel, text }) =>
@@ -68,18 +61,18 @@ const filtered = computed(() => {
 const loadQuestions = async () => {
   if (loading.value) return;
   loading.value = true;
-  error.value = false;
+  error.value = "";
   try {
-    const projects = await getProjects(currentUser.value.id);
-    questions.value = projects.flatMap((project) =>
+    const response = await getProjects(currentUser.value.id);
+    questions.value = response.data.lists.flatMap((project) =>
       (project.monitor?.questions || []).map((item) => ({
         ...item,
         key: project.id + ":" + item.id,
         product: project.brand.productName,
       })),
     );
-  } catch {
-    error.value = true;
+  } catch (cause) {
+    error.value = cause.message || "加载失败";
   } finally {
     loading.value = false;
   }

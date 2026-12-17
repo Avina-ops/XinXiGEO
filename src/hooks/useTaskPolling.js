@@ -13,6 +13,7 @@ const useTaskPolling = () => {
   const polling = ref(false);
   let timer = null;
   let sequence = 0;
+  let cancelPending = null;
   let disposed = false;
 
   /**
@@ -20,6 +21,9 @@ const useTaskPolling = () => {
    * @returns {void}
    */
   const stop = () => {
+    sequence++;
+    cancelPending?.();
+    cancelPending = null;
     clearTimeout(timer);
     timer = null;
     polling.value = false;
@@ -31,8 +35,11 @@ const useTaskPolling = () => {
    * @returns {Promise<Object>} 任务完成时返回结果，失败时抛出错误。
    */
   const run = (taskId) => {
+    if (disposed) return Promise.resolve(null);
+    stop();
     return new Promise((resolve, reject) => {
-      const current = (sequence += 1);
+      const current = sequence;
+      cancelPending = () => resolve(null);
       polling.value = true;
       const next = () => {
         getOptimizeTaskStatus({ task_id: taskId })
@@ -43,16 +50,16 @@ const useTaskPolling = () => {
               throw new Error(data.message || "任务执行失败，请重试。");
             }
             if (data.status === "completed") {
-              stop();
               resolve(data.result);
+              stop();
               return;
             }
             timer = setTimeout(next, POLL_INTERVAL);
           })
           .catch((error) => {
             if (disposed || current !== sequence) return;
-            stop();
             reject(error);
+            stop();
           });
       };
       next();
@@ -61,7 +68,6 @@ const useTaskPolling = () => {
 
   onBeforeUnmount(() => {
     disposed = true;
-    sequence += 1;
     stop();
   });
 

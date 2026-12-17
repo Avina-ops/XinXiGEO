@@ -25,9 +25,49 @@ export const intentReport = async (reportId) => {
   return (await import("./intentM8.json")).default;
 };
 
-export const visibilityReport = async (reportId) => {
+// 整体表现总览
+const overview = (report) => ({
+  brand: report.brand,
+  date: report.date,
+  platforms: report.platforms,
+  questionCount: report.questionCount,
+  sampleCount: report.sampleCount,
+  responseCount: report.responseCount,
+  expectedCount: report.expectedCount,
+  score: report.score,
+  trend: report.trend,
+  dimensions: report.blocks.map((block) => ({
+    key: block.key,
+    name: block.name,
+    scoreLabel: block.scoreLabel,
+    score: block.score,
+    labels: block.labels,
+    metrics: block.metrics,
+    rules: block.rules,
+  })),
+});
+
+// 各模块共用同一份报告快照，避免评分和趋势口径不一致。
+export const visibilityModule = async (reportId, section) => {
   requireSample(reportId);
-  return (await import("./visibility/report.json")).default;
+  const report = (await import("./visibility/report.json")).default;
+  const modules = {
+    overview: () => overview(report),
+    sources: () => ({ sources: report.sources }),
+    direct: () => ({ direct: report.direct }),
+    cards: () => ({
+      cardStatus: report.cardStatus,
+      cardNote: report.cardNote,
+    }),
+  };
+  const data = modules[section]
+    ? modules[section]()
+    : report.blocks.find((block) => block.key === section);
+  if (!data) throw new Error("未找到对应的报告模块。");
+  return {
+    code: 200,
+    data,
+  };
 };
 
 const responseRows = async (reportId) => {

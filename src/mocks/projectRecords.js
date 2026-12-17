@@ -300,7 +300,7 @@ export const monitorRounds = (id) => {
   return rounds;
 };
 
-export const readMonitorProject = ({ userId, projectId }) => {
+const readMonitorProject = ({ userId, projectId }) => {
   const demo = findDemo(projectId);
   if (!demo) {
     const project = readProject(userId, projectId);

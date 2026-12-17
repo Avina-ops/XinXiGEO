@@ -48,25 +48,6 @@ export const resultRates = (row, sampleTotal) => ({
 });
 
 /**
- * 生成一组结果的品牌提及率与官网引用率，分母为平台数乘以每平台采样次数。
- * @param {Array<Object>} rows 监测结果数组。
- * @param {number} sampleTotal 每平台采样次数。
- * @returns {{brandMentionRate: number|null, officialCiteRate: number|null}} 两个百分比。
- */
-export const groupRates = (rows, sampleTotal) => {
-  const list = (rows || []).filter(Boolean);
-  const samples = Number.isFinite(sampleTotal) ? sampleTotal : 0;
-  const total = list.length * samples;
-  if (!total) return { brandMentionRate: null, officialCiteRate: null };
-  const mentions = list.reduce((sum, row) => sum + mentionCountOf(row), 0);
-  const cites = list.reduce((sum, row) => sum + citeCountOf(row), 0);
-  return {
-    brandMentionRate: toRate(mentions, total),
-    officialCiteRate: toRate(cites, total),
-  };
-};
-
-/**
  * 给监测结果行补上品牌提及率与官网引用率，模拟接口返回字段。
  * @param {Array<Object>} rows 监测结果数组。
  * @param {number} sampleTotal 每平台采样次数。

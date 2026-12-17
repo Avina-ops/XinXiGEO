@@ -1,3 +1,5 @@
+@import "./reportTable.css";
+
 :root {
   /* 主色与主题 */
   --geo-font-size-base: 16px;
@@ -313,26 +315,6 @@ nav .nav-link.el-button[aria-current="location"] {
   font-size: var(--geo-font-size-base);
 }
 
-/* 监测平台标识 */
-.platform-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border: 1px solid var(--platform-color);
-  border-radius: 10px;
-  color: var(--platform-color);
-  font-size: var(--geo-font-size-base);
-  font-weight: 600;
-  line-height: 18px;
-}
-.platform-chip__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--platform-color);
-}
-
 /* 详情页通用区块：元信息、分组卡片与字段 */
 .detail-meta {
   display: flex;
@@ -349,14 +331,9 @@ nav .nav-link.el-button[aria-current="location"] {
   font-weight: 600;
 }
 
-.detail-hint {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--el-text-color-secondary);
-  font-size: var(--geo-font-size-base);
+/* Element Plus 局部加载遮罩 */
+.el-loading-parent--relative > .el-loading-mask {
+  border-radius: inherit;
 }
 
 .panel-card {
@@ -449,4 +426,29 @@ nav .nav-link.el-button[aria-current="location"] {
 }
 .sidebar-container .el-menu--inline > .el-menu-item {
   padding-left: 30px !important;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 20px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--el-text-color-secondary);
+  font-size: var(--geo-font-size-base);
+}
+
+.empty-state .el-icon {
+  font-size: var(--geo-font-size-base);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.el-table:has(> .el-loading-mask) .el-table__empty-text {
+  visibility: hidden;
 }

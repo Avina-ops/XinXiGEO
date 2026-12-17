@@ -1,11 +1,6 @@
 <template>
   <div class="strategy-detail">
-    <p
-      v-if="detail.loading"
-      class="detail-hint"
-    >
-      正在加载优化策略…
-    </p>
+    <LoadingPanel v-if="detail.loading" />
 
     <ErrorBar
       v-else-if="detail.error"
@@ -384,6 +379,7 @@ import {
   List,
   MagicStick,
 } from "@element-plus/icons-vue";
+import LoadingPanel from "../../components/LoadingPanel.vue";
 import ErrorBar from "../../components/ErrorBar.vue";
 import AgentThinking from "../BrandResearch/components/AgentThinking.vue";
 import useTaskPolling from "../../hooks/useTaskPolling.js";
@@ -532,7 +528,7 @@ const runTask = ({ type, text, request, onSuccess, errorText }) => {
       return onSuccess(result);
     })
     .catch((error) => {
-      ElMessage.error(error.message || errorText);
+      if (!disposed) ElMessage.error(error.message || errorText);
     })
     .finally(() => {
       task.type = "";

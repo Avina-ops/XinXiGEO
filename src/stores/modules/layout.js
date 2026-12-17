@@ -7,3 +7,6 @@ export const sidebarCollapsed = shallowRef(false);
 export const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value;
 };
+
+/** 并发请求全部结束后再关闭全局进度提示。 */
+export const pendingRequests = shallowRef(0);

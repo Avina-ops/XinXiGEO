@@ -1,40 +1,12 @@
 <template>
   <div class="question-list">
-    <div
-      v-if="!externalFilter"
-      class="tools"
-    >
-      <ElInput
-        v-model="query"
-        :prefix-icon="Search"
-        placeholder="搜索当前榜单"
-        clearable
-      />
-      <ElSelect
-        v-model="attribute"
-        placeholder="提问词属性"
-        clearable
-      >
-        <ElOption
-          v-for="item in attributes"
-          :key="item"
-          :label="item"
-          :value="item"
-        />
-      </ElSelect>
-    </div>
     <ElTable
       :data="visibleRows"
       @sort-change="changeSort"
       row-key="rank"
       empty-text="暂无匹配问题，请调整搜索词或属性"
     >
-      <ElTableColumn
-        label="序号"
-        prop="rank"
-        width="64"
-        align="center"
-      />
+      <ReportRankColumn use-rank />
       <ElTableColumn
         :label="'用户Top' + questions.length + '问题'"
         min-width="230"
@@ -99,23 +71,15 @@
 </template>
 
 <script setup>
+import ReportRankColumn from "../../components/ReportRankColumn.vue";
 import { computed, ref, watch } from "vue";
-import { Search } from "@element-plus/icons-vue";
-import {
-  ElButton,
-  ElInput,
-  ElOption,
-  ElSelect,
-  ElTable,
-  ElTableColumn,
-} from "element-plus";
+import { ElButton, ElTable, ElTableColumn } from "element-plus";
 
 const props = defineProps({
   questions: {
     type: Array,
     required: true,
   },
-  externalFilter: Boolean,
   filterQuery: {
     type: String,
     default: "",
@@ -127,25 +91,14 @@ const props = defineProps({
 });
 
 const expanded = ref(false);
-const query = ref("");
-const attribute = ref("");
 const order = ref(null);
-const attributes = computed(() => [
-  ...new Set(props.questions.flatMap((row) => row.attributes)),
-]);
-const effectiveQuery = computed(() =>
-  props.externalFilter ? props.filterQuery : query.value,
-);
-const effectiveAttribute = computed(() =>
-  props.externalFilter ? props.filterAttribute : attribute.value,
-);
 const filtered = computed(() => {
-  const term = effectiveQuery.value.trim().toLowerCase();
+  const term = props.filterQuery.trim().toLowerCase();
   const rows = props.questions.filter(
     (row) =>
       (row.text + (row.sourceUrl || "")).toLowerCase().includes(term) &&
-      (!effectiveAttribute.value ||
-        row.attributes.includes(effectiveAttribute.value)),
+      (!props.filterAttribute ||
+        row.attributes.includes(props.filterAttribute)),
   );
   if (!order.value) return rows;
   const direction = order.value === "ascending" ? 1 : -1;
@@ -160,7 +113,7 @@ const changeSort = (sort) => {
   order.value = sort.order;
 };
 
-watch([effectiveQuery, effectiveAttribute, order], () => {
+watch([() => props.filterQuery, () => props.filterAttribute, order], () => {
   expanded.value = false;
 });
 </script>

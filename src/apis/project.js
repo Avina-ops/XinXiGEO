@@ -1,10 +1,9 @@
-import request from "../utils/request.js";
 import {
   projectPage,
   monitorRounds,
-  projectPart,
   removeProjectRecord,
 } from "../mocks/projectRecords.js";
+// import request from "../utils/request.js";
 
 /**
  * 获取品牌项目记录列表。
@@ -17,59 +16,7 @@ export const getProjectList = (params = {}) => {
   //   method: "get",
   //   params: { ...params },
   // });
-  return Promise.resolve().then(() => projectPage(params));
-};
-
-const readReportPart = (projectId, part) => {
-  const data = projectPart(projectId, part);
-  if (!data) throw new Error("未找到诊断报告，请返回列表刷新。");
-  return {
-    code: 200,
-    data,
-  };
-};
-
-/**
- * 获取项目详情。
- * @param {Object} params 查询参数，包含 project_id。
- * @returns {Promise<Object>} 接口响应，data 为项目基本信息。
- */
-export const getProjectDetail = (params) => {
-  // return request({
-  //   url: `/projects/${params.project_id}`,
-  //   method: "get",
-  // });
-  return Promise.resolve().then(() => readReportPart(params.project_id, "row"));
-};
-
-/**
- * 获取项目品牌调研资料。
- * @param {Object} params 查询参数，包含 project_id。
- * @returns {Promise<Object>} 接口响应，data 为品牌调研资料。
- */
-export const getProjectBrandProfile = (params) => {
-  // return request({
-  //   url: `/projects/${params.project_id}/brand-profile`,
-  //   method: "get",
-  // });
-  return Promise.resolve().then(() =>
-    readReportPart(params.project_id, "profile"),
-  );
-};
-
-/**
- * 获取项目监控配置。
- * @param {Object} params 查询参数，包含 project_id。
- * @returns {Promise<Object>} 接口响应，data 为监控问题、平台与周期。
- */
-export const getProjectMonitorConfig = (params) => {
-  // return request({
-  //   url: `/projects/${params.project_id}/monitor-config`,
-  //   method: "get",
-  // });
-  return Promise.resolve().then(() =>
-    readReportPart(params.project_id, "config"),
-  );
+  return Promise.resolve().then(() => projectPage(params, true));
 };
 
 /**
@@ -79,7 +26,7 @@ export const getProjectMonitorConfig = (params) => {
  */
 export const getProjectMonitorRounds = (params) => {
   // return request({
-  //   url: `/projects/${params.project_id}/monitor-rounds`,
+  //   url: `/projects/${encodeURIComponent(params.project_id)}/monitor-rounds`,
   //   method: "get",
   // });
   return Promise.resolve().then(() => {
@@ -98,7 +45,7 @@ export const getProjectMonitorRounds = (params) => {
  */
 export const deleteProject = (params) => {
   // return request({
-  //   url: `/projects/${params.project_id}`,
+  //   url: `/projects/${encodeURIComponent(params.project_id)}`,
   //   method: "delete",
   // });
   return Promise.resolve().then(() => {
