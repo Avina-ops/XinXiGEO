@@ -6,6 +6,13 @@ import {
 } from "./reportCitations.js";
 import trendCss from "../views/VisibilityReport/trend.css?raw";
 import reportCss from "../views/VisibilityReport/export.css?raw";
+import {
+  dimensionTheme,
+  metricPercent,
+  metricTone,
+  shortfallOf,
+  sortScoreBlocks,
+} from "./visibilityScore.js";
 
 // 转义 HTML 特殊字符
 const escapeHtml = (value) =>
@@ -40,48 +47,8 @@ const rankTable = (labels, rows, target = "") => {
 };
 
 // 评分卡：综合分 + 各维度分数与规则（曝光 → 情感 → 质量）
-const scoreBlockOrder = ["exposure", "sentiment", "quality"];
-const dimensionTheme = {
-  exposure: { score: "#2e63e0", badgeBg: "#eaf1ff", badgeColor: "#4f7ff5" },
-  sentiment: { score: "#e8703a", badgeBg: "#fff2e8", badgeColor: "#e8703a" },
-  quality: {
-    score: "#e34f4f",
-    badgeBg: "#ffeded",
-    badgeColor: "#e34f4f",
-    shortfall: true,
-  },
-};
-const metricTone = (key, label) => {
-  const tones = {
-    exposure: "#2e63e0",
-    sentiment: label.includes("正向")
-      ? "#2eb872"
-      : label.includes("负向")
-        ? "#e34f4f"
-        : "#9aa4b2",
-    quality: label.includes("准确") ? "#e34f4f" : "#2e63e0",
-  };
-  return tones[key] || "#2e63e0";
-};
-const metricPercent = (value) => {
-  const num = parseFloat(value);
-  return Number.isFinite(num) ? Math.min(100, Math.max(0, num)) : 0;
-};
-const shortfallOf = (block) => {
-  let minIndex = 0;
-  block.metrics.forEach((value, i) => {
-    if (metricPercent(value) < metricPercent(block.metrics[minIndex])) {
-      minIndex = i;
-    }
-  });
-  const label = block.labels[minIndex].replace("分", "");
-  return `主要短板：${label}仅 ${block.metrics[minIndex]} 分，是拉低总分的核心项`;
-};
 const scoresBlock = (report, blocks) => {
-  const cards = [...blocks]
-    .sort(
-      (a, b) => scoreBlockOrder.indexOf(a.key) - scoreBlockOrder.indexOf(b.key),
-    )
+  const cards = sortScoreBlocks(blocks)
     .map((block) => {
       const theme = dimensionTheme[block.key] || dimensionTheme.exposure;
       const metrics = block.labels
@@ -117,7 +84,7 @@ const scoresBlock = (report, blocks) => {
   </div>`;
 };
 
-// 单个维度模块
+// 内容质量 / 品牌曝光分析 / 品牌情感分析
 const blockSection = (block, brand, chart) => {
   const metrics = block.labels
     .map((label, i) => {
@@ -182,7 +149,7 @@ const directTable = (item, brand) => {
     ${rankTable(["站点", "域名", "平台引用", "品牌引用", "引用差值"], item.rows)}`;
 };
 
-// 导出所有平台，不受页面当前选中项影响。
+// 引用源分析：导出所有平台，不受页面当前选中项影响。
 const citationSection = (report) => {
   const { overview, details } = groupReportCitations(report);
   const platforms = details

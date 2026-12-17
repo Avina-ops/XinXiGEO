@@ -69,6 +69,7 @@
       </ElButton>
     </nav>
 
+    <!-- 整体表现总览 -->
     <section>
       <h2>
         <ElIcon><DataAnalysis /></ElIcon> 整体表现总览
@@ -171,6 +172,7 @@
       />
     </section>
 
+    <!-- 内容质量 / 品牌曝光分析 / 品牌情感分析 -->
     <section
       v-for="block in blocks"
       :key="block.key"
@@ -307,6 +309,7 @@
       </p>
     </section>
 
+    <!-- 引用源分析 -->
     <section>
       <h2>
         <ElIcon><Link /></ElIcon> 引用源分析
@@ -350,6 +353,7 @@
       </template>
     </section>
 
+    <!-- 直接引用分析 -->
     <section>
       <h2>
         <ElIcon><Connection /></ElIcon> 直接引用分析
@@ -381,6 +385,7 @@
       </div>
     </section>
 
+    <!-- 商品卡分析 -->
     <section>
       <h2>
         <ElIcon><ShoppingBag /></ElIcon> 商品卡分析
@@ -404,7 +409,15 @@ import {
   visibilitySections,
 } from "../../stores/modules/visibilityNavigation.js";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+} from "vue";
 import {
   ElButton,
   ElIcon,
@@ -444,12 +457,24 @@ import {
 } from "../../utils/reportCitations.js";
 import RankTable from "./RankTable.vue";
 import { multiTags } from "../../stores/modules/tags.js";
+import {
+  dimensionTheme,
+  metricPercent,
+  metricTone,
+  shortfallOf,
+  sortScoreBlocks,
+} from "../../utils/visibilityScore.js";
 
 const route = useRoute();
 const router = useRouter();
-const report = ref(null);
-const loading = ref(false);
-const error = ref("");
+
+// 报告加载状态：报告数据、加载中与错误信息属于同一业务。
+const reportState = reactive({
+  report: null,
+  loading: false,
+  error: "",
+});
+const { report, loading, error } = toRefs(reportState);
 let requestId = 0;
 
 const load = async () => {
@@ -491,12 +516,7 @@ onBeforeUnmount(() => {
 });
 
 const blocks = computed(() => report.value?.blocks || []);
-const scoreBlockOrder = ["exposure", "sentiment", "quality"];
-const scoreBlocks = computed(() =>
-  [...blocks.value].sort(
-    (a, b) => scoreBlockOrder.indexOf(a.key) - scoreBlockOrder.indexOf(b.key),
-  ),
-);
+const scoreBlocks = computed(() => sortScoreBlocks(blocks.value));
 const citations = computed(() => groupReportCitations(report.value));
 const root = ref(null);
 const sections = computed(() => visibilitySections(report.value?.blocks));
@@ -521,50 +541,6 @@ const icons = {
   quality: DocumentChecked,
   exposure: Histogram,
   sentiment: PieChart,
-};
-const dimensionTheme = {
-  exposure: {
-    score: "#2e63e0",
-    badgeBg: "#eaf1ff",
-    badgeColor: "#4f7ff5",
-  },
-  sentiment: {
-    score: "#e8703a",
-    badgeBg: "#fff2e8",
-    badgeColor: "#e8703a",
-  },
-  quality: {
-    score: "#e34f4f",
-    badgeBg: "#ffeded",
-    badgeColor: "#e34f4f",
-    shortfall: true,
-  },
-};
-const metricTone = (key, label) => {
-  const tones = {
-    exposure: "#2e63e0",
-    sentiment: label.includes("正向")
-      ? "#2eb872"
-      : label.includes("负向")
-        ? "#e34f4f"
-        : "#9aa4b2",
-    quality: label.includes("准确") ? "#e34f4f" : "#2e63e0",
-  };
-  return tones[key] || "#2e63e0";
-};
-const metricPercent = (value) => {
-  const num = parseFloat(value);
-  return Number.isFinite(num) ? Math.min(100, Math.max(0, num)) : 0;
-};
-const shortfallOf = (block) => {
-  let minIndex = 0;
-  block.metrics.forEach((value, i) => {
-    if (metricPercent(value) < metricPercent(block.metrics[minIndex])) {
-      minIndex = i;
-    }
-  });
-  const label = block.labels[minIndex].replace("分", "");
-  return `主要短板：${label}仅 ${block.metrics[minIndex]} 分，是拉低总分的核心项`;
 };
 const sectionTips = {
   overview: "综合总分反映品牌在所选 AI 平台上的整体表现。",

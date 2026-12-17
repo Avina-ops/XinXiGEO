@@ -249,13 +249,6 @@ nav a {
   line-height: 1.6;
 }
 
-.scores strong {
-  display: block;
-  font-size: 30px;
-  margin: 8px 0;
-  color: #285ee0;
-}
-
 .scores .total {
   background: linear-gradient(140deg, #2453ce, #477ff7);
   color: #fff;
