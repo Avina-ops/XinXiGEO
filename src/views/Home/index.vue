@@ -887,4 +887,30 @@ onMounted(loadDashboard);
     display: none;
   }
 }
+
+@media (max-width: 768px) {
+  .home-page {
+    gap: 12px;
+  }
+
+  .kpi-card {
+    padding: 12px 14px;
+  }
+
+  .kpi-value strong {
+    font-size: 20px;
+  }
+
+  .workflow-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workflow-step:nth-child(3n) .workflow-step__line {
+    display: block;
+  }
+
+  .workflow-step:nth-child(2n) .workflow-step__line {
+    display: none;
+  }
+}
 </style>

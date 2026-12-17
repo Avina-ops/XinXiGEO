@@ -12,10 +12,12 @@
         </h1>
       </div>
       <ElButton
+        class="back-button"
         :icon="Back"
         @click="$router.push('/projects')"
       >
-        返回报告列表
+        <span class="label-full">返回报告列表</span>
+        <span class="label-short">返回</span>
       </ElButton>
     </header>
 
@@ -24,45 +26,51 @@
       ref="reportNav"
       aria-label="报告导览"
     >
-      <span
-        v-if="report"
-        class="nav-date"
-      >
-        <ElIcon class="nav-date__icon">
-          <Calendar />
-        </ElIcon>
-        <span class="nav-date__label">报告日期</span>
-        <strong class="nav-date__value">{{ report.date }}</strong>
-      </span>
-      <b>报告导览</b>
-      <ElButton
-        v-for="(label, i) in navigation"
-        :key="label"
-        class="nav-link"
-        :aria-current="activeIndex === i ? 'location' : undefined"
-        link
-        type="primary"
-        @click="goToSection(i)"
-      >
-        {{ label }}
-      </ElButton>
-      <ElButton
-        class="replies-button"
-        type="primary"
-        plain
-        @click="showReplies()"
-      >
-        回复明细
-      </ElButton>
-      <ElButton
-        type="primary"
-        :icon="Download"
-        :loading="exporting"
-        :disabled="!complete"
-        @click="exportReport"
-      >
-        导出 HTML
-      </ElButton>
+      <div class="nav-links">
+        <b>报告导览</b>
+        <ElButton
+          v-for="(label, i) in navigation"
+          :key="label"
+          class="nav-link"
+          :aria-current="activeIndex === i ? 'location' : undefined"
+          link
+          type="primary"
+          @click="goToSection(i)"
+        >
+          {{ label }}
+        </ElButton>
+      </div>
+      <div class="nav-tools">
+        <span
+          v-if="report"
+          class="nav-date"
+        >
+          <ElIcon class="nav-date__icon">
+            <Calendar />
+          </ElIcon>
+          <span class="nav-date__label">报告日期</span>
+          <strong class="nav-date__value">{{ report.date }}</strong>
+        </span>
+        <ElButton
+          class="replies-button"
+          type="primary"
+          plain
+          @click="showReplies()"
+        >
+          回复明细
+        </ElButton>
+        <ElButton
+          class="export-button"
+          type="primary"
+          :icon="Download"
+          :loading="exporting"
+          :disabled="!complete"
+          @click="exportReport"
+        >
+          <span class="label-full">导出 HTML</span>
+          <span class="label-short">导出</span>
+        </ElButton>
+      </div>
     </nav>
 
     <!-- 研究范围：独立于整体表现总览模块 -->
@@ -835,11 +843,16 @@ nav {
   font-variant-numeric: tabular-nums;
 }
 
-.nav-date + b {
-  margin-left: 2px;
+nav .nav-links,
+nav .nav-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
 }
 
-nav .replies-button.el-button {
+nav .nav-tools {
+  gap: 10px;
   margin-left: auto;
 }
 
@@ -1366,6 +1379,169 @@ p {
   --el-table-header-bg-color: #f4f7fc;
   --el-table-header-text-color: #536b8d;
   --el-table-border-color: #eaf0f8;
+}
+
+.export-button .label-short {
+  display: none;
+}
+
+.back-button .label-short {
+  display: none;
+}
+
+/* 手机端：收窄卡片与导航间距，横向空间不足的区块允许换行 */
+@media (max-width: 768px) {
+  .report {
+    gap: 12px;
+  }
+
+  .report > section {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 18px;
+  }
+
+  header > div {
+    min-width: 0;
+  }
+
+  .back-button.el-button {
+    margin-left: auto;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .back-button :deep(.el-icon) {
+    display: none;
+  }
+
+  .back-button .label-full {
+    display: none;
+  }
+
+  .back-button .label-short {
+    display: inline;
+  }
+
+  nav {
+    gap: 8px 0;
+    padding: 10px 12px;
+  }
+
+  nav .nav-links {
+    display: block;
+    width: 100%;
+  }
+
+  nav .nav-links > b {
+    display: none;
+  }
+
+  nav .nav-link.el-button {
+    display: inline;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    color: #4b5f7d;
+    font-size: 12px;
+    line-height: 2;
+    white-space: normal;
+  }
+
+  nav .nav-link.el-button::after {
+    content: "·";
+    margin: 0 4px;
+    color: #c8d3e5;
+    font-weight: 400;
+  }
+
+  nav .nav-link.el-button:last-child::after {
+    content: "";
+  }
+
+  nav .nav-link.el-button[aria-current="location"] {
+    color: #2563eb;
+    font-weight: 600;
+  }
+
+  nav .nav-link.el-button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  nav .nav-tools {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .nav-date {
+    gap: 5px;
+    padding: 5px 10px;
+  }
+
+  .nav-date__icon,
+  .nav-date__value {
+    font-size: 13px;
+  }
+
+  .nav-date__label {
+    display: none;
+  }
+
+  nav .replies-button.el-button {
+    display: none;
+  }
+
+  .export-button :deep(.el-icon) {
+    display: none;
+  }
+
+  .export-button .label-full {
+    display: none;
+  }
+
+  .export-button .label-short {
+    display: inline;
+  }
+
+  .scope {
+    padding: 10px 12px;
+  }
+
+  .direct-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .direct-platform {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .direct-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .direct-stat {
+    min-width: 0;
+  }
+
+  .direct-stat > span {
+    white-space: normal;
+  }
+
+  .report :deep(h2) {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    font-size: 17px;
+  }
 }
 </style>
 

@@ -21,10 +21,12 @@
         <h1 v-else>用户意图洞察报告 —— {{ report.brand }}</h1>
       </div>
       <ElButton
+        class="back-button"
         :icon="Back"
         @click="$router.push('/intent-reports')"
       >
-        返回洞察报告列表
+        <span class="label-full">返回洞察报告列表</span>
+        <span class="label-short">返回</span>
       </ElButton>
     </header>
 
@@ -34,34 +36,39 @@
       v-if="!demandOnly"
       aria-label="报告导览"
     >
-      <span class="nav-date">
-        <ElIcon class="nav-date__icon">
-          <Calendar />
-        </ElIcon>
-        <span class="nav-date__label">报告日期</span>
-        <strong class="nav-date__value">{{ report.date }}</strong>
-      </span>
-      <b>报告导览</b>
-      <ElButton
-        v-for="(item, i) in navigation"
-        :key="item.label"
-        class="nav-link"
-        :aria-current="activeIndex === i ? 'location' : undefined"
-        link
-        type="primary"
-        @click="goToSection(i)"
-      >
-        {{ item.label }}
-      </ElButton>
-      <ElButton
-        class="export-button"
-        type="primary"
-        :icon="Download"
-        :loading="exporting"
-        @click="exportReport"
-      >
-        导出 HTML
-      </ElButton>
+      <div class="nav-links">
+        <b>报告导览</b>
+        <ElButton
+          v-for="(item, i) in navigation"
+          :key="item.label"
+          class="nav-link"
+          :aria-current="activeIndex === i ? 'location' : undefined"
+          link
+          type="primary"
+          @click="goToSection(i)"
+        >
+          {{ item.label }}
+        </ElButton>
+      </div>
+      <div class="nav-tools">
+        <span class="nav-date">
+          <ElIcon class="nav-date__icon">
+            <Calendar />
+          </ElIcon>
+          <span class="nav-date__label">报告日期</span>
+          <strong class="nav-date__value">{{ report.date }}</strong>
+        </span>
+        <ElButton
+          class="export-button"
+          type="primary"
+          :icon="Download"
+          :loading="exporting"
+          @click="exportReport"
+        >
+          <span class="label-full">导出 HTML</span>
+          <span class="label-short">导出</span>
+        </ElButton>
+      </div>
     </nav>
 
     <!-- 报告说明 -->
@@ -148,17 +155,14 @@
       />
     </section>
 
-    <!-- 种子词维度聚类 / 用户问题：总主题分布 -->
-    <section
-      v-for="part in sections"
-      :key="part.key"
-    >
+    <!-- 种子词维度聚类 -->
+    <section>
       <div class="section-heading">
         <h3>
-          <ElIcon><component :is="part.icon" /></ElIcon>
-          {{ part.title }}
+          <ElIcon><Histogram /></ElIcon>
+          种子词维度聚类：用户问题在种子词 Top{{ seeds.length }} 分布
           <ElTooltip
-            :content="sectionTips[part.key]"
+            :content="sectionTips.seeds"
             placement="top"
             width="280"
           >
@@ -166,32 +170,97 @@
           </ElTooltip>
         </h3>
         <QuestionFilters
-          v-model:query="part.filter.query"
-          v-model:attribute="part.filter.attribute"
-          :attributes="part.attributes"
+          v-model:query="filters.seeds.query"
+          v-model:attribute="filters.seeds.attribute"
+          :attributes="seedAttributes"
+        />
+      </div>
+      <ElEmpty
+        v-if="!seeds.length"
+        description="暂无种子词数据"
+      />
+      <div
+        v-else
+        class="seed-layout"
+      >
+        <aside class="seed-list">
+          <div class="seed-list__head">种子词分布</div>
+          <ul>
+            <li
+              v-for="(group, index) in seeds"
+              :key="group.name"
+            >
+              <button
+                type="button"
+                class="seed-item"
+                :class="{ active: index === activeSeed }"
+                :aria-pressed="index === activeSeed"
+                @click="activeSeed = index"
+              >
+                <span class="seed-item__name">{{ group.name }}</span>
+                <span class="seed-item__share">
+                  {{ group.share.toFixed(1) }}%
+                </span>
+                <ElIcon class="seed-item__icon"><ArrowRight /></ElIcon>
+                <span class="seed-item__bar">
+                  <i :style="{ width: (group.share / maxShare) * 100 + '%' }" />
+                </span>
+              </button>
+            </li>
+          </ul>
+        </aside>
+        <QuestionList
+          v-if="activeSeedGroup"
+          :key="activeSeedGroup.name"
+          :questions="activeSeedGroup.questions"
+          :filter-query="filters.seeds.query"
+          :filter-attribute="filters.seeds.attribute"
+          :limit="15"
+        />
+      </div>
+    </section>
+
+    <!-- 用户问题：总主题分布 -->
+    <section>
+      <div class="section-heading">
+        <h3>
+          <ElIcon><PieChart /></ElIcon>
+          用户问题：总主题分布
+          <ElTooltip
+            :content="sectionTips.topics"
+            placement="top"
+            width="280"
+          >
+            <ElIcon class="tip-icon"><QuestionFilled /></ElIcon>
+          </ElTooltip>
+        </h3>
+        <QuestionFilters
+          v-model:query="filters.topics.query"
+          v-model:attribute="filters.topics.attribute"
+          :attributes="topicAttributes"
         />
       </div>
       <ElTable
-        :ref="(table) => (groupTables[part.key] = table)"
-        :data="part.groups"
+        ref="topicTable"
+        :data="topics"
+        empty-text="暂无主题数据"
         row-key="name"
         row-class-name="expandable-row"
-        @row-click="(row) => groupTables[part.key]?.toggleRowExpansion(row)"
+        @row-click="(row) => topicTable?.toggleRowExpansion(row)"
       >
         <ElTableColumn type="expand">
           <template #default="{ row }">
             <div class="detail">
               <QuestionList
                 :questions="row.questions"
-                :filter-query="part.filter.query"
-                :filter-attribute="part.filter.attribute"
+                :filter-query="filters.topics.query"
+                :filter-attribute="filters.topics.attribute"
               />
             </div>
           </template>
         </ElTableColumn>
-        <ReportRankColumn v-if="part.seed" />
         <ElTableColumn
-          :label="part.seed ? '种子词' : '主题类型'"
+          label="主题类型"
           prop="name"
           min-width="165"
         />
@@ -205,20 +274,13 @@
               <span>
                 <i
                   :style="{
-                    width:
-                      (row.share / (part.groups[0].share || 1)) * 100 + '%',
+                    width: (row.share / (topics[0].share || 1)) * 100 + '%',
                   }"
                 />
               </span>
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn
-          v-if="part.seed"
-          label="核心意图归纳"
-          prop="intent"
-          min-width="160"
-        />
       </ElTable>
     </section>
     <footer>{{ report.notice }}</footer>
@@ -226,10 +288,10 @@
 </template>
 
 <script setup>
-import ReportRankColumn from "../../components/ReportRankColumn.vue";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
 import { computed, reactive, onBeforeUnmount, ref, toRefs, watch } from "vue";
 import {
+  ArrowRight,
   Back,
   Calendar,
   ChatLineSquare,
@@ -322,8 +384,11 @@ const load = async () => {
     const { hot, seeds, topics, rangeWords } = response.data;
     if (
       ![hot, seeds, topics, rangeWords].every(Array.isArray) ||
-      !rangeWords.every((group) => Array.isArray(group.words)) ||
-      ![...seeds, ...topics].every((group) => Array.isArray(group.questions))
+      !rangeWords.every((group) => Array.isArray(group?.words)) ||
+      ![...seeds, ...topics].every(
+        (group) =>
+          Number.isFinite(group?.share) && Array.isArray(group.questions),
+      )
     ) {
       throw new Error("洞察报告数据不完整，请重试。");
     }
@@ -365,8 +430,25 @@ const attributeOptions = (groups) => [
 const hotAttributes = computed(() =>
   attributeOptions([{ questions: report.value.hot }]),
 );
+const seedAttributes = computed(() => attributeOptions(report.value.seeds));
+const topicAttributes = computed(() => attributeOptions(report.value.topics));
 
-const groupTables = {};
+// 种子词与主题分组
+const seeds = computed(() => report.value.seeds);
+const topics = computed(() => report.value.topics);
+const activeSeed = ref(0);
+const activeSeedGroup = computed(() => seeds.value[activeSeed.value]);
+const maxShare = computed(() => seeds.value[0]?.share || 1);
+
+// 重置筛选与选中种子词
+const resetView = () => {
+  for (const filter of Object.values(filters)) {
+    Object.assign(filter, createFilter());
+  }
+  activeSeed.value = 0;
+};
+
+const topicTable = ref(null);
 const reportPage = ref(null);
 const { reportNav, activeIndex, goToSection } = useReportNavigation(() =>
   navigation.map((item) => item.target.value),
@@ -389,37 +471,22 @@ const exportReport = async () => {
   }
 };
 
-// 榜单配置
+// 导出所需的榜单数据
 const sections = computed(() => [
   {
-    key: "seeds",
-    icon: Histogram,
-    title:
-      "种子词维度聚类：用户问题在种子词 Top" +
-      report.value.seeds.length +
-      " 分布",
-    groups: report.value.seeds,
-    attributes: attributeOptions(report.value.seeds),
+    groups: seeds.value,
     seed: true,
-    filter: filters.seeds,
   },
   {
-    key: "topics",
-    icon: PieChart,
-    title: "用户问题：总主题分布",
-    groups: report.value.topics,
-    attributes: attributeOptions(report.value.topics),
+    groups: topics.value,
     seed: false,
-    filter: filters.topics,
   },
 ]);
 
 watch(
   [demandOnly, () => route.params.reportId],
   () => {
-    for (const filter of Object.values(filters)) {
-      Object.assign(filter, createFilter());
-    }
+    resetView();
     load();
   },
   { immediate: true },
@@ -427,3 +494,164 @@ watch(
 </script>
 
 <style scoped src="./report.css"></style>
+
+<style scoped>
+.nav-links,
+.nav-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.nav-tools {
+  gap: 10px;
+  margin-left: auto;
+}
+
+.nav-tools .export-button.el-button {
+  margin-left: 0;
+}
+
+.export-button .label-short {
+  display: none;
+}
+
+.back-button .label-short {
+  display: none;
+}
+
+/* 手机端：收窄卡片与导航间距，筛选控件与描述区改为纵向排列 */
+@media (max-width: 768px) {
+  .report {
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 18px;
+  }
+
+  header > div {
+    min-width: 0;
+  }
+
+  .back-button.el-button {
+    margin-left: auto;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .back-button :deep(.el-icon) {
+    display: none;
+  }
+
+  .back-button .label-full {
+    display: none;
+  }
+
+  .back-button .label-short {
+    display: inline;
+  }
+
+  section {
+    padding: 12px;
+  }
+
+  nav {
+    gap: 8px 0;
+    padding: 10px 12px;
+  }
+
+  nav .nav-links {
+    display: block;
+    width: 100%;
+  }
+
+  nav .nav-tools {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  nav .nav-links > b {
+    display: none;
+  }
+
+  .nav-date {
+    gap: 5px;
+    padding: 5px 10px;
+  }
+
+  .nav-date__icon,
+  .nav-date__value {
+    font-size: 13px;
+  }
+
+  .nav-date__label {
+    display: none;
+  }
+
+  nav .nav-link.el-button {
+    display: inline;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    color: #4b5f7d;
+    font-size: 12px;
+    line-height: 2;
+    white-space: normal;
+  }
+
+  nav .nav-link.el-button::after {
+    content: "·";
+    margin: 0 4px;
+    color: #c8d3e5;
+    font-weight: 400;
+  }
+
+  nav .nav-link.el-button:last-child::after {
+    content: "";
+  }
+
+  nav .nav-link.el-button[aria-current="location"] {
+    color: #2563eb;
+    font-weight: 600;
+  }
+
+  nav .nav-link.el-button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .export-button :deep(.el-icon) {
+    display: none;
+  }
+
+  .export-button .label-full {
+    display: none;
+  }
+
+  .export-button .label-short {
+    display: inline;
+  }
+
+  dl,
+  dl.word-scope {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  dl dd {
+    margin-bottom: 6px;
+  }
+
+  .section-heading :deep(.section-tools) {
+    width: 100%;
+  }
+
+  .section-heading :deep(.el-input),
+  .section-heading :deep(.el-select) {
+    width: 100%;
+  }
+}
+</style>

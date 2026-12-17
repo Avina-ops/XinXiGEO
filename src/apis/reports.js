@@ -39,6 +39,22 @@ export const getIntentReport = (reportId) => {
 };
 
 /**
+ * 删除用户洞察报告。
+ * @param {string} reportId 报告 ID。
+ * @returns {Promise<Object>} 接口响应。
+ */
+export const deleteIntentReport = (reportId) => {
+  // return request({
+  //   url: `/api/reports/intent/${encodeURIComponent(reportId)}`,
+  //   method: "delete",
+  // });
+  return Promise.resolve().then(() => ({
+    code: 200,
+    data: { report_id: reportId },
+  }));
+};
+
+/**
  * 整体表现总览
  * @param {string} reportId 报告 ID。
  * @returns {Promise<Object>} 平台、采样、评分摘要和评分趋势。

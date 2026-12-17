@@ -452,3 +452,38 @@ nav .nav-link.el-button[aria-current="location"] {
 .el-table:has(> .el-loading-mask) .el-table__empty-text {
   visibility: hidden;
 }
+
+/* 手机端：侧栏保持图标条，收窄页面边距并让筛选表单纵向排列 */
+@media (max-width: 768px) {
+  :root {
+    --geo-page-margin: 10px;
+    --geo-padding: 12px;
+    --geo-font-size-title: 18px;
+  }
+
+  /* 手机端侧栏收进抽屉，主区域占满宽度 */
+  .sidebar-container {
+    display: none;
+  }
+
+  .main-container,
+  .hideSidebar .main-container {
+    margin-left: 0;
+  }
+
+  .search-container .el-form--inline .el-form-item {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .search-container .el-input,
+  .search-container .el-select,
+  .search-container .el-date-editor--daterange {
+    width: 100%;
+  }
+
+  .pagination-wrapper {
+    justify-content: center;
+    overflow-x: auto;
+  }
+}

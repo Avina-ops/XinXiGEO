@@ -98,4 +98,13 @@ a:hover {
   color: #2459cc;
   font-weight: 600;
 }
+
+/* 手机端：单元格内长域名、长站点名换行显示，避免被裁切 */
+@media (max-width: 768px) {
+  :deep(.el-table .cell) {
+    white-space: normal;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+}
 </style>

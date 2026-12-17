@@ -63,7 +63,7 @@
         :key="line.name"
       >
         <i :style="{ background: colors[index % colors.length] }" />
-        {{ line.name }} {{ line.points.at(-1)?.value ?? "—" }}
+        {{ line.name }}
       </span>
     </div>
   </figure>

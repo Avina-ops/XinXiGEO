@@ -1,4 +1,58 @@
 <template>
+  <!-- 手机端抽屉菜单 -->
+  <ElDrawer
+    v-model="mobileMenuVisible"
+    class="mobile-drawer"
+    direction="ltr"
+    size="240px"
+    :with-header="false"
+  >
+    <ElMenu
+      unique-opened
+      :default-active="defaultActive"
+      popper-effect="light"
+      class="drawer-menu select-none"
+      @select="selectMenu"
+    >
+      <template
+        v-for="item in menuLists"
+        :key="item.menu_id"
+      >
+        <ElMenuItem
+          v-if="!item.children?.length && item.is_visible"
+          :index="item.path"
+        >
+          <ElIcon class="menu-icon">
+            <component :is="getMenuIcon(item.menu_code)" />
+          </ElIcon>
+          <span class="menu-label">{{ item.menu_name }}</span>
+        </ElMenuItem>
+        <ElSubMenu
+          v-else
+          v-show="item.is_visible"
+          :index="String(item.menu_id)"
+        >
+          <template #title>
+            <ElIcon class="menu-icon">
+              <component :is="getMenuIcon(item.menu_code)" />
+            </ElIcon>
+            <span class="menu-label">{{ item.menu_name }}</span>
+          </template>
+          <ElMenuItem
+            v-for="child in item.children"
+            :key="child.menu_id"
+            v-show="child.is_visible"
+            :index="child.path"
+          >
+            <ElIcon class="menu-icon">
+              <component :is="getMenuIcon(child.menu_code)" />
+            </ElIcon>
+            <span class="menu-label">{{ child.menu_name }}</span>
+          </ElMenuItem>
+        </ElSubMenu>
+      </template>
+    </ElMenu>
+  </ElDrawer>
   <div class="sidebar-container">
     <!-- 侧边栏 -->
     <ElScrollbar class="pc">
@@ -108,6 +162,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ElMessage,
+  ElDrawer,
   ElScrollbar,
   ElMenu,
   ElMenuItem,
@@ -138,6 +193,7 @@ import { multiTags } from "../../stores/modules/tags.js";
 import { visibilityNavigation } from "../../stores/modules/visibilityNavigation.js";
 import { menuLists } from "../../stores/modules/menu.js";
 import {
+  mobileMenuVisible,
   sidebarCollapsed,
   toggleSidebar,
 } from "../../stores/modules/layout.js";
@@ -214,6 +270,7 @@ const findReportId = async (id, pendingKey) => {
 };
 
 const selectMenu = async (path) => {
+  mobileMenuVisible.value = false;
   if (pendingSection.value === path) return;
   pendingSection.value = "";
   const id = ++selection;
@@ -250,3 +307,31 @@ onBeforeUnmount(cancelSelection);
 
 watch(() => route.fullPath, cancelSelection);
 </script>
+
+<style scoped>
+/* 手机端抽屉：沿用侧栏的一级、二级菜单结构 */
+.mobile-drawer :deep(.el-drawer__body) {
+  padding: 8px;
+}
+
+.mobile-drawer :deep(.el-menu) {
+  border-right: 0;
+}
+
+.mobile-drawer :deep(.el-menu-item),
+.mobile-drawer :deep(.el-sub-menu__title) {
+  height: 44px;
+  margin: 2px 0;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.mobile-drawer :deep(.el-menu-item.is-active) {
+  background: #3563ed;
+  color: #fff;
+}
+
+.mobile-drawer :deep(.menu-icon) {
+  margin-right: 10px;
+}
+</style>

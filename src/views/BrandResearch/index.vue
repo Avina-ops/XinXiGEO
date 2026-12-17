@@ -1333,4 +1333,38 @@ onBeforeUnmount(() => {
   font-size: var(--geo-font-size-base);
   line-height: 1.5;
 }
+
+/* 手机端：头部步骤与对话区域纵向堆叠 */
+@media (max-width: 768px) {
+  .brand-page {
+    gap: 12px;
+  }
+
+  .page-heading--with-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .page-heading--with-steps .restart-btn {
+    align-self: flex-start;
+  }
+
+  .chat-log {
+    padding: 14px 14px 8px;
+  }
+
+  .composer {
+    padding: 12px 14px 14px;
+  }
+
+  .msg-avatar {
+    display: none;
+  }
+
+  .bubble {
+    padding: 9px 12px;
+  }
+}
 </style>

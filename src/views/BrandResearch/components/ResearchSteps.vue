@@ -120,4 +120,20 @@ defineProps({
 .research-steps--compact :deep(.el-step__head.is-process .el-step__icon) {
   box-shadow: 0 0 0 3px rgb(47 107 255 / 10%);
 }
+
+/* 手机端：隐藏步骤标题，只保留序号图标，避免窄屏文字挤压 */
+@media (max-width: 768px) {
+  .research-steps :deep(.el-step__title) {
+    display: none;
+  }
+
+  .research-steps :deep(.el-step .el-step__icon) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .research-steps :deep(.el-step .el-step__line) {
+    top: 13px;
+  }
+}
 </style>

@@ -494,4 +494,16 @@ summary {
   line-height: 1.8;
   padding-bottom: 18px;
 }
+
+/* 手机端：收窄卡片内边距，筛选控件占满整行 */
+@media (max-width: 768px) {
+  .module {
+    padding: 14px;
+  }
+
+  .filters .el-input,
+  .filters .el-select {
+    width: 100%;
+  }
+}
 </style>

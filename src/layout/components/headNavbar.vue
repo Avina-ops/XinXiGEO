@@ -2,6 +2,13 @@
   <div class="layout-header">
     <!-- 导航栏 -->
     <div class="navbar">
+      <ElButton
+        class="menu-trigger"
+        text
+        :icon="Menu"
+        aria-label="打开菜单"
+        @click="toggleMobileMenu"
+      />
       <div :class="['sidebar-logo-container', { 'is-collapsed': isCollapsed }]">
         <div class="sidebar-logo-link">
           <span class="brand-mark">新</span>
@@ -40,15 +47,19 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
+  ElButton,
   ElDropdown,
   ElDropdownMenu,
   ElDropdownItem,
   ElMessage,
   ElIcon,
 } from "element-plus";
-import { House } from "@element-plus/icons-vue";
+import { House, Menu } from "@element-plus/icons-vue";
 import { currentUser } from "../../stores/modules/account.js";
-import { sidebarCollapsed } from "../../stores/modules/layout.js";
+import {
+  sidebarCollapsed,
+  toggleMobileMenu,
+} from "../../stores/modules/layout.js";
 import { resetTags } from "../../stores/modules/tags.js";
 import { logoutAccount } from "../../apis/account.js";
 
@@ -188,5 +199,29 @@ const logout = () => {
 
 .username {
   font-size: var(--geo-font-size-base);
+}
+
+.menu-trigger.el-button {
+  display: none;
+  color: #172033;
+  font-size: 20px;
+}
+
+/* 手机端：隐藏面包屑，展示抽屉菜单按钮 */
+@media (max-width: 768px) {
+  .header-location {
+    display: none;
+  }
+
+  .menu-trigger.el-button {
+    display: inline-flex;
+    margin-left: 6px;
+  }
+
+  .sidebar-logo-container,
+  .sidebar-logo-container.is-collapsed {
+    min-width: 0;
+    padding: 0 8px;
+  }
 }
 </style>

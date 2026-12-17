@@ -61,14 +61,19 @@
         >
           <template #default="{ row }">
             <ElButton
-              v-if="row.report_id"
               type="primary"
               link
+              :disabled="!row.report_id"
               @click="openReport(row.report_id)"
             >
               查看报告
             </ElButton>
-            <span v-else>待生成</span>
+            <ElButton
+              type="danger"
+              link
+            >
+              删除
+            </ElButton>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -139,5 +144,17 @@ onMounted(load);
 .el-input {
   max-width: 320px;
   margin-bottom: 16px;
+}
+
+/* 手机端：收窄卡片内边距，搜索框占满整行 */
+@media (max-width: 768px) {
+  .intent-tasks {
+    padding: 12px;
+  }
+
+  .el-input {
+    max-width: none;
+    width: 100%;
+  }
 }
 </style>

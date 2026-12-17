@@ -171,16 +171,15 @@
         >
           <template #default="{ row }">
             <ElButton
-              v-if="row.report_id"
               link
               type="primary"
+              :disabled="!row.report_id"
               @click="openReport(row.report_id)"
             >
               查看报告
             </ElButton>
             <ElButton
               link
-              v-if="!row.sample"
               type="danger"
               :loading="deletingId === row.project_id"
               :disabled="Boolean(deletingId)"
@@ -422,5 +421,12 @@ onMounted(loadProjects);
   color: #2f6bff;
   font-size: var(--geo-font-size-base);
   line-height: 18px;
+}
+
+/* 手机端 */
+@media (max-width: 768px) {
+  .projects-page {
+    gap: 12px;
+  }
 }
 </style>

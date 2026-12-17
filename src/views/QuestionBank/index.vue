@@ -102,4 +102,20 @@ onMounted(loadQuestions);
   max-width: 400px;
   margin-bottom: 16px;
 }
+
+/* 手机端：收窄内边距，搜索框占满整行 */
+@media (max-width: 768px) {
+  .bank {
+    padding: 14px;
+  }
+
+  .bank h1 {
+    font-size: 18px;
+  }
+
+  .bank .el-input {
+    max-width: none;
+    width: 100%;
+  }
+}
 </style>

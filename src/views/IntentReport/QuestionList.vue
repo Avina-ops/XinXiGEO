@@ -51,7 +51,7 @@
       </ElTableColumn>
     </ElTable>
     <div
-      v-if="filtered.length > 10"
+      v-if="filtered.length > limit"
       class="more"
     >
       <ElButton
@@ -63,7 +63,7 @@
         {{
           expanded
             ? "收起"
-            : "查看更多（剩余 " + (filtered.length - 10) + " 条）"
+            : "查看更多（剩余 " + (filtered.length - limit) + " 条）"
         }}
       </ElButton>
     </div>
@@ -88,6 +88,11 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  // 收起状态下展示的行数
+  limit: {
+    type: Number,
+    default: 10,
+  },
 });
 
 const expanded = ref(false);
@@ -106,7 +111,7 @@ const filtered = computed(() => {
 });
 
 const visibleRows = computed(() =>
-  expanded.value ? filtered.value : filtered.value.slice(0, 10),
+  expanded.value ? filtered.value : filtered.value.slice(0, props.limit),
 );
 
 const changeSort = (sort) => {
