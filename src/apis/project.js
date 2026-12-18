@@ -3,6 +3,7 @@ import {
   monitorRounds,
   removeProjectRecord,
 } from "../mocks/projectRecords.js";
+import { mockResponse } from "../mocks/latency.js";
 // import request from "../utils/request.js";
 
 /**
@@ -16,7 +17,9 @@ export const getProjectList = (params = {}) => {
   //   method: "get",
   //   params: { ...params },
   // });
-  return Promise.resolve().then(() => projectPage(params, true));
+  return Promise.resolve().then(() =>
+    mockResponse(projectPage(params, true).data, 450),
+  );
 };
 
 /**
@@ -31,10 +34,7 @@ export const getProjectMonitorRounds = (params) => {
   // });
   return Promise.resolve().then(() => {
     const lists = monitorRounds(params.project_id);
-    return {
-      code: 200,
-      data: { lists },
-    };
+    return mockResponse({ lists }, 750);
   });
 };
 

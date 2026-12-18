@@ -333,7 +333,7 @@ const handleReset = () => {
 
 const openReport = (reportId) => {
   router.push({
-    name: "visibilityReport",
+    name: reportId === "m8" ? "visibilityReport" : "monitorReport",
     params: { reportId },
   });
 };

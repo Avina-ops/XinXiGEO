@@ -21,6 +21,7 @@ export const saveIntentTask = (data) => {
   const tasks = readIntentTasks(data.userId);
   const task = {
     ...data,
+    report_id: data.id,
     createdAt: Date.now(),
   };
   try {

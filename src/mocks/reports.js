@@ -1,5 +1,7 @@
 import { currentUser } from "../stores/modules/account.js";
 import { readIntentTasks } from "../utils/intentTasks.js";
+import { buildIntentReport } from "./buildIntentReport.js";
+import { mockResponse } from "./latency.js";
 
 const requireSample = (reportId) => {
   if (reportId !== "m8")
@@ -8,6 +10,10 @@ const requireSample = (reportId) => {
 
 export const intentList = () => ({
   lists: [
+    ...readIntentTasks(currentUser.value.id).map((task) => ({
+      ...task,
+      report_id: task.id,
+    })),
     {
       id: "m8-20261214",
       report_id: "m8",
@@ -16,12 +22,17 @@ export const intentList = () => ({
         brandName: "传祺M8",
       },
     },
-    ...readIntentTasks(currentUser.value.id),
   ],
 });
 
 export const intentReport = async (reportId) => {
-  requireSample(reportId);
+  if (reportId !== "m8") {
+    const task = readIntentTasks(currentUser.value.id).find(
+      (item) => item.id === reportId,
+    );
+    if (!task) throw new Error("未找到对应的洞察报告。");
+    return buildIntentReport(task);
+  }
   return (await import("./intentM8.json")).default;
 };
 
@@ -64,10 +75,7 @@ export const visibilityModule = async (reportId, section) => {
     ? modules[section]()
     : report.blocks.find((block) => block.key === section);
   if (!data) throw new Error("未找到对应的报告模块。");
-  return {
-    code: 200,
-    data,
-  };
+  return mockResponse(data, 650);
 };
 
 const responseRows = async (reportId) => {

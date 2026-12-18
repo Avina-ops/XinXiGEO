@@ -243,7 +243,7 @@ export const startRound = (userId, data) => {
     points: config.points,
     status: pending ? "pending" : "running",
     results: [],
-    readyAt: start + 6000,
+    readyAt: start + (retest ? 6000 : 1000),
     retest,
   });
   project.events = data.events;

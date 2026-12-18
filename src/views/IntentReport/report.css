@@ -267,6 +267,11 @@ dd {
   list-style: none;
 }
 
+.seed-toggle {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
 .seed-item {
   position: relative;
   display: grid;
@@ -347,6 +352,18 @@ dd {
 @media (max-width: 900px) {
   .seed-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seed-item {
+    scroll-margin-top: 110px;
+  }
+
+  .seed-item.active .seed-item__icon {
+    transform: rotate(90deg);
+  }
+
+  .seed-list .question-list {
+    margin: 8px 0 16px;
   }
 }
 

@@ -60,9 +60,11 @@ defineProps({
   border-radius: 10px;
   background: var(--el-color-primary);
   color: #fff;
-  font-size: var(--geo-font-size-base);
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font:
+    700 12px/1 Arial,
+    sans-serif;
+  letter-spacing: normal;
+  white-space: nowrap;
 }
 
 .thinking-bubble {

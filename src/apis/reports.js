@@ -5,6 +5,7 @@ import {
   replyPage,
   replyDetail,
 } from "../mocks/reports.js";
+import { mockResponse } from "../mocks/latency.js";
 // import request from "../utils/request.js";
 
 /**
@@ -16,10 +17,7 @@ export const getIntentReports = () => {
   //   url: "/api/reports/intent",
   //   method: "get",
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: intentList(),
-  }));
+  return Promise.resolve().then(() => mockResponse(intentList(), 400));
 };
 
 /**
@@ -32,10 +30,9 @@ export const getIntentReport = (reportId) => {
   //   url: `/api/reports/intent/${encodeURIComponent(reportId)}`,
   //   method: "get",
   // });
-  return Promise.resolve().then(async () => ({
-    code: 200,
-    data: await intentReport(reportId),
-  }));
+  return Promise.resolve().then(async () =>
+    mockResponse(await intentReport(reportId), 800),
+  );
 };
 
 /**

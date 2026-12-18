@@ -24,6 +24,15 @@ const router = createRouter({
       component: AppLayout,
       children: [
         {
+          path: "/projects/monitor/:reportId",
+          name: "monitorReport",
+          component: () => import("../views/MonitorReport/index.vue"),
+          meta: {
+            title: "可见性诊断报告",
+            activeMenu: "/projects",
+          },
+        },
+        {
           path: "/projects/visibility/:reportId",
           name: "visibilityReport",
           component: () => import("../views/VisibilityReport/index.vue"),

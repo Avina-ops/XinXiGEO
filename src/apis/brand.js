@@ -7,6 +7,8 @@ import {
 import { generateQuestions } from "../mocks/diagnosisQuestions.js";
 import { startMonitorRound } from "../mocks/projectRecords.js";
 import { saveIntentTask } from "../utils/intentTasks.js";
+import { mockResponse } from "../mocks/latency.js";
+import { readProject } from "../mocks/brandMonitor.js";
 // import request from "../utils/request.js";
 
 /**
@@ -20,10 +22,9 @@ export const analyzeBrand = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: basicInfo(data.productName),
-  }));
+  return Promise.resolve().then(() =>
+    mockResponse(basicInfo(data.productName), 1000),
+  );
 };
 
 /**
@@ -37,10 +38,9 @@ export const getBrandDiagnosisInfo = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: diagnosisInfo(data.productName),
-  }));
+  return Promise.resolve().then(() =>
+    mockResponse(diagnosisInfo(data.productName), 750),
+  );
 };
 
 /**
@@ -54,10 +54,9 @@ export const getDiagnosisQuestions = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: generateQuestions(data),
-  }));
+  return Promise.resolve().then(() =>
+    mockResponse(generateQuestions(data), 550),
+  );
 };
 
 /**
@@ -71,10 +70,7 @@ export const getDiagnosisQuote = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: estimateReport(data),
-  }));
+  return Promise.resolve().then(() => mockResponse(estimateReport(data), 250));
 };
 
 /**
@@ -88,10 +84,14 @@ export const startBrandDiagnosis = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: startMonitorRound(prepareDiagnosis(data)),
-  }));
+  return Promise.resolve().then(async () => {
+    startMonitorRound(prepareDiagnosis(data));
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return {
+      code: 200,
+      data: readProject(data.userId, data.projectId),
+    };
+  });
 };
 
 /**
@@ -105,8 +105,5 @@ export const submitIntentInsight = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => ({
-    code: 200,
-    data: saveIntentTask(data),
-  }));
+  return Promise.resolve().then(() => mockResponse(saveIntentTask(data), 1200));
 };

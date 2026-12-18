@@ -15,7 +15,7 @@
       @select="selectMenu"
     >
       <template
-        v-for="item in menuLists"
+        v-for="item in sidebarMenus"
         :key="item.menu_id"
       >
         <ElMenuItem
@@ -45,7 +45,14 @@
             :index="child.path"
           >
             <ElIcon class="menu-icon">
-              <component :is="getMenuIcon(child.menu_code)" />
+              <Loading
+                v-if="pendingSection && pendingSection === child.path"
+                class="is-loading"
+              />
+              <component
+                v-else
+                :is="getMenuIcon(child.menu_code)"
+              />
             </ElIcon>
             <span class="menu-label">{{ child.menu_name }}</span>
           </ElMenuItem>
@@ -66,7 +73,7 @@
         class="select-none"
       >
         <template
-          v-for="item in menuLists"
+          v-for="item in sidebarMenus"
           :key="item.menu_id"
         >
           <ElMenuItem
@@ -98,46 +105,17 @@
               class="submenu-title-noDropdown select-none"
             >
               <ElIcon class="menu-icon">
-                <component :is="getMenuIcon(child.menu_code)" />
+                <Loading
+                  v-if="pendingSection && pendingSection === child.path"
+                  class="is-loading"
+                />
+                <component
+                  v-else
+                  :is="getMenuIcon(child.menu_code)"
+                />
               </ElIcon>
               <span class="menu-label">{{ child.menu_name }}</span>
             </ElMenuItem>
-            <template v-if="item.menu_code === 'visibilityGroup'">
-              <ElMenuItem
-                v-for="section in visibilityNavigation.sections"
-                :key="section.key"
-                :index="'#' + section.key"
-                class="submenu-title-noDropdown select-none"
-              >
-                <ElIcon class="menu-icon">
-                  <Loading
-                    v-if="pendingSection === '#' + section.key"
-                    class="is-loading"
-                  />
-                  <component
-                    v-else
-                    :is="getMenuIcon(section.key)"
-                  />
-                </ElIcon>
-                <span class="menu-label">{{ section.name }}</span>
-              </ElMenuItem>
-              <ElMenuItem
-                index="replies"
-                class="submenu-title-noDropdown select-none"
-              >
-                <ElIcon class="menu-icon">
-                  <Loading
-                    v-if="pendingSection === 'replies'"
-                    class="is-loading"
-                  />
-                  <component
-                    v-else
-                    :is="getMenuIcon('replies')"
-                  />
-                </ElIcon>
-                <span class="menu-label">回复明细</span>
-              </ElMenuItem>
-            </template>
           </ElSubMenu>
         </template>
       </ElMenu>
@@ -225,6 +203,34 @@ const menuIcons = {
 };
 
 const getMenuIcon = (code) => menuIcons[code] || Menu;
+
+// 仅为两端的展示菜单补充报告入口，避免将章节锚点注册为页面路由。
+const sidebarMenus = computed(() =>
+  menuLists.value.map((item) => {
+    if (item.menu_code !== "visibilityGroup") return item;
+    const sections = visibilityNavigation.sections.map(({ key, name }) => ({
+      menu_id: "visibility-" + key,
+      menu_code: key,
+      menu_name: name,
+      is_visible: true,
+      path: "#" + key,
+    }));
+    return {
+      ...item,
+      children: [
+        ...(item.children || []),
+        ...sections,
+        {
+          menu_id: "visibility-replies",
+          menu_code: "replies",
+          menu_name: "回复明细",
+          is_visible: true,
+          path: "replies",
+        },
+      ],
+    };
+  }),
+);
 
 const route = useRoute();
 const isCollapse = computed(() => sidebarCollapsed.value);

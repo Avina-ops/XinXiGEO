@@ -1,5 +1,5 @@
 import { currentUser } from "../stores/modules/account.js";
-import { createResults } from "./diagnosis.js";
+import { createResults, diagnosisSummary } from "./diagnosis.js";
 import { formatDate } from "../utils/dateFormat.js";
 import {
   monitorPlan,
@@ -297,6 +297,19 @@ export const monitorRounds = (id) => {
   if (!record) throw new Error("未找到诊断报告，请返回列表刷新。");
   const rounds = structuredClone(record.rounds);
   rounds.sort((a, b) => b.round_no - a.round_no);
+  const latest = rounds[0];
+  if (latest?.status === "completed" && latest.results?.length) {
+    latest.productName = record.row.project_name;
+    latest.summary = diagnosisSummary(
+      {
+        questions: [...new Set(latest.results.map((row) => row.questionId))],
+        platforms: latest.platforms,
+        sampleCount: latest.sampleTotal,
+      },
+      latest.results,
+      latest.round_no > 1,
+    );
+  }
   return rounds;
 };
 
@@ -371,7 +384,14 @@ export const filterMockProjects = (params, includeSample = false) => {
       ],
     });
   }
-  return rows.filter((item) => {
+  const reports = rows.map((item) => {
+    if (!includeSample || item.project_status !== "completed") return item;
+    return {
+      ...item,
+      report_id: item.report_id || item.project_id,
+    };
+  });
+  return reports.filter((item) => {
     const keywordMatched = !keyword || item.project_name.includes(keyword);
     const statusMatched =
       !params.project_status || item.project_status === params.project_status;

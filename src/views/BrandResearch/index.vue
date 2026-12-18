@@ -251,9 +251,9 @@
             <ElButton
               type="primary"
               plain
-              @click="$router.push(insight ? '/intent-reports' : '/projects')"
+              @click="$router.push(reportTarget(turn))"
             >
-              {{ insight ? "前往洞察报告" : "前往可见性诊断报告" }}
+              {{ insight ? "查看洞察报告" : diagnosisLabel(turn) }}
             </ElButton>
           </div>
           <div
@@ -459,7 +459,7 @@ const scrollToBottom = () => {
 // 生成消息
 const message = (title, text, extra = {}) => {
   return {
-    id: crypto.randomUUID(),
+    id: createResearchId(),
     time: new Date().toLocaleString("zh-CN"),
     role: "assistant",
     title,
@@ -538,12 +538,32 @@ const exchange = (turn, text, pending, request, apply) => {
     });
 };
 
+const diagnosisReady = (turn) =>
+  turn.project?.rounds?.at(-1)?.status === "completed";
+
+const diagnosisLabel = (turn) =>
+  diagnosisReady(turn) ? "查看可见性诊断报告" : "查看诊断任务";
+
+const reportTarget = (turn) => {
+  if (!insight && !diagnosisReady(turn)) return "/projects";
+  if (insight && !turn.task.report_id) return "/intent-reports";
+  return {
+    name: insight ? "intentReport" : "monitorReport",
+    params: {
+      reportId: insight ? turn.task.report_id : turn.id,
+    },
+  };
+};
+
+const createResearchId = () =>
+  crypto.getRandomValues(new Uint32Array(4)).join("-");
+
 // 提交产品名称
 const submitProduct = () => {
   const productName = draftProduct.value.trim();
   if (!productName || productName.length > 120 || loading.value) return;
   const turn = reactive({
-    id: crypto.randomUUID(),
+    id: createResearchId(),
     project: null,
     profile: null,
     plan: null,
@@ -608,7 +628,7 @@ const submitInsight = (turn, profile) => {
   exchange(
     turn,
     "确认品牌诊断信息，生成用户意图洞察报告",
-    "正在提交洞察任务…",
+    "正在分析用户需求，生成洞察报告…",
     () =>
       submitIntentInsight({
         id: turn.id,
@@ -620,10 +640,10 @@ const submitInsight = (turn, profile) => {
       turn.task = task;
       turn.messages.push(
         message(
-          "洞察任务已提交",
-          "「" +
-            profile.brandName +
-            "」用户意图洞察任务已提交，预计 1 天后完成，无需在页面上等待。你可以前往「洞察报告」查看任务进度及分析结果。",
+          task.report_id ? "洞察报告已生成" : "洞察任务已提交",
+          task.report_id
+            ? `「${profile.brandName}」的用户意图洞察报告已生成，可直接查看或在洞察报告列表中再次打开。`
+            : "请前往洞察报告列表查看进度。",
         ),
       );
       clearResearchDraft(scope);
@@ -678,7 +698,7 @@ const updateGroups = (turn, groups) => {
 // 启动诊断
 const startMonitoring = (turn, config) => {
   if (turn.project || loading.value) return;
-  const roundId = crypto.randomUUID();
+  const roundId = createResearchId();
   const questions = monitorConfig.questions;
   const profile = {
     ...turn.profile,
@@ -720,16 +740,19 @@ const startMonitoring = (turn, config) => {
       const platforms = config.platforms.join("、");
       turn.messages.push(
         message(
-          "诊断任务已提交",
+          diagnosisReady(turn) ? "诊断报告已生成" : "诊断任务已提交",
           "「" +
             turn.profile.brandName +
-            "」诊断任务已提交。共 " +
+            "」共 " +
             count +
-            " 条问句，将在 " +
+            " 条问句，检测平台为 " +
             platforms +
-            "进行检测，每条问题采样 " +
+            "，每条问题采样 " +
             config.sampleCount +
-            " 轮。预计三个小时完成，无需在页面上等待。你可以前往「可见性诊断报告」查看任务进度及检测结果。",
+            " 轮。" +
+            (diagnosisReady(turn)
+              ? "模拟诊断已完成，可直接查看报告。"
+              : `任务计划于 ${config.startDate} 开始，请在诊断报告列表查看进度。`),
         ),
       );
       clearResearchDraft(scope);
