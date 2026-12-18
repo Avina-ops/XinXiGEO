@@ -27,10 +27,17 @@
           @command="handleCommand"
         >
           <span class="el-dropdown-link">
-            <span class="user-avatar">{{ avatarText }}</span>
-            <span class="username">
-              {{ currentUser.value?.username || "未登录" }}
+            <span
+              v-if="currentUser?.username"
+              class="username"
+            >
+              <span class="user-label">用户：</span>{{ currentUser.username }}
             </span>
+            <span
+              v-else
+              class="username"
+              >未登录</span
+            >
           </span>
           <template #dropdown>
             <ElDropdownMenu>
@@ -66,10 +73,6 @@ import { logoutAccount } from "../../apis/account.js";
 const router = useRouter();
 const isCollapsed = computed(() => sidebarCollapsed.value);
 const leaving = ref(false); // 退出登录时防止重复点击
-const avatarText = computed(() => {
-  const name = currentUser.value?.username || "GEO";
-  return name.slice(0, 1).toUpperCase();
-});
 
 // 处理下拉菜单点击事件
 const handleCommand = (command) => {
@@ -187,17 +190,8 @@ const logout = () => {
   cursor: pointer;
 }
 
-.user-avatar {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #fff;
-  font-size: var(--geo-font-size-base);
-}
-
 .username {
+  white-space: nowrap;
   font-size: var(--geo-font-size-base);
 }
 
@@ -209,6 +203,7 @@ const logout = () => {
 
 /* 手机端：隐藏面包屑，展示抽屉菜单按钮 */
 @media (max-width: 768px) {
+  .user-label,
   .header-location {
     display: none;
   }

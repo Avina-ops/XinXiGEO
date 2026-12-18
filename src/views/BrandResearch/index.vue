@@ -1348,7 +1348,7 @@ onBeforeUnmount(() => {
   }
 
   .page-heading--with-steps .restart-btn {
-    align-self: flex-start;
+    align-self: flex-end;
   }
 
   .chat-log {
