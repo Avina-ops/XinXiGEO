@@ -8,7 +8,9 @@
       <div>
         <h1>
           AI 可见性诊断报告
-          <span v-if="report">—— {{ report.brand }}</span>
+          <span v-if="modules.overview.brand">
+            —— {{ modules.overview.brand }}
+          </span>
         </h1>
       </div>
       <ElButton
@@ -28,14 +30,14 @@
     >
       <div class="nav-tools">
         <span
-          v-if="report"
+          v-if="modules.overview.brand"
           class="nav-date"
         >
           <ElIcon class="nav-date__icon">
             <Calendar />
           </ElIcon>
           <span class="nav-date__label">报告日期</span>
-          <strong class="nav-date__value">{{ report.date }}</strong>
+          <strong class="nav-date__value">{{ report?.date || "—" }}</strong>
         </span>
         <ElButton
           class="replies-button"
@@ -206,10 +208,15 @@
         <span
           v-if="block.weightSummary"
           class="weight-summary"
-          >{{ block.weightSummary }}</span
         >
+          {{ block.weightSummary }}
+        </span>
         <span
-          v-if="block.key === 'sentiment' && !block.weightSummary"
+          v-if="
+            block.key === 'sentiment' &&
+            modules.sentiment.data &&
+            !block.weightSummary
+          "
           class="section-score"
         >
           {{ block.scoreLabel }}
@@ -231,8 +238,9 @@
               <em
                 v-if="block.riskTag"
                 class="risk-tag"
-                >{{ block.riskTag }}</em
               >
+                {{ block.riskTag }}
+              </em>
               <div class="quality-card__score">
                 <b>{{ block.score }}</b> <small>/ 100</small>
               </div>
@@ -247,9 +255,9 @@
               <span class="score-title">{{ label }}</span>
               <small>{{ block.rules[i] }}</small>
               <div class="quality-card__score">
-                <b :class="i === 0 ? 'score--red' : 'score--blue'">{{
-                  block.metrics[i]
-                }}</b>
+                <b :class="i === 0 ? 'score--red' : 'score--blue'">
+                  {{ block.metrics[i] }}
+                </b>
                 <small>/ 100</small>
               </div>
             </div>
@@ -591,6 +599,7 @@ const modules = reactive(
       key,
       {
         data: null,
+        brand: "",
         loading: false,
         error: "",
       },
@@ -606,13 +615,15 @@ const loadModule = async (key, id = requestId) => {
   state.loading = true;
   state.error = "";
   state.data = null;
+  state.brand = "";
   try {
     const response = await requests[key](route.params.reportId);
     if (id !== requestId) return;
     if (response?.code !== 200 || !response.data) {
       throw new Error(response?.message || "未获取到模块数据。");
     }
-    state.data = response.data;
+    state.brand = response.data.brand || "";
+    if (!response.data.empty) state.data = response.data;
   } catch (reason) {
     if (id === requestId) {
       state.error = reason?.message || "模块加载失败，请重试。";

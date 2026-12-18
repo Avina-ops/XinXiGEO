@@ -333,7 +333,7 @@ const handleReset = () => {
 
 const openReport = (reportId) => {
   router.push({
-    name: reportId === "m8" ? "visibilityReport" : "monitorReport",
+    name: "visibilityReport",
     params: { reportId },
   });
 };
@@ -356,7 +356,7 @@ const handleDelete = (row) => {
   deletingId.value = row.project_id;
   ElMessageBox.confirm(
     `删除“${row.project_name}”将移除品牌资料、监测配置和全部诊断轮次。` +
-      "内置示例刷新页面后恢复，自己创建的项目无法恢复。确认删除？",
+      "内置项目刷新页面后恢复，自己创建的项目无法恢复。确认删除？",
     "删除项目",
     {
       confirmButtonText: "确认删除",

@@ -49,6 +49,7 @@
           type="primary"
           :icon="Download"
           :loading="exporting"
+          :disabled="report.empty"
           @click="exportReport"
         >
           <span class="label-full">导出 HTML</span>
@@ -102,7 +103,14 @@
         <ElIcon><Collection /></ElIcon>
         分析范围与种子词
       </h2>
-      <dl class="word-scope">
+      <ElEmpty
+        v-if="!report.rangeWords.length"
+        description="暂无数据"
+      />
+      <dl
+        v-else
+        class="word-scope"
+      >
         <template
           v-for="group in report.rangeWords"
           :key="group.label"
@@ -399,7 +407,9 @@ const load = async () => {
       if (list?.code !== 200 || !Array.isArray(list.data?.lists)) {
         throw new Error(list?.message || "洞察报告列表加载失败。");
       }
-      reportId = list.data.lists.find((item) => item.report_id)?.report_id;
+      reportId = list.data.lists.find(
+        (item) => item.report_id && item.status === "completed",
+      )?.report_id;
       if (!reportId) return;
     }
     const response = await getIntentReport(reportId);

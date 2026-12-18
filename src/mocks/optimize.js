@@ -73,7 +73,7 @@ const buildDemoOptimizeProject = (seed) => {
         status: "已投放",
         delivery: {
           ...brand.delivery,
-          status: "模拟投放完成",
+          status: "投放完成",
         },
       },
     },
@@ -162,7 +162,7 @@ const demoOptimizeProjects = [
         status: "已投放",
         delivery: {
           ...demoBrandOf("小米手环 9").delivery,
-          status: "模拟投放完成",
+          status: "投放完成",
         },
       },
     },
@@ -218,7 +218,12 @@ const toRow = (row) => {
     ...row,
     project_type: "intel_optim",
     strategy_id: strategy?.strategy_id ?? null,
-    strategy_status: strategy?.status ?? "",
+    strategy_status:
+      row.project_status === "completed"
+        ? (strategy?.status ?? "")
+        : strategy
+          ? "planned"
+          : "",
   };
 };
 

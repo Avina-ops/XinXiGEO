@@ -1,6 +1,10 @@
 <template>
-  <article class="message" :class="{ outgoing }" :aria-label="outgoing ? '用户消息' : '助手回复'">
-    <strong v-if="event.title !== '产品输入'">{{ event.title }}</strong>
+  <article
+    class="message"
+    :class="{ outgoing }"
+    :aria-label="outgoing ? '用户消息' : '助手回复'"
+  >
+    <strong v-if="event.title !== '产品输入'">{{ title }}</strong>
     <p>{{ event.text }}</p>
   </article>
 </template>
@@ -8,10 +12,20 @@
 <script setup>
 import { computed } from "vue";
 const props = defineProps({ event: { type: Object, required: true } });
-const legacyUserTitles = ["产品输入", "已确认监控配置", "已确认 GEO 优化任务", "已记录模拟更新"];
-const outgoing = computed(() => props.event.role
-  ? props.event.role === "user"
-  : legacyUserTitles.includes(props.event.title));
+const title = computed(() =>
+  props.event.title === "已记录模拟更新" ? "已记录更新" : props.event.title,
+);
+const legacyUserTitles = [
+  "产品输入",
+  "已确认监控配置",
+  "已确认 GEO 优化任务",
+  "已记录更新",
+];
+const outgoing = computed(() =>
+  props.event.role
+    ? props.event.role === "user"
+    : legacyUserTitles.includes(title.value),
+);
 </script>
 
 <style scoped>
@@ -41,7 +55,7 @@ p {
   line-height: 1.65;
 }
 
-strong+p {
+strong + p {
   margin-top: 6px;
 }
 </style>

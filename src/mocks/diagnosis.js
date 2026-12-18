@@ -83,7 +83,7 @@ const sampleAnswer = (brand, row, competitor) => {
           drivingAdvice[row.platform] || "请以所选车型的配置表和质保手册为准。";
         return (
           name +
-          " M8 的演示配置中，" +
+          " 的配置中，" +
           facts.join("，") +
           "。标准工况油耗不能直接当作满载自驾的实际油耗，也不能与插混纯电续航直接比较。" +
           advice
@@ -112,7 +112,7 @@ export const createResults = (config, brand, retest) => {
     ? brand.competitors
     : [
         {
-          name: "同类竞品（示例）",
+          name: "同类竞品",
           desc: "可比较价格、功能与售后服务",
         },
       ];
@@ -222,8 +222,7 @@ export const createResults = (config, brand, retest) => {
                 "横向测评",
                 "产品资料库",
                 "行业观察",
-              ][seed] +
-              "（模拟）",
+              ][seed],
           url: "",
           official: false,
         });

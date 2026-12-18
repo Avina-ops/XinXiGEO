@@ -1,8 +1,16 @@
 /** 项目状态选项，同时用于列表筛选项、状态文案与标签配色。 */
 export const PROJECT_STATUS_OPTIONS = [
   { value: "draft", text: "草稿", tagType: "info" },
-  { value: "pending", text: "待开始", tagType: "warning" },
-  { value: "running", text: "监测中", tagType: "primary" },
+  {
+    value: "pending",
+    text: "未完成",
+    tagType: "warning",
+  },
+  {
+    value: "running",
+    text: "进行中",
+    tagType: "primary",
+  },
   { value: "paused", text: "已暂停", tagType: "warning" },
   { value: "completed", text: "已完成", tagType: "success" },
 ];

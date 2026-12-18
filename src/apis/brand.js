@@ -9,6 +9,7 @@ import { startMonitorRound } from "../mocks/projectRecords.js";
 import { saveIntentTask } from "../utils/intentTasks.js";
 import { mockResponse } from "../mocks/latency.js";
 import { readProject } from "../mocks/brandMonitor.js";
+import { intentTaskRow, isM8Project } from "../mocks/reportStatus.js";
 // import request from "../utils/request.js";
 
 /**
@@ -87,9 +88,18 @@ export const startBrandDiagnosis = (data) => {
   return Promise.resolve().then(async () => {
     startMonitorRound(prepareDiagnosis(data));
     await new Promise((resolve) => setTimeout(resolve, 1200));
+    const project = readProject(data.userId, data.projectId);
+    if (!project) throw new Error("项目不存在，请刷新后重试。");
+    const ready =
+      isM8Project(project.brand.productName) &&
+      project.rounds.at(-1)?.status === "completed";
     return {
       code: 200,
-      data: readProject(data.userId, data.projectId),
+      data: {
+        ...project,
+        report_id: ready ? "m8" : project.id,
+        reportReady: ready,
+      },
     };
   });
 };
@@ -105,5 +115,7 @@ export const submitIntentInsight = (data) => {
   //   method: "post",
   //   data: { ...data },
   // });
-  return Promise.resolve().then(() => mockResponse(saveIntentTask(data), 1200));
+  return Promise.resolve().then(() =>
+    mockResponse(intentTaskRow(saveIntentTask(data)), 1200),
+  );
 };

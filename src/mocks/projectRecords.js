@@ -1,5 +1,6 @@
 import { currentUser } from "../stores/modules/account.js";
-import { createResults, diagnosisSummary } from "./diagnosis.js";
+import { createResults } from "./diagnosis.js";
+import { isM8Project } from "./reportStatus.js";
 import { formatDate } from "../utils/dateFormat.js";
 import {
   monitorPlan,
@@ -297,19 +298,6 @@ export const monitorRounds = (id) => {
   if (!record) throw new Error("未找到诊断报告，请返回列表刷新。");
   const rounds = structuredClone(record.rounds);
   rounds.sort((a, b) => b.round_no - a.round_no);
-  const latest = rounds[0];
-  if (latest?.status === "completed" && latest.results?.length) {
-    latest.productName = record.row.project_name;
-    latest.summary = diagnosisSummary(
-      {
-        questions: [...new Set(latest.results.map((row) => row.questionId))],
-        platforms: latest.platforms,
-        sampleCount: latest.sampleTotal,
-      },
-      latest.results,
-      latest.round_no > 1,
-    );
-  }
   return rounds;
 };
 
@@ -375,7 +363,7 @@ export const filterMockProjects = (params, includeSample = false) => {
       start_date: "2026-12-15",
       end_date: "2026-12-15",
       create_at: "2026-12-15",
-      create_user: "示例数据",
+      create_user: "系统",
       core_terms: [
         {
           core_term_id: "m8",
@@ -385,10 +373,16 @@ export const filterMockProjects = (params, includeSample = false) => {
     });
   }
   const reports = rows.map((item) => {
-    if (!includeSample || item.project_status !== "completed") return item;
+    const ready =
+      isM8Project(item.project_name) && item.project_status === "completed";
     return {
       ...item,
-      report_id: item.report_id || item.project_id,
+      project_status: ready
+        ? "completed"
+        : item.project_status === "pending"
+          ? "pending"
+          : "running",
+      report_id: ready ? "m8" : String(item.project_id),
     };
   });
   return reports.filter((item) => {

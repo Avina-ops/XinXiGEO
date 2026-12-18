@@ -25,12 +25,10 @@ const router = createRouter({
       children: [
         {
           path: "/projects/monitor/:reportId",
-          name: "monitorReport",
-          component: () => import("../views/MonitorReport/index.vue"),
-          meta: {
-            title: "可见性诊断报告",
-            activeMenu: "/projects",
-          },
+          redirect: (to) => ({
+            name: "visibilityReport",
+            params: to.params,
+          }),
         },
         {
           path: "/projects/visibility/:reportId",
@@ -47,6 +45,15 @@ const router = createRouter({
           component: () => import("../views/VisibilityReplies/index.vue"),
           meta: {
             title: "回复明细",
+            activeMenu: "/projects",
+          },
+        },
+        {
+          path: "/projects/visibility/:reportId/replies/:replyId",
+          name: "visibilityReplyDetail",
+          component: () => import("../views/VisibilityReplyDetail/index.vue"),
+          meta: {
+            title: "回复详情",
             activeMenu: "/projects",
           },
         },

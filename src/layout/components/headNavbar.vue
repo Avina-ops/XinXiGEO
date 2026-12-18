@@ -11,8 +11,12 @@
       />
       <div :class="['sidebar-logo-container', { 'is-collapsed': isCollapsed }]">
         <div class="sidebar-logo-link">
-          <span class="brand-mark">新</span>
-          <span class="brand-name">新熙GEO</span>
+          <img
+            class="brand-logo"
+            src="/logo.png"
+            alt="新熙科技"
+          />
+          <span class="brand-name">GEO</span>
         </div>
       </div>
       <span class="header-location">
@@ -130,6 +134,10 @@ const logout = () => {
   display: none;
 }
 
+.sidebar-logo-container.is-collapsed .brand-logo {
+  height: 16px;
+}
+
 .sidebar-logo-link {
   display: flex;
   align-items: center;
@@ -138,15 +146,10 @@ const logout = () => {
   color: var(--geo-headline-color);
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #3563ed;
-  color: #fff;
-  font-weight: 700;
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 32px;
 }
 .header-location {
   display: inline-flex;
@@ -157,10 +160,14 @@ const logout = () => {
   font-weight: 600;
 }
 .brand-name {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   white-space: nowrap;
+  background: linear-gradient(90deg, #1750bb, #2a72dd 55%, #3f92f5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .vertical-header-right {
@@ -217,6 +224,15 @@ const logout = () => {
   .sidebar-logo-container.is-collapsed {
     min-width: 0;
     padding: 0 8px;
+  }
+
+  /* 手机端始终展示 GEO 文字 */
+  .sidebar-logo-container.is-collapsed .brand-name {
+    display: inline;
+  }
+
+  .sidebar-logo-container.is-collapsed .brand-logo {
+    height: 28px;
   }
 }
 </style>

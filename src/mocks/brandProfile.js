@@ -2,6 +2,7 @@ import { SCHEDULE_TYPE_OPTIONS } from "../utils/monitorConfig.js";
 import { findDemoBrand, toDemoProfile } from "./demoBrands.js";
 import { monitorOptions, monitorPlan } from "./brandMonitor.js";
 import { formatDate } from "../utils/dateFormat.js";
+import { isM8Project as isM8 } from "./reportStatus.js";
 
 const attributes =
   "中大型MPV，提供燃油、HEV混动、插电混动（PHEV）多种动力版本，官方指导价覆盖18.98万至40.99万元";
@@ -10,10 +11,6 @@ const rivals =
   "别克GL8、赛那、腾势D9 DM、格瑞维亚、岚图梦想家等主流高端MPV车型";
 const features =
   "主打二排头等舱级乘坐舒适度、L2级高阶智能辅助驾驶、全场景安全防护，兼顾家庭多成员出行与高端商务接待需求";
-
-const isM8 = (name) =>
-  /^(广汽)?(传祺|向往)?m8/i.test(name.replace(/\s/g, "")) ||
-  findDemoBrand(name)?.brandName === "广汽传祺";
 
 export const basicInfo = (productName) => {
   if (!isM8(productName)) {

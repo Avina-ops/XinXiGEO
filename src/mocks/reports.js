@@ -1,23 +1,26 @@
 import { currentUser } from "../stores/modules/account.js";
 import { readIntentTasks } from "../utils/intentTasks.js";
-import { buildIntentReport } from "./buildIntentReport.js";
+import { intentTaskRow, isM8Project } from "./reportStatus.js";
+import { projectPart } from "./projectRecords.js";
 import { mockResponse } from "./latency.js";
 
-const requireSample = (reportId) => {
-  if (reportId !== "m8")
-    throw new Error("未找到对应报告，请返回列表重新选择。");
+const visibilityProject = (reportId) => {
+  if (reportId === "m8") return null;
+  const row = projectPart(reportId, "row");
+  if (!row) throw new Error("未找到对应报告，请返回列表重新选择。");
+  if (isM8Project(row.project_name) && row.project_status === "completed") {
+    return null;
+  }
+  return row;
 };
 
 export const intentList = () => ({
   lists: [
-    ...readIntentTasks(currentUser.value.id).map((task) => ({
-      ...task,
-      report_id: task.id,
-    })),
+    ...readIntentTasks(currentUser.value.id).map(intentTaskRow),
     {
       id: "m8-20261214",
       report_id: "m8",
-      sample: true,
+      status: "completed",
       profile: {
         brandName: "传祺M8",
       },
@@ -31,7 +34,20 @@ export const intentReport = async (reportId) => {
       (item) => item.id === reportId,
     );
     if (!task) throw new Error("未找到对应的洞察报告。");
-    return buildIntentReport(task);
+    if (intentTaskRow(task).status !== "completed") {
+      return {
+        empty: true,
+        brand: task.productName || task.profile.brandName,
+        date: "—",
+        description: "洞察任务进行中，暂无报告数据。",
+        object: task.profile.brandName,
+        goal: "—",
+        rangeWords: [],
+        hot: [],
+        seeds: [],
+        topics: [],
+      };
+    }
   }
   return (await import("./intentM8.json")).default;
 };
@@ -60,8 +76,14 @@ const overview = (report) => ({
 
 // 各模块共用同一份报告快照，避免评分和趋势口径不一致。
 export const visibilityModule = async (reportId, section) => {
-  requireSample(reportId);
-  const report = (await import("./visibility/report.json")).default;
+  const project = visibilityProject(reportId);
+  if (project) {
+    return mockResponse({
+      empty: true,
+      brand: project.project_name,
+    });
+  }
+  const { default: report } = await import("./visibility/report.json");
   const modules = {
     overview: () => overview(report),
     sources: () => ({ sources: report.sources }),
@@ -79,8 +101,9 @@ export const visibilityModule = async (reportId, section) => {
 };
 
 const responseRows = async (reportId) => {
-  requireSample(reportId);
-  return (await import("./visibility/responses.json")).default;
+  if (visibilityProject(reportId)) return [];
+  const { default: rows } = await import("./visibility/responses.json");
+  return rows;
 };
 
 const fields = [

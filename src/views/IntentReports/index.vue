@@ -44,13 +44,13 @@
         >
           <template #default="{ row }">
             <ElTag
-              v-if="row.report_id"
+              v-if="row.status === 'completed'"
               type="success"
             >
-              {{ row.sample ? "已完成 · 示例数据" : "已完成" }}
+              已完成
             </ElTag>
             <span v-else>
-              {{ formatDateTime(new Date(row.createdAt)) }} 提交 · 生成中
+              {{ formatDateTime(new Date(row.createdAt)) }} 提交 · 进行中
             </span>
           </template>
         </ElTableColumn>

@@ -253,7 +253,7 @@
               plain
               @click="$router.push(reportTarget(turn))"
             >
-              {{ insight ? "查看洞察报告" : diagnosisLabel(turn) }}
+              {{ insight ? "查看洞察报告" : "查看可见性诊断报告" }}
             </ElButton>
           </div>
           <div
@@ -315,7 +315,6 @@
             <span>{{ loading ? "执行中" : actionLabel }}</span>
           </ElButton>
         </div>
-        <p class="composer-note">当前使用模拟数据，内容仅作演示</p>
       </form>
     </div>
   </section>
@@ -538,19 +537,15 @@ const exchange = (turn, text, pending, request, apply) => {
     });
 };
 
-const diagnosisReady = (turn) =>
-  turn.project?.rounds?.at(-1)?.status === "completed";
-
-const diagnosisLabel = (turn) =>
-  diagnosisReady(turn) ? "查看可见性诊断报告" : "查看诊断任务";
+const diagnosisReady = (turn) => turn.project?.reportReady;
 
 const reportTarget = (turn) => {
-  if (!insight && !diagnosisReady(turn)) return "/projects";
+  if (!insight && !turn.project.report_id) return "/projects";
   if (insight && !turn.task.report_id) return "/intent-reports";
   return {
-    name: insight ? "intentReport" : "monitorReport",
+    name: insight ? "intentReport" : "visibilityReport",
     params: {
-      reportId: insight ? turn.task.report_id : turn.id,
+      reportId: insight ? turn.task.report_id : turn.project.report_id,
     },
   };
 };
@@ -640,8 +635,8 @@ const submitInsight = (turn, profile) => {
       turn.task = task;
       turn.messages.push(
         message(
-          task.report_id ? "洞察报告已生成" : "洞察任务已提交",
-          task.report_id
+          task.status === "completed" ? "洞察报告已生成" : "洞察任务已提交",
+          task.status === "completed"
             ? `「${profile.brandName}」的用户意图洞察报告已生成，可直接查看或在洞察报告列表中再次打开。`
             : "请前往洞察报告列表查看进度。",
         ),
@@ -751,8 +746,10 @@ const startMonitoring = (turn, config) => {
             config.sampleCount +
             " 轮。" +
             (diagnosisReady(turn)
-              ? "模拟诊断已完成，可直接查看报告。"
-              : `任务计划于 ${config.startDate} 开始，请在诊断报告列表查看进度。`),
+              ? "诊断已完成，可直接查看报告。"
+              : project.rounds.at(-1)?.status === "pending"
+                ? `任务计划于 ${config.startDate} 开始。`
+                : "诊断进行中，可在诊断报告列表查看进度。"),
         ),
       );
       clearResearchDraft(scope);

@@ -1,7 +1,7 @@
 {
   "brand": "传祺M8",
   "date": "2026-12-15",
-  "source": "火山引擎示例数据",
+  "source": "",
   "platforms": ["豆包", "DeepSeek", "元宝", "千问"],
   "questionCount": 50,
   "sampleCount": 2,

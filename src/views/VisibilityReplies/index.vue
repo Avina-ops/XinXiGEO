@@ -68,7 +68,7 @@
       v-loading="list.loading"
       :data="list.result?.lists || []"
       row-key="id"
-      empty-text="没有匹配的回复，请调整筛选条件"
+      empty-text="暂无回复数据"
     >
       <ElTableColumn
         label="提问词"
@@ -121,73 +121,6 @@
       :pager-count="5"
       @current-change="load"
     />
-    <!-- AI 回复详情 -->
-    <ElDrawer
-      v-model="detail.visible"
-      title="AI 回复详情"
-      size="min(860px, 96vw)"
-      append-to-body
-      destroy-on-close
-      @close="cancel"
-    >
-      <div
-        v-if="detail.row"
-        v-loading="detail.loading"
-        class="detail"
-      >
-        <h3>{{ detail.row.question }}</h3>
-        <p>
-          <AiPlatform
-            :name="detail.row.platform"
-            show-name
-          />
-          · 第 {{ detail.row.sample }} 轮 · 回复 ID
-          {{ detail.row.id }}
-        </p>
-        <ElButton
-          v-if="detail.failed"
-          @click="open(detail.row)"
-        >
-          明细加载失败，点击重试
-        </ElButton>
-        <template v-if="detail.record">
-          <ElAlert
-            v-if="
-              detail.record.mentioned === '否' &&
-              detail.record.answer?.includes(detail.record.brand)
-            "
-            title="原文含品牌名，但原表标记为未提及，请结合原文复核。"
-            type="warning"
-            :closable="false"
-          />
-          <dl>
-            <template
-              v-for="[key, label] in fields"
-              :key="key"
-            >
-              <dt>{{ label }}</dt>
-              <dd>{{ display(detail.record[key]) }}</dd>
-            </template>
-          </dl>
-          <a
-            v-if="detail.record.share"
-            :href="detail.record.share"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            打开原始对话 ↗
-          </a>
-          <details
-            v-for="[key, label] in sections"
-            :key="key"
-            :open="key === 'answer'"
-          >
-            <summary>{{ label }}</summary>
-            <div class="text">{{ display(detail.record[key]) }}</div>
-          </details>
-        </template>
-      </div>
-    </ElDrawer>
   </section>
 </template>
 
@@ -197,9 +130,7 @@ import { onBeforeUnmount, reactive, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Back, ChatLineSquare } from "@element-plus/icons-vue";
 import {
-  ElAlert,
   ElButton,
-  ElDrawer,
   ElIcon,
   ElInput,
   ElOption,
@@ -208,7 +139,7 @@ import {
   ElTable,
   ElTableColumn,
 } from "element-plus";
-import { getReportReplies, getReportReply } from "../../apis/reports.js";
+import { getReportReplies } from "../../apis/reports.js";
 import ErrorBar from "../../components/ErrorBar.vue";
 
 const route = useRoute();
@@ -263,26 +194,8 @@ const load = async () => {
   }
 };
 
-// AI 回复详情
-const detail = reactive({
-  visible: false,
-  row: null,
-  record: null,
-  loading: false,
-  failed: false,
-});
-let replyId = 0;
-
-const cancel = () => {
-  replyId++;
-  detail.record = null;
-  detail.loading = false;
-  detail.failed = false;
-};
-
 onBeforeUnmount(() => {
   requestId++;
-  cancel();
 });
 
 const columns = [
@@ -293,35 +206,6 @@ const columns = [
   ["quality", "质量分"],
   ["score", "综合总分"],
   ["count", "引用数"],
-];
-const fields = [
-  ["brand", "品牌"],
-  ["date", "报告日期"],
-  ["intent", "意图"],
-  ["num", "问句编号"],
-  ...columns,
-  ["top3", "是否 Top3"],
-  ["first", "是否首推"],
-  ["sentimentScore", "情感分"],
-  ["status", "质量状态"],
-  ["accuracy", "准确性分"],
-  ["freshness", "时效性分"],
-  ["accuracyCount", "准确性问题数"],
-  ["freshnessCount", "时效性问题数"],
-];
-const sections = [
-  ["answer", "回复原文"],
-  ["snippets", "本品相关描述（原文）"],
-  ["peers", "同答提及品牌"],
-  ["veto", "一票否决"],
-  ["accuracyNote", "准确性说明"],
-  ["accuracyIssues", "准确性问题明细"],
-  ["freshnessNote", "时效性说明"],
-  ["freshnessIssues", "时效性问题明细"],
-  ["verification", "核验来源"],
-  ["sources", "引用来源"],
-  ["cards", "商品卡"],
-  ["screenshot", "截图链接"],
 ];
 const filters = [
   ["platform", "平台"],
@@ -354,37 +238,40 @@ const reset = () => {
   search();
 };
 
-const open = async (row) => {
-  cancel();
-  detail.row = row;
-  detail.visible = true;
-  const id = replyId;
-  detail.loading = true;
-  try {
-    const response = await getReportReply(route.params.reportId, row.id);
-    if (id !== replyId) return;
-    if (response?.code !== 200 || !response.data) {
-      throw new Error(response?.message || "未找到回复明细。");
-    }
-    detail.record = response.data;
-  } catch {
-    if (id === replyId) detail.failed = true;
-  } finally {
-    if (id === replyId) detail.loading = false;
-  }
+const open = (row) => {
+  const query = { ...route.query };
+  delete query.project;
+  delete query.keyword;
+  delete query.page;
+  router.push({
+    name: "visibilityReplyDetail",
+    params: { reportId: route.params.reportId, replyId: row.id },
+    query: {
+      ...query,
+      ...(list.keyword ? { keyword: list.keyword } : {}),
+      ...(list.page > 1 ? { page: list.page } : {}),
+      ...(list.brand ? { project: list.brand } : {}),
+    },
+  });
 };
 
 watch(
   () => route.fullPath,
   () => {
-    cancel();
-    detail.visible = false;
     list.result = null;
     list.brand = "";
-    const { keyword, platform } = route.query;
+    const { keyword } = route.query;
     list.keyword = typeof keyword === "string" ? keyword : "";
-    list.filters = typeof platform === "string" ? { platform } : {};
-    search();
+    list.filters = {};
+    for (const field of filters) {
+      const value = route.query[field.key];
+      if (typeof value === "string" && value) {
+        list.filters[field.key] = value;
+      }
+    }
+    const page = Number(route.query.page);
+    list.page = Number.isInteger(page) && page > 0 ? page : 1;
+    load();
   },
   { immediate: true },
 );
@@ -438,8 +325,7 @@ small {
   font-size: 14px;
 }
 
-small,
-.detail p {
+small {
   color: #637897;
 }
 
@@ -447,52 +333,6 @@ small,
   margin-top: 16px;
   overflow: auto;
   justify-content: flex-end;
-}
-
-.detail {
-  min-height: 220px;
-  color: #213753;
-  font-size: 16px;
-}
-
-dl {
-  display: grid;
-  grid-template-columns: repeat(2, 108px minmax(0, 1fr));
-  gap: 10px;
-  background: #f5f8fd;
-  padding: 14px;
-  border-radius: 10px;
-}
-
-@media (max-width: 600px) {
-  dl {
-    grid-template-columns: 108px 1fr;
-  }
-}
-
-dt {
-  color: #464646;
-}
-
-dd {
-  margin: 0;
-}
-
-details {
-  border-bottom: 1px solid #e3ebf6;
-}
-
-summary {
-  font-weight: 600;
-  cursor: pointer;
-  padding: 16px 0;
-}
-
-.text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.8;
-  padding-bottom: 18px;
 }
 
 /* 手机端：收窄卡片内边距，筛选控件占满整行 */
