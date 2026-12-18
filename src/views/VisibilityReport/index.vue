@@ -47,17 +47,30 @@
         >
           回复明细
         </ElButton>
-        <ElButton
-          class="export-button"
-          type="primary"
-          :icon="Download"
-          :loading="exporting"
-          :disabled="!complete"
-          @click="exportReport"
+        <ElDropdown
+          trigger="click"
+          placement="bottom-end"
+          :disabled="!complete || exporting || exportingPdf"
+          @command="handleExportCommand"
         >
-          <span class="label-full">导出 HTML</span>
-          <span class="label-short">导出</span>
-        </ElButton>
+          <ElButton
+            class="export-button"
+            type="primary"
+            :icon="Download"
+            :loading="exporting || exportingPdf"
+            :disabled="!complete || exporting || exportingPdf"
+          >
+            <span class="label-full">导出报告</span>
+            <span class="label-short">导出</span>
+            <ElIcon class="export-caret"><ArrowDown /></ElIcon>
+          </ElButton>
+          <template #dropdown>
+            <ElDropdownMenu>
+              <ElDropdownItem command="html">导出 HTML</ElDropdownItem>
+              <ElDropdownItem command="pdf">导出 PDF</ElDropdownItem>
+            </ElDropdownMenu>
+          </template>
+        </ElDropdown>
       </div>
       <div class="nav-links">
         <b>报告导览</b>
@@ -530,12 +543,17 @@ import { useReportNavigation } from "../../hooks/useReportNavigation.js";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import {
   ElButton,
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
   ElIcon,
   ElMessage,
+  ElMessageBox,
   ElProgress,
   ElTooltip,
 } from "element-plus";
 import {
+  ArrowDown,
   Back,
   Calendar,
   Connection,
@@ -607,6 +625,7 @@ const modules = reactive(
   ),
 );
 const exporting = ref(false);
+const exportingPdf = ref(false);
 const complete = computed(() => moduleKeys.every((key) => modules[key].data));
 let requestId = 0;
 
@@ -739,6 +758,14 @@ const saveReportView = () => {
 onBeforeRouteLeave(saveReportView);
 onBeforeRouteUpdate(saveReportView);
 
+const reportSnapshot = () => ({
+  ...report.value,
+  blocks: blocks.value,
+  ...modules.citation.data,
+  ...modules.direct.data,
+  ...modules.card.data,
+});
+
 const exportReport = async () => {
   if (exporting.value || !complete.value) return;
   const id = requestId;
@@ -747,18 +774,63 @@ const exportReport = async () => {
     const { downloadVisibilityReport } =
       await import("../../utils/downloadVisibilityReport.js");
     if (id !== requestId || !complete.value || !root.value) return;
-    const snapshot = {
-      ...report.value,
-      blocks: blocks.value,
-      ...modules.citation.data,
-      ...modules.direct.data,
-      ...modules.card.data,
-    };
-    await downloadVisibilityReport(snapshot, root.value, directTips);
+    await downloadVisibilityReport(reportSnapshot(), root.value, directTips);
   } catch {
     ElMessage.error("报告导出失败，请重试。");
   } finally {
     exporting.value = false;
+  }
+};
+
+const exportPdf = async () => {
+  if (exportingPdf.value || !complete.value) return;
+  const id = requestId;
+  exportingPdf.value = true;
+  try {
+    const { downloadVisibilityReportPdf } =
+      await import("../../utils/downloadVisibilityReport.js");
+    if (id !== requestId || !complete.value || !root.value) return;
+    await downloadVisibilityReportPdf(reportSnapshot(), root.value, directTips);
+  } catch (reason) {
+    ElMessage.error(reason?.message || "PDF 导出失败，请重试。");
+  } finally {
+    exportingPdf.value = false;
+  }
+};
+
+const exportFormats = {
+  html: {
+    name: "HTML",
+    tip: "确认后将下载一份自包含的报告文件。",
+  },
+  pdf: {
+    name: "PDF",
+    tip: "确认后将生成并下载 PDF 文件。",
+  },
+};
+
+const handleExportCommand = async (command) => {
+  const format = exportFormats[command];
+  if (!format || !complete.value || exporting.value || exportingPdf.value) {
+    return;
+  }
+  try {
+    await ElMessageBox.confirm(
+      `即将导出 ${format.name} 格式的诊断报告。${format.tip}`,
+      "确认导出",
+      {
+        confirmButtonText: `确认导出 ${format.name}`,
+        cancelButtonText: "取消",
+        type: "info",
+      },
+    );
+  } catch {
+    return;
+  }
+  if (command === "html") {
+    await exportReport();
+  } else {
+    await exportPdf();
   }
 };
 
@@ -1398,6 +1470,10 @@ p {
 
 .export-button .label-short {
   display: none;
+}
+
+.export-caret {
+  margin-left: 4px;
 }
 
 .back-button .label-short {

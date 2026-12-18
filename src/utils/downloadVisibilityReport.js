@@ -240,7 +240,7 @@ const citationSection = (report, renderPlatform) => {
   </section>`;
 };
 
-/** 按报告数据重建自包含、可打印的静态 HTML。 */
+/** 按报告数据重建自包含的静态 HTML。 */
 const buildHtml = (report, root, renderPlatform, directTips) => {
   const charts = new Map(
     [...root.querySelectorAll(".score-trend")].map((chart) => [
@@ -334,7 +334,6 @@ ${scoreHeaderCss}</style>
   <article class="report">
     <header>
       <h1>${escapeHtml(title)}</h1>
-      <button id="print" onclick="window.print()">打印 / 另存为 PDF</button>
     </header>
     <nav>
       <div class="date-row">
@@ -352,15 +351,91 @@ ${scoreHeaderCss}</style>
 </html>`;
 };
 
-/** 在浏览器下载自包含的可见性诊断报告。 */
-export const downloadVisibilityReport = async (report, root, directTips) => {
+// HTML 与 PDF 导出共用同一份自包含 HTML，保证两种格式内容一致。
+const buildReportHtml = async (report, root, directTips) => {
   const renderPlatform = await createPlatformRenderer([
     ...report.platforms,
     ...(report.direct ?? []).map((item) => item.platform),
   ]);
-  const html = buildHtml(report, root, renderPlatform, directTips);
-  downloadReportHtml(
-    html,
-    `${report.brand}_AI可见性诊断报告_${report.date}.html`,
+  return buildHtml(report, root, renderPlatform, directTips);
+};
+
+const reportFileName = (report, extension) =>
+  `${report.brand}_AI可见性诊断报告_${report.date}.${extension}`.replace(
+    /[\\/:*?"<>|]/g,
+    "_",
   );
+
+/** 在浏览器下载自包含的可见性诊断报告。 */
+export const downloadVisibilityReport = async (report, root, directTips) => {
+  const html = await buildReportHtml(report, root, directTips);
+  downloadReportHtml(html, reportFileName(report, "html"));
+};
+
+// 在离屏 iframe 中渲染自包含报告，再按 A4 宽度切分成多页 PDF。
+const renderReportPdf = async (html) => {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText =
+    "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;";
+  document.body.appendChild(frame);
+  try {
+    await new Promise((resolve, reject) => {
+      frame.addEventListener("load", resolve, { once: true });
+      frame.addEventListener(
+        "error",
+        () => reject(new Error("报告预览加载失败。")),
+        { once: true },
+      );
+      frame.srcdoc = html;
+    });
+    const frameDocument = frame.contentDocument;
+    if (!frameDocument) throw new Error("无法读取报告内容。");
+    const hideStyle = frameDocument.createElement("style");
+    hideStyle.textContent = "nav > a, nav > b { display: none !important; }";
+    frameDocument.head.appendChild(hideStyle);
+
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import("html2canvas"),
+      import("jspdf"),
+    ]);
+    const canvas = await html2canvas(frameDocument.body, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      windowWidth: 794,
+      scrollX: 0,
+      scrollY: 0,
+    });
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imageWidth = pageWidth;
+    const imageHeight = (canvas.height * imageWidth) / canvas.width;
+    const image = canvas.toDataURL("image/jpeg", 0.92);
+    let remaining = imageHeight;
+    let offset = 0;
+    pdf.addImage(image, "JPEG", 0, offset, imageWidth, imageHeight);
+    remaining -= pageHeight;
+    while (remaining > 0) {
+      offset -= pageHeight;
+      pdf.addPage();
+      pdf.addImage(image, "JPEG", 0, offset, imageWidth, imageHeight);
+      remaining -= pageHeight;
+    }
+    return pdf;
+  } finally {
+    frame.remove();
+  }
+};
+
+/** 直接生成并下载 PDF 格式的可见性诊断报告。 */
+export const downloadVisibilityReportPdf = async (report, root, directTips) => {
+  const html = await buildReportHtml(report, root, directTips);
+  const pdf = await renderReportPdf(html);
+  pdf.save(reportFileName(report, "pdf"));
 };

@@ -1,21 +1,19 @@
 <template>
   <div class="reply-detail">
     <header class="header-container">
-      <div class="detail-title-wrap">
-        <ElButton
-          class="back-button"
-          :icon="Back"
-          @click="backToList"
-        >
-          <span class="label-full">返回回复明细</span>
-          <span class="label-short">返回</span>
-        </ElButton>
-        <h1 class="header-title">
-          回复详情<span v-if="detail.projectName">
-            —— {{ detail.projectName }}
-          </span>
-        </h1>
-      </div>
+      <h1 class="header-title">
+        回复详情<span v-if="detail.projectName">
+          —— {{ detail.projectName }}
+        </span>
+      </h1>
+      <ElButton
+        class="back-button"
+        :icon="Back"
+        @click="backToList"
+      >
+        <span class="label-full">返回回复明细</span>
+        <span class="label-short">返回</span>
+      </ElButton>
     </header>
 
     <ErrorBar
@@ -329,15 +327,9 @@ watch(
   padding-bottom: 24px;
 }
 
-.detail-title-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
 .header-title {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
