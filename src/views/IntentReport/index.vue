@@ -36,20 +36,6 @@
       v-if="!demandOnly"
       aria-label="报告导览"
     >
-      <div class="nav-links">
-        <b>报告导览</b>
-        <ElButton
-          v-for="(item, i) in navigation"
-          :key="item.label"
-          class="nav-link"
-          :aria-current="activeIndex === i ? 'location' : undefined"
-          link
-          type="primary"
-          @click="goToSection(i)"
-        >
-          {{ item.label }}
-        </ElButton>
-      </div>
       <div class="nav-tools">
         <span class="nav-date">
           <ElIcon class="nav-date__icon">
@@ -67,6 +53,20 @@
         >
           <span class="label-full">导出 HTML</span>
           <span class="label-short">导出</span>
+        </ElButton>
+      </div>
+      <div class="nav-links">
+        <b>报告导览</b>
+        <ElButton
+          v-for="(item, i) in navigation"
+          :key="item.label"
+          class="nav-link"
+          :aria-current="activeIndex === i ? 'location' : undefined"
+          link
+          type="primary"
+          @click="goToSection(i)"
+        >
+          {{ item.label }}
         </ElButton>
       </div>
     </nav>
@@ -187,7 +187,7 @@
           <div class="seed-list__head">种子词分布</div>
           <ul>
             <li
-              v-for="(group, index) in seeds"
+              v-for="(group, index) in visibleSeeds"
               :key="group.name"
             >
               <button
@@ -195,7 +195,7 @@
                 class="seed-item"
                 :class="{ active: index === activeSeed }"
                 :aria-pressed="index === activeSeed"
-                @click="activeSeed = index"
+                @click="selectSeed(index, $event.currentTarget)"
               >
                 <span class="seed-item__name">{{ group.name }}</span>
                 <span class="seed-item__share">
@@ -206,11 +206,32 @@
                   <i :style="{ width: (group.share / maxShare) * 100 + '%' }" />
                 </span>
               </button>
+              <QuestionList
+                v-if="inlineSeeds && index === activeSeed"
+                :questions="group.questions"
+                :filter-query="filters.seeds.query"
+                :filter-attribute="filters.seeds.attribute"
+                :limit="15"
+              />
             </li>
           </ul>
+          <ElButton
+            v-if="seeds.length > seedLimit"
+            class="seed-toggle"
+            text
+            type="primary"
+            :aria-expanded="seedsExpanded"
+            @click="toggleSeeds"
+          >
+            {{
+              seedsExpanded
+                ? "收起"
+                : `查看更多（剩余 ${seeds.length - seedLimit} 条）`
+            }}
+          </ElButton>
         </aside>
         <QuestionList
-          v-if="activeSeedGroup"
+          v-if="!inlineSeeds && activeSeedGroup"
           :key="activeSeedGroup.name"
           :questions="activeSeedGroup.questions"
           :filter-query="filters.seeds.query"
@@ -289,7 +310,15 @@
 
 <script setup>
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
-import { computed, reactive, onBeforeUnmount, ref, toRefs, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+} from "vue";
 import {
   ArrowRight,
   Back,
@@ -437,6 +466,36 @@ const topicAttributes = computed(() => attributeOptions(report.value.topics));
 const seeds = computed(() => report.value.seeds);
 const topics = computed(() => report.value.topics);
 const activeSeed = ref(0);
+const seedLimit = 15;
+const seedsExpanded = ref(false);
+const visibleSeeds = computed(() =>
+  seedsExpanded.value ? seeds.value : seeds.value.slice(0, seedLimit),
+);
+
+const toggleSeeds = () => {
+  seedsExpanded.value = !seedsExpanded.value;
+  if (!seedsExpanded.value && activeSeed.value >= seedLimit) {
+    activeSeed.value = 0;
+  }
+};
+
+const seedMedia = window.matchMedia("(max-width: 900px)");
+const inlineSeeds = ref(seedMedia.matches);
+const syncSeedLayout = (event) => {
+  inlineSeeds.value = event.matches;
+};
+seedMedia.addEventListener("change", syncSeedLayout);
+onBeforeUnmount(() => {
+  seedMedia.removeEventListener("change", syncSeedLayout);
+});
+
+const selectSeed = async (index, button) => {
+  activeSeed.value = index;
+  if (!inlineSeeds.value) return;
+  await nextTick();
+  button.scrollIntoView({ block: "nearest" });
+};
+
 const activeSeedGroup = computed(() => seeds.value[activeSeed.value]);
 const maxShare = computed(() => seeds.value[0]?.share || 1);
 
@@ -446,6 +505,7 @@ const resetView = () => {
     Object.assign(filter, createFilter());
   }
   activeSeed.value = 0;
+  seedsExpanded.value = false;
 };
 
 const topicTable = ref(null);
@@ -499,6 +559,7 @@ watch(
 .nav-links,
 .nav-tools {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
@@ -506,7 +567,7 @@ watch(
 
 .nav-tools {
   gap: 10px;
-  margin-left: auto;
+  justify-content: space-between;
 }
 
 .nav-tools .export-button.el-button {
@@ -564,13 +625,6 @@ watch(
 
   nav .nav-links {
     display: block;
-    width: 100%;
-  }
-
-  nav .nav-tools {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
   }
 
   nav .nav-links > b {
