@@ -272,12 +272,13 @@
       }
       .art {
         position: absolute;
-        width: max(117vw, 130svh);
-        aspect-ratio: 1;
-        top: 50%;
+        width: min(86vw, 86svh);
+        aspect-ratio: 144 / 132;
+        top: 51%;
         left: 50%;
-        transform: translate(-50%, -50%) rotate(-12deg);
+        transform: translate(-50%, -50%);
         pointer-events: none;
+        opacity: 0.14;
       }
       .ring-frame .emblem {
         position: absolute;
@@ -287,24 +288,26 @@
         overflow: visible;
       }
       /* 动画默认暂停，由 .art.playing 统一驱动 */
-      .emblem-spin,
       .emblem-breathe {
         transform-box: view-box;
         transform-origin: 50% 50%;
-      }
-      .emblem-spin {
-        animation: emblem-spin 72s linear infinite paused;
-      }
-      .emblem-breathe {
         animation: emblem-breathe 9s ease-in-out infinite alternate paused;
-        filter: drop-shadow(0 0 18px #d8ab5240);
       }
-      .art.playing :is(.emblem-spin, .emblem-breathe) {
+      .emblem-glint {
+        transform: translateX(-48px);
+        animation: emblem-glint 8s ease-in-out infinite paused;
+      }
+      .art.playing :is(.emblem-breathe, .emblem-glint) {
         animation-play-state: running;
       }
-      @keyframes emblem-spin {
-        to {
-          transform: rotate(360deg);
+      @keyframes emblem-glint {
+        0%,
+        20% {
+          transform: translateX(-48px);
+        }
+        90%,
+        100% {
+          transform: translateX(144px);
         }
       }
       @keyframes emblem-breathe {
@@ -512,54 +515,30 @@
         grid-template-rows: 1fr auto;
         align-items: center;
         background:
-          radial-gradient(
-            ellipse 58% 62% at 16% 22%,
-            #1a4fa880,
-            transparent 62%
-          ),
-          radial-gradient(
-            ellipse 56% 56% at 86% 74%,
-            #2a1a7840,
-            transparent 64%
-          ),
-          radial-gradient(ellipse at 50% 45%, #0b2a5e, #02091d 74%);
-      }
-      /* 透视网格地面与右侧光斑，营造纵深 */
-      #contact::before {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 58%;
-        z-index: -1;
-        background:
-          linear-gradient(#7dbaff26 1px, transparent 1px) 0 0 / 100% 46px,
-          linear-gradient(90deg, #7dbaff1f 1px, transparent 1px) 0 0 / 68px 100%;
-        transform: perspective(520px) rotateX(63deg);
-        transform-origin: bottom;
-        mask-image: linear-gradient(transparent, black 62%);
-      }
-      #contact::after {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        width: min(56vw, 760px);
-        aspect-ratio: 1;
-        right: -6%;
-        top: 10%;
-        border-radius: 50%;
-        background: radial-gradient(circle, #3f8cff33, transparent 66%);
-        filter: blur(24px);
+          radial-gradient(ellipse at center, #02091d66, transparent 65%),
+          #02091d url("./public/website/contact-horizon.png") center top / cover
+            no-repeat;
       }
       #contact .invitation > h2 {
         text-shadow: 0 0 46px #4d9dff59;
       }
-      #contact .invitation > .cta {
+      .contact-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+      #contact .contact-actions button {
+        background: transparent;
+        border: 1px solid #80bcff;
+      }
+      #contact .contact-actions a {
         background: linear-gradient(180deg, #2f8bff, #1467e9 58%, #0f4cb0);
         box-shadow:
           0 1px 0 #ffffff45 inset,
           0 18px 34px -18px #1467e9d9;
       }
-      #contact .invitation > .cta:hover {
+      #contact .contact-actions .cta:hover {
         background: linear-gradient(180deg, #4a9dff, #1a74f7 58%, #1360d6);
       }
       .invitation {
@@ -596,6 +575,7 @@
         box-shadow:
           0 1px 0 #cbe8ff33 inset,
           0 0 0 1px #ffffff0a inset,
+          -18px 28px 58px -34px #00050f,
           0 40px 90px -34px #00040f,
           0 0 70px -26px #2f7fff99;
         backdrop-filter: blur(6px);
@@ -609,14 +589,31 @@
       }
       @media (min-width: 941px) {
         .diagnosis {
-          transform: perspective(1600px) rotateY(-7deg) rotateX(2.5deg);
+          transform: perspective(1000px) rotateY(-16deg) rotateX(6deg)
+            rotateZ(1.2deg);
           transform-origin: left center;
           transition:
-            transform 0.5s ease,
-            box-shadow 0.5s ease;
+            transform 0.6s cubic-bezier(0.2, 0.8, 0.25, 1),
+            box-shadow 0.6s cubic-bezier(0.2, 0.8, 0.25, 1),
+            border-color 0.6s ease;
+          will-change: transform;
         }
-        .diagnosis:hover {
-          transform: perspective(1600px) rotateY(-2deg) rotateX(1deg);
+        .diagnosis:hover,
+        .diagnosis:focus-within {
+          transform: perspective(1000px) rotateY(0deg) rotateX(0deg)
+            rotateZ(0deg) translateY(-6px);
+          border-color: #a6d8ff80;
+          box-shadow:
+            0 1px 0 #cbe8ff4d inset,
+            0 0 0 1px #ffffff12 inset,
+            0 30px 64px -30px #00040f,
+            0 0 100px -22px #3f92ffe6;
+        }
+        /* 入场时从偏正角度摆到倾斜角度，避免结束时突然跳转。 */
+        .entering .diagnosis.reveal {
+          animation-name: card-in;
+          animation-duration: 0.9s;
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.25, 1);
         }
       }
       .diagnosis h3 {
@@ -652,20 +649,22 @@
       .diagnosis-checks {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         margin: 0;
         padding: 0;
         list-style: none;
       }
       .diagnosis-checks li {
-        padding: 7px 12px;
+        flex: 0 0 auto;
+        padding: 6px 9px;
         border: 1px solid #7fb3ec3d;
         border-radius: 4px;
         background: linear-gradient(180deg, #16406f66, #06142880);
         box-shadow:
           0 1px 0 #ffffff1a inset,
           0 10px 18px -14px #000;
-        font-size: 13px;
+        font-size: 12px;
+        white-space: nowrap;
         color: #cfe0f8;
       }
       .diagnosis-checks li::before {
@@ -675,6 +674,7 @@
       .diagnosis-actions {
         display: flex;
         flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 12px;
       }
       #contact .diagnosis-actions .cta {
@@ -830,10 +830,6 @@
           font-size: clamp(13px, 3.6vw, 17px);
           letter-spacing: 0.02em;
         }
-        .art {
-          width: max(174vw, 118svh, 810px);
-          transform: translate(-50%, -50%) rotate(-17deg);
-        }
         .down,
         #motion {
           bottom: 12px;
@@ -901,12 +897,53 @@
       #global.waiting > svg {
         opacity: 0;
       }
+      /* 逐块入场：每屏设定各自的入场位移，元素按角色使用不同动效。 */
+      .entering {
+        --slide: 0px;
+        --rise: 18px;
+      }
+      #top.entering {
+        --rise: 22px;
+      }
+      #platform.entering {
+        --rise: 26px;
+      }
+      #solutions.entering {
+        --slide: -46px;
+        --rise: 0px;
+      }
+      #os.entering {
+        --slide: 46px;
+        --rise: 0px;
+      }
+      #services.entering {
+        --rise: 30px;
+      }
+      #contact.entering {
+        --rise: 24px;
+      }
       .entering .reveal {
-        animation: reveal 2.5s cubic-bezier(0.2, 0.7, 0.25, 1) var(--delay)
+        animation: reveal 0.68s cubic-bezier(0.22, 0.78, 0.24, 1) var(--delay)
           backwards;
       }
-      #top.entering .reveal {
-        animation-duration: 1s;
+      .entering :is(h1, h2).reveal {
+        animation-name: title-in;
+        animation-duration: 0.86s;
+        animation-timing-function: cubic-bezier(0.18, 0.8, 0.22, 1);
+      }
+      .entering .label.reveal {
+        animation-name: caption-in;
+        animation-duration: 0.74s;
+        animation-timing-function: cubic-bezier(0.16, 0.86, 0.24, 1);
+      }
+      .entering p.reveal {
+        animation-name: copy-in;
+        animation-duration: 0.62s;
+      }
+      .entering :is(.overview-toggle, .cta).reveal {
+        animation-name: pop-in;
+        animation-duration: 0.58s;
+        animation-timing-function: cubic-bezier(0.2, 1.4, 0.45, 1);
       }
       .entering .ring-frame {
         animation: ring-arrival 1s cubic-bezier(0.16, 0.72, 0.26, 1) backwards;
@@ -970,11 +1007,62 @@
       @keyframes reveal {
         from {
           opacity: 0;
-          transform: translateY(18px);
+          transform: translate(var(--slide, 0px), var(--rise, 18px));
         }
         to {
           opacity: 1;
-          transform: translateY(0);
+          transform: translate(0, 0);
+        }
+      }
+      @keyframes title-in {
+        from {
+          opacity: 0;
+          transform: translate(
+            var(--slide, 0px),
+            calc(var(--rise, 18px) + 10px)
+          );
+          filter: blur(7px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(0, 0);
+          filter: blur(0);
+        }
+      }
+      @keyframes caption-in {
+        from {
+          opacity: 0;
+          clip-path: inset(0 100% 0 0);
+        }
+        55% {
+          opacity: 1;
+        }
+        to {
+          opacity: 1;
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @keyframes copy-in {
+        from {
+          opacity: 0;
+          transform: translate(
+            var(--slide, 0px),
+            calc(var(--rise, 18px) * 0.55)
+          );
+        }
+        to {
+          opacity: 1;
+          transform: translate(0, 0);
+        }
+      }
+      @keyframes pop-in {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
         }
       }
       @keyframes ring-arrival {
@@ -987,6 +1075,18 @@
         }
         to {
           transform: scale(1);
+        }
+      }
+      @keyframes card-in {
+        from {
+          opacity: 0;
+          transform: perspective(1000px) rotateY(-4deg) rotateX(1deg)
+            rotateZ(0.2deg) translateY(28px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: perspective(1000px) rotateY(-16deg) rotateX(6deg)
+            rotateZ(1.2deg);
         }
       }
       @keyframes glint {
@@ -1073,9 +1173,6 @@
         to {
           transform: scale(1.1) translate(-2%, 1%);
         }
-      }
-      .art {
-        opacity: 0.12;
       }
       #top .intro {
         text-shadow: 0 3px 24px #011334;
@@ -2036,6 +2133,9 @@
         }
         #contact {
           padding: 100px 0 0;
+          background-image:
+            linear-gradient(#02091d44, #02091d99 60%, #02091d33),
+            url("./public/website/contact-horizon.png");
         }
         #contact .invitation {
           padding-block: 46px;
@@ -2070,25 +2170,54 @@
         margin-inline: auto;
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 14px;
         padding: 12px 28px;
-        border: 1px solid #96d4ff99;
+        border: 1px solid #8fd0ffb3;
         border-radius: 24px;
-        background: #1468bc33;
+        background: linear-gradient(
+          180deg,
+          #2b8be0 0%,
+          #1465b8 52%,
+          #0d4a8d 100%
+        );
         color: white;
         font-size: 15px;
+        box-shadow:
+          inset 0 1px 0 #ffffff66,
+          inset 0 -3px 8px #03152f66,
+          0 2px 0 #062a52,
+          0 12px 24px -12px #00142ecc;
+        transition:
+          background 0.25s,
+          box-shadow 0.25s,
+          translate 0.2s;
       }
       .overview-toggle:hover,
       .overview-toggle:focus-visible {
-        background: #1265c9;
+        background: linear-gradient(
+          180deg,
+          #49a4f0 0%,
+          #1a76cc 52%,
+          #10579e 100%
+        );
+        box-shadow:
+          inset 0 1px 0 #ffffff80,
+          inset 0 -3px 8px #03152f66,
+          0 2px 0 #062a52,
+          0 18px 30px -12px #001c3fe0;
+        translate: 0 -2px;
+      }
+      .overview-toggle:active {
+        translate: 0 1px;
+        box-shadow:
+          inset 0 2px 6px #02132b99,
+          0 1px 0 #062a52,
+          0 6px 14px -8px #00142ecc;
       }
       .overview-toggle::after {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-right: 1px solid;
-        border-bottom: 1px solid;
-        transform: translateY(-2px) rotate(45deg);
+        content: "→";
+        font-size: 17px;
+        line-height: 1;
       }
       #overview.show-details > :is(h2, .label, p, .overview-toggle),
       #overview:not(.show-details) > :is(.platform-stats, .overview-cards) {
@@ -2578,8 +2707,15 @@
         margin: 16px 0;
       }
       @media (max-width: 940px) {
+        /* 手机端给两侧多留出安全边距，避免卡片与按钮贴到屏幕边缘。 */
+        #services.show-details {
+          padding-inline: calc(5vw + 16px);
+        }
         .plans {
           grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .plans article {
+          min-width: 0;
         }
         .plans article:nth-child(odd) {
           padding-left: 0;
@@ -2591,12 +2727,50 @@
         .plans article:nth-child(n + 3) {
           border-top: 1px solid var(--line);
         }
+        .plans h3,
+        .plans p,
+        .plans li {
+          overflow-wrap: anywhere;
+        }
+        .plans small {
+          letter-spacing: 0.04em;
+        }
         .service-note {
           flex-direction: column;
           align-items: flex-start;
         }
       }
       @media (max-width: 560px) {
+        .contact-actions {
+          justify-content: flex-start;
+          gap: 10px;
+        }
+        #contact .contact-actions .cta,
+        #contact .diagnosis-actions .cta {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 44px;
+          margin: 0;
+          padding: 8px 16px;
+          font-size: 14px;
+          line-height: 1.4;
+        }
+        #contact .contact-actions .cta {
+          width: min(128px, 43%);
+        }
+        .invitation > .diagnosis {
+          padding: 18px;
+          gap: 12px;
+        }
+        .diagnosis-checks {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 6px;
+        }
+        .diagnosis-checks li {
+          padding: 5px 8px;
+        }
         #services {
           padding-inline: 5vw;
         }
@@ -2693,15 +2867,6 @@
         margin: 0 0 clamp(20px, 3svh, 34px);
         padding-inline: 0;
       }
-      .invitation .diagnosis p {
-        margin: 0;
-        max-width: none;
-        padding-inline: 0;
-        font-size: 13px;
-        line-height: 1.7;
-        text-align: left;
-        color: #b1cbea;
-      }
       :is(#solutions, #os, #services):not(.show-details) > :not(.section-intro),
       :is(#solutions, #os, #services).show-details > .section-intro {
         display: none;
@@ -2767,25 +2932,12 @@
       .section-intro .overview-toggle {
         margin: 0;
         justify-self: start;
-        background: #020c253d;
-        border-color: #ffffff85;
-        gap: 30px;
+        gap: 14px;
         padding: 13px 26px;
-        transition:
-          background 0.25s,
-          color 0.25s;
       }
       .section-intro .overview-toggle::after {
-        width: 24px;
-        height: 12px;
-        border: 0;
-        background: currentColor;
-        clip-path: polygon(0 46%, 90% 46%, 70% 4%, 78% 4%, 100% 54%, 0 54%);
-        transform: none;
-      }
-      .section-intro .overview-toggle:is(:hover, :focus-visible) {
-        color: #091637;
-        background: white;
+        content: "→";
+        font-size: 18px;
       }
       #platform:has(#overview:not([hidden], .show-details)) {
         background:
@@ -3062,6 +3214,20 @@
           );
         }
       }
+      @media (max-width: 600px) {
+        .platform-scenes {
+          opacity: 0.4;
+        }
+        .platform-scenes span:first-child {
+          left: 50%;
+        }
+        .platform-scenes span:nth-child(2) {
+          opacity: 0.75;
+        }
+        .platform-scenes span:last-child {
+          left: 66%;
+        }
+      }
     </style>
     <style>
       :root {
@@ -3189,10 +3355,10 @@
           <div class="label">AGENTIC MARTECH</div>
           <div class="slogan">
             <span>让世界看见你</span>
-            <span>让增长有迹可循</span>
+            <span>让增长可归因</span>
           </div>
-          <p>面向全球与本土的数智化全域增长平台</p>
-          <small class="gravity">THE GRAVITY OF GROWTH</small>
+          <p>面向全球与本土市场的AI全域增长平台</p>
+          <small class="gravity">BE SEEN. BE ATTRIBUTED</small>
         </div>
         <div
           class="art"
@@ -3201,81 +3367,62 @@
           <div class="ring-frame">
             <svg
               class="emblem"
-              viewBox="0 0 800 800"
+              viewBox="0 0 144 132"
               role="presentation"
             >
+              <!-- 按 public/logo.png 左侧图标的比例描绘风帆和环带。 -->
               <defs>
-                <linearGradient
-                  id="emblemGold"
-                  x1="0"
-                  y1="0"
-                  x2="1"
-                  y2="1"
-                >
+                <linearGradient id="emblemLight">
                   <stop
-                    offset="0"
-                    stop-color="#f7c874"
+                    stop-color="#fff5cb"
+                    stop-opacity="0"
                   />
                   <stop
-                    offset="1"
-                    stop-color="#d99a34"
+                    offset="50%"
+                    stop-color="#fff5cb"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="#fff5cb"
+                    stop-opacity="0"
                   />
                 </linearGradient>
+                <clipPath id="emblemBands">
+                  <use href="#emblemInner" />
+                  <use href="#emblemOuter" />
+                </clipPath>
               </defs>
-
-              <!-- 唯一的旋转轨道：一条简洁椭圆与一枚光点 -->
-              <g class="emblem-spin">
-                <ellipse
-                  cx="400"
-                  cy="400"
-                  rx="336"
-                  ry="142"
-                  transform="rotate(-24 400 400)"
-                  fill="none"
-                  stroke="url(#emblemGold)"
-                  stroke-width="2"
-                  opacity=".7"
-                />
-                <circle
-                  cx="710"
-                  cy="263"
-                  r="5"
-                  fill="#ffe9a8"
-                />
-              </g>
-
-              <!-- 中央品牌徽标：呼应 logo 的金色风帆 A 与环绕轨道 -->
               <g
-                transform="translate(400 400) scale(0.62) translate(-400 -400)"
+                class="emblem-breathe"
+                fill="#ffda80"
+                fill-opacity="0.62"
               >
-                <g
-                  class="emblem-breathe"
-                  fill="none"
-                  stroke="url(#emblemGold)"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <path
-                    d="M336 596 L400 210 L464 596"
-                    stroke-width="18"
-                  />
-                  <path
-                    d="M352 476 L448 476"
-                    stroke-width="14"
-                  />
-                  <path
-                    d="M330 560 C236 604 152 566 110 486"
-                    stroke-width="7"
-                    opacity=".85"
-                  />
-                  <ellipse
-                    cx="400"
-                    cy="400"
-                    rx="238"
-                    ry="88"
-                    transform="rotate(-24 400 400)"
-                    stroke-width="2.5"
-                    opacity=".55"
+                <path
+                  d="M37 86 L75 0 L107 72 Q101 78 93 82
+                     L75 21 L55 85 Z"
+                />
+                <path
+                  id="emblemInner"
+                  d="M55 26 C24 49 8 72 14 84
+                     C22 101 70 94 107 72
+                     C87 99 35 113 10 103
+                     C-16 92 13 51 55 26 Z"
+                />
+                <path
+                  id="emblemOuter"
+                  d="M91 13 C157 5 159 57 117 94
+                     L133 131 H109 L101 106
+                     Q65 130 17 132 L23 116
+                     C78 116 133 76 137 43
+                     Q140 13 93 17 Z"
+                />
+                <g clip-path="url(#emblemBands)">
+                  <rect
+                    class="emblem-glint"
+                    width="48"
+                    height="132"
+                    fill="url(#emblemLight)"
+                    fill-opacity="1"
                   />
                 </g>
               </g>
@@ -3308,11 +3455,11 @@
             <span></span>
             <span></span>
           </div>
-          <h2 tabindex="-1">一个增长平台<br />连接企业经营全链路</h2>
+          <h2 tabindex="-1">一个AI增长平台<br />连接企业经营全链路</h2>
           <div class="label">ONE CONNECTED PLATFORM</div>
-          <p>
+                  <p>
             从市场洞察到内容生产，从客户触达到商机成交，我们以 AI
-            智能体为驱动，<br />连接企业增长的每一个关键环节，让数字化能力真正融入企业经营。
+            智能体为驱动，<br />打通企业增长的每一个关键环节，让 AI 成为增长的内生引擎。
           </p>
           <button
             type="button"
@@ -4436,19 +4583,25 @@
           <h2>下一次增长<br />从连接开始</h2>
           <div class="label">BUILD THE NEXT GROWTH</div>
           <p>与我们一起，探索 AI 如何真正走进你的业务。</p>
-          <button
-            class="cta"
-            data-consult
-          >
-            咨询解决方案
-          </button>
+          <div class="contact-actions">
+            <a
+              class="cta"
+              href="./业务流程演示.html"
+              >预约演示 ↗</a
+            >
+            <button
+              class="cta"
+              data-consult
+            >
+              咨询解决方案
+            </button>
+          </div>
           <div class="diagnosis">
             <h3>你的企业，在 AI 时代被看见了吗？</h3>
-            <p>输入企业官网，开启数智化营销诊断。</p>
             <input
               type="url"
               aria-label="企业官网地址"
-              placeholder="请输入企业官网地址 https://www.example.com"
+              placeholder="输入企业官网，开启数智化营销诊断。"
             />
             <ul class="diagnosis-checks">
               <li>官网健康度</li>
@@ -5399,13 +5552,18 @@
       );
       sections.forEach((section) => {
         const items = section.querySelectorAll(
-          ".label, .gravity, h1, .slogan span, h2, p:not(article p), article, .cta, .invitation small",
+          ".label, .gravity, h1, .slogan span, h2, p:not(article p), article, .cta, .diagnosis, .overview-toggle, .invitation small",
         );
-        const interval = section === hero ? 280 : 115;
+        const interval = section === hero ? 240 : 200;
         items.forEach((item, index) => {
-          if (item.closest("#overview, #os-details, #service-details")) return;
+          if (
+            item.closest(
+              "#overview-cards, #platform-stats, #os-details, #service-details",
+            )
+          )
+            return;
           item.classList.add("reveal");
-          item.style.setProperty("--delay", index * interval + 70 + "ms");
+          item.style.setProperty("--delay", index * interval + 60 + "ms");
         });
         if (enabled && section === hero && scrollY === 0) {
           section.classList.add("entering");
@@ -5440,6 +5598,31 @@
         syncMotion();
       }).observe(hero);
       syncMotion();
+
+      // 企业官网输入框：占位文案循环打字机呈现。
+      const diagnosisInput = document.querySelector(".diagnosis input");
+      const diagnosisHint = "输入企业官网，开启数智化营销诊断。";
+      if (diagnosisInput && !reduced.matches) {
+        let typed = 0;
+        let deleting = false;
+        const typeHint = () => {
+          typed += deleting ? -1 : 1;
+          diagnosisInput.placeholder = diagnosisHint.slice(0, typed);
+          if (!deleting && typed === diagnosisHint.length) {
+            deleting = true;
+            setTimeout(typeHint, 2200);
+            return;
+          }
+          if (deleting && typed === 0) {
+            deleting = false;
+            setTimeout(typeHint, 640);
+            return;
+          }
+          setTimeout(typeHint, deleting ? 26 : 96);
+        };
+        diagnosisInput.placeholder = "";
+        typeHint();
+      }
     </script>
   </body>
 </html>
