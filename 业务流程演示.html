@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>从海外搜索到有效商机 · 业务流程演示</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f1f7ff;
+        font-family: "Microsoft YaHei", sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header {
+        padding: 14px 5vw;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: space-between;
+        background: #06142eee;
+        border-bottom: 1px solid #8fcaff30;
+        font-size: 14px;
+      }
+      header img {
+        display: block;
+        width: 126px;
+        max-height: 42px;
+        object-fit: contain;
+      }
+      header nav {
+        display: flex;
+        gap: clamp(14px, 2vw, 36px);
+      }
+      header a[aria-current] {
+        color: #76deff;
+        border: 1px solid #4caaff;
+        border-radius: 6px;
+        padding: 9px 16px;
+      }
+      body {
+        background: radial-gradient(ellipse at 76% 42%, #133e82, transparent 52%), #050e23;
+        min-height: 100dvh;
+      }
+      main {
+        width: min(88%, 1400px);
+        margin: auto;
+        min-height: calc(100dvh - 74px);
+        display: grid;
+        align-content: center;
+        gap: clamp(22px, 5vh, 68px);
+        padding: 24px 0;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 42% 51%;
+        align-items: center;
+        justify-content: space-between;
+      }
+      small {
+        color: #7fdaff;
+        letter-spacing: 2px;
+      }
+      h1 {
+        font-size: clamp(32px, 3.4vw, 56px);
+        line-height: 1.24;
+        margin: 20px 0;
+        text-wrap: balance;
+      }
+      p {
+        color: #bfd1ed;
+        line-height: 1.85;
+        font-size: clamp(16px, 1.15vw, 19px);
+      }
+      .result {
+        color: #76ebdd;
+        font-size: 15px;
+      }
+      .screen {
+        position: relative;
+        padding: 12px;
+        border-radius: 24px;
+        border: 1px solid #8cd6ff6b;
+        background: linear-gradient(130deg, #9adfff38, #256fff14);
+        box-shadow: 0 35px 90px #001038aa, 0 0 80px #2083ff33;
+      }
+      .screen::before {
+        content: "";
+        position: absolute;
+        inset: -12% -8%;
+        background: radial-gradient(#66caff66 1px, transparent 1px) center / 18px 18px;
+        mask-image: radial-gradient(ellipse, transparent 45%, black 75%, transparent);
+        z-index: -1;
+      }
+      .window {
+        border-radius: 14px;
+        overflow: hidden;
+        color: #10294f;
+        background: #f3f8ff;
+      }
+      .bar, .row, footer, .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .bar {
+        background: #122e5d;
+        padding: 16px 24px;
+        color: #d2eaff;
+        font-size: 14px;
+      }
+      .bar::before {
+        content: "● ● ●";
+        color: #6cbcff;
+        font-size: 10px;
+      }
+      .scene {
+        min-height: clamp(270px, 34vh, 380px);
+        padding: clamp(18px, 2vw, 36px);
+        display: grid;
+        align-content: center;
+        gap: 14px;
+        line-height: 1.55;
+      }
+      .scene b {
+        font-size: clamp(19px, 1.6vw, 28px);
+      }
+      .row {
+        font-size: 14px;
+        color: #496083;
+        border-top: 1px solid #d2e1f5;
+        padding-top: 12px;
+      }
+      .row strong {
+        color: #113d7c;
+        text-align: right;
+      }
+      .query, .paper {
+        background: white;
+        border: 1px solid #c3dafa;
+        padding: 16px;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px #153a8810;
+      }
+      .query {
+        border-color: #438bff;
+        color: #134ab5;
+      }
+      .tag {
+        color: #007660;
+        font-weight: 600;
+      }
+      .warn {
+        color: #a44c00;
+        background: #fff0da;
+        padding: 10px;
+        border-radius: 6px;
+      }
+      .meter {
+        height: 10px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #2672ff 58%, #f69943 58%);
+      }
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        background: none;
+        cursor: pointer;
+        border: 0;
+      }
+      .pipeline button {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        color: #91a9cb;
+        font-size: clamp(13px, 1vw, 16px);
+        padding: 4px 0;
+      }
+      .pipeline button:not(:first-child)::before {
+        content: "";
+        position: absolute;
+        top: 27px;
+        right: calc(50% + 24px);
+        width: calc(100% - 48px);
+        height: 2px;
+        background: #304971;
+      }
+      .pipeline .lit:not(:first-child)::before {
+        background: linear-gradient(90deg, #2579ff, #6eeaff);
+        box-shadow: 0 0 10px #208dff;
+      }
+      .pipeline svg {
+        width: 48px;
+        height: 48px;
+        padding: 11px;
+        border: 1px solid #395075;
+        border-radius: 50%;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .pipeline .lit, .pipeline button:hover {
+        color: #78e6ff;
+      }
+      .lit svg {
+        border-color: #4acbff;
+        background: #103c71;
+      }
+      .pipeline [aria-current] {
+        color: white;
+      }
+      [aria-current] svg {
+        background: #146cef;
+        box-shadow: 0 0 0 6px #368eff33, 0 0 28px #209fff99;
+      }
+      footer {
+        justify-content: flex-end;
+        color: #a4bfdf;
+        font-size: 14px;
+      }
+      .actions button, .actions a {
+        border: 1px solid #47739e;
+        border-radius: 7px;
+        padding: 11px 20px;
+        color: white;
+      }
+      .actions #next {
+        background: #1368e8;
+        border-color: #479bff;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      [hidden] {
+        display: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .scene, .lit:not(:first-child)::before {
+          animation: reveal 0.5s ease-out;
+        }
+        @keyframes reveal {
+          from {
+            opacity: 0.25;
+            translate: -10px 0;
+          }
+        }
+      }
+      @media (max-width: 900px) {
+        header {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        header nav {
+          order: 3;
+          width: 100%;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          font-size: 12px;
+          gap: 6px;
+        }
+        .stage {
+          grid-template-columns: 100%;
+          gap: 16px;
+        }
+        main {
+          min-height: auto;
+          gap: 20px;
+        }
+        .screen {
+          padding: 6px;
+        }
+        .scene {
+          min-height: 220px;
+          gap: 9px;
+          font-size: 14px;
+        }
+        h1 {
+          font-size: 25px;
+          margin: 10px 0;
+        }
+        p, .result {
+          font-size: 14px;
+          margin: 6px 0;
+        }
+        .pipeline {
+          grid-template-columns: repeat(4, 1fr);
+          row-gap: 10px;
+        }
+        .pipeline button:nth-child(5)::before {
+          display: none;
+        }
+        footer {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./官网演示.html#top">
+        <img
+          src="./public/logo.png"
+          alt="新熙科技首页"
+        />
+      </a>
+      <nav aria-label="官网导航">
+        <a href="./官网演示.html#platform">产品中心</a>
+        <a href="./官网演示.html#solutions">解决方案</a>
+        <a href="./官网演示.html#os">技术创新</a>
+        <a href="./官网演示.html#services">客户案例</a>
+        <a href="./官网演示.html#contact">资源中心</a>
+        <a href="./官网演示.html#contact">关于我们</a>
+      </nav>
+      <a
+        href="#step-1"
+        aria-current="page"
+      >预约演示</a>
+    </header>
+    <main>
+      <div class="stage">
+        <div aria-live="polite">
+          <small id="counter"></small>
+          <h1></h1>
+          <p></p>
+          <div class="result"></div>
+        </div>
+        <div class="screen">
+          <div class="window">
+            <div class="bar"></div>
+            <div
+              class="scene"
+              data-title="AI 搜索 · 采购商视角"
+              hidden
+            >
+              <div>海外采购商通过 AI 搜索低温工业水泵。</div>
+              <div class="query">⌕　低温环境下，哪种工业水泵适合连续运行？</div>
+              <div class="paper"><b>工业水泵 · 低温系列</b><br />先核对最低工作温度，再确认流量和安装条件。</div>
+              <div class="tag">来源 01　企业英文独立站 ↗</div>
+            </div>
+            <div
+              class="scene"
+              data-title="企业英文站 · 产品详情"
+              hidden
+            >
+              <b>工业水泵　LP-50</b>
+              <div class="row">
+                <span>标准工作温度</span>
+                <strong>−20°C 至 60°C</strong>
+              </div>
+              <div class="row">
+                <span>产品资料</span>
+                <strong>规格书 · PDF</strong>
+              </div>
+              <div class="query">↓　查看规格书　　　　联系销售 →</div>
+            </div>
+            <div
+              class="scene"
+              data-title="询盘收件箱 · 新消息"
+              hidden
+            >
+              <b>请求报价 · LP-50</b>
+              <div class="paper">计划采购 50 台，设备需要在零下 25°C 运行。能否满足要求？请提供报价和交期。</div>
+              <div class="row">
+                <span>关联资料</span>
+                <strong>LP-50 产品规格书</strong>
+              </div>
+              <div class="tag">已收到采购商的联系邮箱</div>
+            </div>
+            <div
+              class="scene"
+              data-title="企业知识库 · 检索结果"
+              hidden
+            >
+              <b>工作温度相差 5°C</b>
+              <div class="row">
+                <span>标准下限</span>
+                <strong>−20°C</strong>
+              </div>
+              <div class="row">
+                <span>客户要求</span>
+                <strong>−25°C</strong>
+              </div>
+              <div class="meter"></div>
+              <div class="warn">超出标准范围 · 需要工程师确认</div>
+            </div>
+            <div
+              class="scene"
+              data-title="AI 辅助回复 · 待审核"
+              hidden
+            >
+              <b>回复采购商</b>
+              <div class="paper">标准型号最低支持 −20°C。针对您提出的 −25°C 工况，我们将核实低温配置后再确认报价与交期。</div>
+              <div class="row">
+                <span>引用依据</span>
+                <strong>产品手册 § 3 · 工作温度</strong>
+              </div>
+            </div>
+            <div
+              class="scene"
+              data-title="销售工作台 · 报价审核"
+              hidden
+            >
+              <b>50 台低温定制水泵</b>
+              <div class="row">
+                <span>低温配置</span>
+                <strong>✓ 工程师已核实</strong>
+              </div>
+              <div class="row">
+                <span>报价与交期</span>
+                <strong>✓ 销售已确认</strong>
+              </div>
+              <div class="tag">✓　已向采购商发送方案</div>
+            </div>
+            <div
+              class="scene"
+              data-title="CRM · 商机详情"
+              hidden
+            >
+              <b>海外设备厂 · 低温泵采购</b>
+              <div class="row">
+                <span>需求数量</span>
+                <strong>50 台</strong>
+              </div>
+              <div class="row">
+                <span>商机来源</span>
+                <strong>AI 搜索 → 英文站</strong>
+              </div>
+              <div class="row">
+                <span>当前阶段</span>
+                <strong>报价跟进</strong>
+              </div>
+              <div class="tag">下一步　跟进采购商反馈</div>
+            </div>
+            <div
+              class="scene"
+              data-title="经营驾驶舱 · 渠道归因"
+              hidden
+            >
+              <b>+1 条有效商机</b>
+              <div class="row">
+                <span>获客渠道</span>
+                <strong>AI 搜索</strong>
+              </div>
+              <div class="row">
+                <span>独立站访问 → 下载 → 询盘</span>
+                <strong>1 → 1 → 1</strong>
+              </div>
+              <div class="row">
+                <span>商机状态</span>
+                <strong>报价跟进 · 尚未成交</strong>
+              </div>
+              <div class="tag">✓　已关联原始询盘和销售记录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav
+        class="pipeline"
+        aria-label="业务流程步骤"
+      >
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0" />
+          </svg>
+          海外采购商
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10" />
+          </svg>
+          产品选型
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M2 5h20v14H2z M2 5l10 8L22 5" />
+          </svg>
+          提交询盘
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15" />
+          </svg>
+          知识检索
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 20l1-5L17 3l4 4L9 19z M14 6l4 4 M13 21h8" />
+          </svg>
+          回复草稿
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M20 11v10H3V4h12 M8 11l4 4 10-12" />
+          </svg>
+          销售确认
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M2 8h20v13H2z M8 8V4h8v4 M2 12q10 5 20 0 M12 13v3" />
+          </svg>
+          CRM 商机
+        </button>
+        <button type="button">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M3 3v18h19 M8 17v-5 M13 17V8 M18 17V4" />
+          </svg>
+          经营分析
+        </button>
+      </nav>
+      <footer>
+        <div class="actions">
+          <button id="prev">← 上一步</button>
+          <button id="next">下一步 →</button>
+          <a href="./官网演示.html#contact">返回咨询</a>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const steps = [
+        {
+          title: "海外采购商在 AI 搜索中发现产品",
+        },
+        {
+          title: "访问企业英文独立站",
+          description: "采购商点击来源链接，进入英文产品页，对比标准型号的工作温度、流量和交付条件。",
+          result: "浏览产品　工业水泵",
+        },
+        {
+          title: "下载产品规格书并主动咨询",
+          description: "下载规格书后，采购商留下企业邮箱并提问：“采购 50 台，能否在零下 25°C 运行？请提供报价。”",
+          result: "采购需求　50 台 · 零下 25°C",
+        },
+        {
+          title: "AI 查询企业知识库",
+          description: "AI 根据产品型号检索技术手册，找到标准型号的工作温度下限为零下 20°C，并标记超出规格的要求。",
+          result: "手册依据　第 3 节 · 工作温度",
+        },
+        {
+          title: "生成带手册依据的回复草稿",
+          description: "“根据产品手册第 3 节，标准型号最低工作温度为零下 20°C。我们会核实低温定制方案，再向您确认价格和交期。”",
+          result: "审核状态　待销售确认",
+        },
+        {
+          title: "销售确认报价及非标要求",
+          description: "销售与工程师核实低温配置，按 50 台的数量确认报价和交期，审核后将方案发给采购商。",
+          result: "报价状态　已发送",
+        },
+        {
+          title: "CRM 创建有效商机",
+          description: "销售确认采购意向后，系统将企业、联系人、询盘原文和报价关联到同一条商机，并安排跟进。",
+          result: "商机阶段　报价跟进",
+        },
+        {
+          title: "经营驾驶舱记录渠道价值",
+          description: "驾驶舱将这条有效商机归入 AI 搜索渠道，串联产品访问、资料下载和销售跟进记录，方便团队复盘获客效果。",
+          result: "渠道贡献　新增 1 条有效商机",
+        },
+      ];
+      const nodes = [...document.querySelectorAll(".pipeline button")];
+      const scenes = [...document.querySelectorAll(".scene")];
+      const prev = document.querySelector("#prev");
+      const next = document.querySelector("#next");
+      let current = -1;
+      const showStep = (index) => {
+        if (index < 0 || index >= steps.length || current === index) return;
+        current = index;
+        const step = steps[index];
+        document.querySelector("#counter").textContent =
+          "海外获客演示　0" + (index + 1) + " / 08";
+        document.querySelector("h1").textContent = step.title;
+        const description = document.querySelector("main p");
+        const result = document.querySelector(".result");
+        description.hidden = !step.description;
+        description.textContent = step.description ?? "";
+        result.hidden = !step.result;
+        result.textContent = step.result ? "◆　" + step.result : "";
+        document.querySelector(".bar").textContent = scenes[index].dataset.title;
+        nodes.forEach((node, position) => {
+          scenes[position].hidden = position !== current;
+          node.classList.toggle("lit", position <= current);
+          if (position === current) {
+            node.setAttribute("aria-current", "step");
+          } else {
+            node.removeAttribute("aria-current");
+          }
+        });
+        prev.disabled = current === 0;
+        next.textContent = current === steps.length - 1 ? "重新演示 ↻" : "下一步 →";
+        history.replaceState(null, "", "#step-" + (current + 1));
+      };
+      const fromHash = () => {
+        const match = location.hash.match(/^#step-([1-8])$/);
+        showStep(match ? Number(match[1]) - 1 : 0);
+      };
+      nodes.forEach((node, index) => {
+        node.onclick = () => showStep(index);
+      });
+      prev.onclick = () => showStep(current - 1);
+      next.onclick = () => showStep((current + 1) % steps.length);
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+
+      // 页面超出视口时，先让用户读完当前内容，再在边缘切换步骤。
+      let distance = 0;
+      let lastWheel = -Infinity;
+      let switched = false;
+      window.addEventListener("wheel", (event) => {
+        if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const down = event.deltaY > 0;
+        const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+        const now = performance.now();
+        if (now - lastWheel > 180) {
+          distance = 0;
+          switched = false;
+        }
+        lastWheel = now;
+        if (down ? remaining > 2 : scrollY > 2) {
+          switched = true;
+          return;
+        }
+        if (switched) return;
+        distance += event.deltaY * (event.deltaMode ? 40 : 1);
+        if (Math.abs(distance) < 36) return;
+        switched = true;
+        showStep(current + Math.sign(distance));
+      }, { passive: true });
+      window.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "ArrowRight") showStep(current + 1);
+        if (event.key === "ArrowLeft") showStep(current - 1);
+      });
+    </script>
+  </body>
+</html>
