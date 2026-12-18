@@ -117,13 +117,13 @@
 
       <section class="list-container workflow-panel">
         <header class="workflow-header">
-          <h2 class="panel-title">GEO 六步专业闭环</h2>
+          <h2 class="panel-title">GEO 五步专业闭环</h2>
           <div class="workflow-legend">
             <span class="workflow-legend__item workflow-legend__item--start">
-              启动阶段
+              洞察与诊断
             </span>
             <span class="workflow-legend__item workflow-legend__item--execute">
-              执行闭环
+              报告输出
             </span>
           </div>
         </header>
@@ -328,14 +328,13 @@ const guideSteps = [
   { text: "执行诊断", icon: MagicStick },
 ];
 
-// 六步闭环流程，tone 对应启动/执行两阶段的配色。
+// 五步闭环流程，tone 对应洞察诊断与报告输出两个阶段的配色。
 const workflowSteps = [
-  { title: "品牌资料", subtitle: "品牌、产品与竞品", tone: "start" },
-  { title: "监测配置", subtitle: "问题、平台与周期", tone: "start" },
-  { title: "基线诊断", subtitle: "首轮监测与问题分析", tone: "start" },
-  { title: "优化策略", subtitle: "目标与行动", tone: "execute" },
-  { title: "内容发布", subtitle: "内容生产与媒体投放", tone: "execute" },
-  { title: "效果复测", subtitle: "对比基线与持续优化", tone: "execute" },
+  { title: "用户洞察", subtitle: "意图分类与高频问题", tone: "start" },
+  { title: "诊断问句", subtitle: "按产品特点生成问句", tone: "start" },
+  { title: "可见性诊断", subtitle: "多平台 AI 采样", tone: "start" },
+  { title: "专业报告", subtitle: "评分、趋势与引用源", tone: "execute" },
+  { title: "回复明细", subtitle: "逐条查看 AI 回答", tone: "execute" },
 ];
 
 // 加载工作台数据
@@ -595,7 +594,7 @@ onMounted(loadDashboard);
 
 .workflow-track {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: 18px;
 }
 
