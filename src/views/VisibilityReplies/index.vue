@@ -322,11 +322,8 @@ h2 span {
 }
 
 small {
-  font-size: 14px;
-}
-
-small {
   color: #637897;
+  font-size: 14px;
 }
 
 .el-pagination {

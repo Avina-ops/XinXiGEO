@@ -138,7 +138,7 @@
             <div
               class="rich-text"
               v-html="formatText(detail.record.freshnessIssues)"
-            />
+            ></div>
           </details>
         </section>
 
@@ -151,7 +151,7 @@
             <div
               class="rich-text"
               v-html="formatText(detail.record.snippets)"
-            />
+            ></div>
           </div>
           <div class="field">
             <span class="field-label">同答提及品牌</span>
@@ -162,14 +162,14 @@
             <div
               class="rich-text"
               v-html="formatText(detail.record.verification)"
-            />
+            ></div>
           </details>
           <details class="sub-detail">
             <summary>引用来源</summary>
             <div
               class="rich-text"
               v-html="formatText(detail.record.sources)"
-            />
+            ></div>
           </details>
           <div class="field">
             <span class="field-label">商品卡</span>
