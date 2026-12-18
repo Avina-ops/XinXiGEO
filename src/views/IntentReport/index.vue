@@ -194,7 +194,8 @@
                 type="button"
                 class="seed-item"
                 :class="{ active: index === activeSeed }"
-                :aria-pressed="index === activeSeed"
+                :aria-pressed="inlineSeeds ? undefined : index === activeSeed"
+                :aria-expanded="inlineSeeds ? index === activeSeed : undefined"
                 @click="selectSeed(index, $event.currentTarget)"
               >
                 <span class="seed-item__name">{{ group.name }}</span>
@@ -465,7 +466,9 @@ const topicAttributes = computed(() => attributeOptions(report.value.topics));
 // 种子词与主题分组
 const seeds = computed(() => report.value.seeds);
 const topics = computed(() => report.value.topics);
-const activeSeed = ref(0);
+const seedMedia = window.matchMedia("(max-width: 900px)");
+const inlineSeeds = ref(seedMedia.matches);
+const activeSeed = ref(inlineSeeds.value ? -1 : 0);
 const seedLimit = 15;
 const seedsExpanded = ref(false);
 const visibleSeeds = computed(() =>
@@ -475,14 +478,13 @@ const visibleSeeds = computed(() =>
 const toggleSeeds = () => {
   seedsExpanded.value = !seedsExpanded.value;
   if (!seedsExpanded.value && activeSeed.value >= seedLimit) {
-    activeSeed.value = 0;
+    activeSeed.value = inlineSeeds.value ? -1 : 0;
   }
 };
 
-const seedMedia = window.matchMedia("(max-width: 900px)");
-const inlineSeeds = ref(seedMedia.matches);
 const syncSeedLayout = (event) => {
   inlineSeeds.value = event.matches;
+  if (!event.matches && activeSeed.value < 0) activeSeed.value = 0;
 };
 seedMedia.addEventListener("change", syncSeedLayout);
 onBeforeUnmount(() => {
@@ -490,6 +492,10 @@ onBeforeUnmount(() => {
 });
 
 const selectSeed = async (index, button) => {
+  if (inlineSeeds.value && activeSeed.value === index) {
+    activeSeed.value = -1;
+    return;
+  }
   activeSeed.value = index;
   if (!inlineSeeds.value) return;
   await nextTick();
@@ -504,7 +510,7 @@ const resetView = () => {
   for (const filter of Object.values(filters)) {
     Object.assign(filter, createFilter());
   }
-  activeSeed.value = 0;
+  activeSeed.value = inlineSeeds.value ? -1 : 0;
   seedsExpanded.value = false;
 };
 
@@ -624,7 +630,7 @@ watch(
   }
 
   nav .nav-links {
-    display: block;
+    gap: 4px;
   }
 
   nav .nav-links > b {
@@ -646,25 +652,16 @@ watch(
   }
 
   nav .nav-link.el-button {
-    display: inline;
-    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
     margin: 0;
-    padding: 0;
+    padding: 0 6px;
     color: #4b5f7d;
     font-size: 12px;
-    line-height: 2;
-    white-space: normal;
-  }
-
-  nav .nav-link.el-button::after {
-    content: "·";
-    margin: 0 4px;
-    color: #c8d3e5;
-    font-weight: 400;
-  }
-
-  nav .nav-link.el-button:last-child::after {
-    content: "";
+    line-height: 1;
+    white-space: nowrap;
   }
 
   nav .nav-link.el-button[aria-current="location"] {
@@ -679,6 +676,11 @@ watch(
 
   .export-button :deep(.el-icon) {
     display: none;
+  }
+
+  .export-button :deep(.el-icon + span),
+  .back-button :deep(.el-icon + span) {
+    margin-left: 0;
   }
 
   .export-button .label-full {
