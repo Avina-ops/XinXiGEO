@@ -204,7 +204,7 @@
                 </span>
                 <ElIcon class="seed-item__icon"><ArrowRight /></ElIcon>
                 <span class="seed-item__bar">
-                  <i :style="{ width: (group.share / maxShare) * 100 + '%' }" />
+                  <i :style="{ width: group.share.toFixed(1) + '%' }" />
                 </span>
               </button>
               <QuestionList
@@ -294,11 +294,7 @@
             <div class="share">
               {{ row.share.toFixed(1) }}%
               <span>
-                <i
-                  :style="{
-                    width: (row.share / (topics[0].share || 1)) * 100 + '%',
-                  }"
-                />
+                <i :style="{ width: row.share.toFixed(1) + '%' }" />
               </span>
             </div>
           </template>
@@ -503,7 +499,6 @@ const selectSeed = async (index, button) => {
 };
 
 const activeSeedGroup = computed(() => seeds.value[activeSeed.value]);
-const maxShare = computed(() => seeds.value[0]?.share || 1);
 
 // 重置筛选与选中种子词
 const resetView = () => {

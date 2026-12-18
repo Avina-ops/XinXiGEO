@@ -26,20 +26,6 @@
       ref="reportNav"
       aria-label="报告导览"
     >
-      <div class="nav-links">
-        <b>报告导览</b>
-        <ElButton
-          v-for="(label, i) in navigation"
-          :key="label"
-          class="nav-link"
-          :aria-current="activeIndex === i ? 'location' : undefined"
-          link
-          type="primary"
-          @click="goToSection(i)"
-        >
-          {{ label }}
-        </ElButton>
-      </div>
       <div class="nav-tools">
         <span
           v-if="report"
@@ -69,6 +55,20 @@
         >
           <span class="label-full">导出 HTML</span>
           <span class="label-short">导出</span>
+        </ElButton>
+      </div>
+      <div class="nav-links">
+        <b>报告导览</b>
+        <ElButton
+          v-for="(label, i) in navigation"
+          :key="label"
+          class="nav-link"
+          :aria-current="activeIndex === i ? 'location' : undefined"
+          link
+          type="primary"
+          @click="goToSection(i)"
+        >
+          {{ label }}
         </ElButton>
       </div>
     </nav>
@@ -846,6 +846,7 @@ nav {
 nav .nav-links,
 nav .nav-tools {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
@@ -853,7 +854,10 @@ nav .nav-tools {
 
 nav .nav-tools {
   gap: 10px;
-  margin-left: auto;
+}
+
+nav .nav-date {
+  margin-right: auto;
 }
 
 nav .el-button {
@@ -1431,8 +1435,7 @@ p {
   }
 
   nav .nav-links {
-    display: block;
-    width: 100%;
+    gap: 4px;
   }
 
   nav .nav-links > b {
@@ -1440,25 +1443,16 @@ p {
   }
 
   nav .nav-link.el-button {
-    display: inline;
-    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
     margin: 0;
-    padding: 0;
+    padding: 0 6px;
     color: #4b5f7d;
     font-size: 12px;
-    line-height: 2;
-    white-space: normal;
-  }
-
-  nav .nav-link.el-button::after {
-    content: "·";
-    margin: 0 4px;
-    color: #c8d3e5;
-    font-weight: 400;
-  }
-
-  nav .nav-link.el-button:last-child::after {
-    content: "";
+    line-height: 1;
+    white-space: nowrap;
   }
 
   nav .nav-link.el-button[aria-current="location"] {
@@ -1471,10 +1465,9 @@ p {
     box-shadow: none;
   }
 
-  nav .nav-tools {
-    width: 100%;
+  .export-button :deep(.el-icon + span),
+  .back-button :deep(.el-icon + span) {
     margin-left: 0;
-    justify-content: space-between;
   }
 
   .nav-date {

@@ -281,3 +281,10 @@ th:first-child {
     margin-top: 20px;
   }
 }
+nav .date-row {
+  width: 100%;
+}
+
+section {
+  scroll-margin-top: 120px;
+}

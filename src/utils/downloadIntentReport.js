@@ -49,7 +49,7 @@ const questionTable = (rows, id = "hot") => `
 const groupTable = ({ groups, seed }, sectionIndex) => {
   const rows = groups.map((group, index) => {
     const id = `group-${sectionIndex}-${index}`;
-    const width = (group.share / (groups[0].share || 1)) * 100;
+    const width = group.share.toFixed(1);
     return `<tr class="group">
       <td>
         <input class="toggle" type="checkbox" id="${id}">
@@ -59,7 +59,7 @@ const groupTable = ({ groups, seed }, sectionIndex) => {
       <td>${escapeHtml(group.name)}</td>
       <td>
         <div class="share">
-          ${group.share.toFixed(1)}%
+          ${width}%
           <span><i style="width:${width}%"></i></span>
         </div>
       </td>
@@ -124,7 +124,7 @@ ${tableCss}</style>
       <button id="print" onclick="window.print()">打印 / 另存为 PDF</button>
     </header>
     <nav>
-      ${page.querySelector(".nav-date").outerHTML}
+      <div class="date-row">${page.querySelector(".nav-date").outerHTML}</div>
       <b>报告导览</b>
       ${links.join("")}
     </nav>

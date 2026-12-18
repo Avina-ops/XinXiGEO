@@ -337,7 +337,12 @@ ${scoreHeaderCss}</style>
       <button id="print" onclick="window.print()">打印 / 另存为 PDF</button>
     </header>
     <nav>
-      <span class="nav-date"><span class="nav-date__label">报告日期</span><strong class="nav-date__value">${escapeHtml(report.date)}</strong></span>
+      <div class="date-row">
+        <span class="nav-date">
+          <span class="nav-date__label">报告日期</span>
+          <strong class="nav-date__value">${escapeHtml(report.date)}</strong>
+        </span>
+      </div>
       <b>报告导览</b>
       ${links}
     </nav>

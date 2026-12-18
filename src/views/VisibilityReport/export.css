@@ -84,7 +84,7 @@ section {
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 3px 10px #23497408;
-  scroll-margin-top: 76px;
+  scroll-margin-top: 120px;
 }
 
 nav {
@@ -122,6 +122,10 @@ nav a {
   background: #3266eb;
   padding: 7px 16px;
   border-radius: 7px;
+}
+
+nav .date-row {
+  width: 100%;
 }
 
 .nav-date {
