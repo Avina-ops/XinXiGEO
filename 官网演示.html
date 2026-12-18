@@ -276,7 +276,7 @@
         aspect-ratio: 1;
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%) rotate(-17deg) scaleY(0.82);
+        transform: translate(-50%, -50%) rotate(-12deg);
         pointer-events: none;
       }
       .ring-frame .emblem {
@@ -297,6 +297,7 @@
       }
       .emblem-breathe {
         animation: emblem-breathe 9s ease-in-out infinite alternate paused;
+        filter: drop-shadow(0 0 18px #d8ab5240);
       }
       .art.playing :is(.emblem-spin, .emblem-breathe) {
         animation-play-state: running;
@@ -1074,7 +1075,7 @@
         }
       }
       .art {
-        opacity: 0.2;
+        opacity: 0.12;
       }
       #top .intro {
         text-shadow: 0 3px 24px #011334;
@@ -2097,12 +2098,47 @@
         padding-top: 0;
       }
       .platform-stats {
+        position: relative;
+        isolation: isolate;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         margin: 0;
         outline: none;
       }
+      .platform-stats::before,
+      .platform-stats::after {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        background:
+          radial-gradient(
+            ellipse 23% 8px at 50% var(--arc-top, 50%),
+            #fff,
+            transparent
+          ),
+          radial-gradient(
+            ellipse 110% 155px at 50% calc(var(--arc-top, 50%) + 155px),
+            transparent 91%,
+            #468bff66 97%,
+            #a5d7ff 100%,
+            #559cff99 103%,
+            transparent 113%
+          ),
+          radial-gradient(
+            ellipse 50% 32% at 50% var(--arc-top, 50%),
+            #498effb3,
+            transparent
+          );
+        mask-image: linear-gradient(90deg, #0001, #000 48% 52%, #0001);
+        clip-path: inset(0 var(--arc-remaining, 0%) 0 0);
+      }
+      .platform-stats::before {
+        content: "";
+      }
       .platform-stats div {
+        container-type: inline-size;
         display: grid;
         align-content: center;
         position: relative;
@@ -2139,35 +2175,36 @@
       }
       .platform-stats div::after {
         content: "";
-        width: 36px;
-        height: 4px;
-        margin-top: 12px;
-        background:
-          linear-gradient(#87bde3, #87bde3) left center / 16px 1px no-repeat,
-          radial-gradient(circle at 23px, #c2e4ff 1px, transparent 1px),
-          radial-gradient(circle at 29px, #c2e4ff 1px, transparent 1px),
-          radial-gradient(circle at 35px, #c2e4ff 1px, transparent 1px);
+        width: 100%;
+        height: 6px;
+        margin-top: 16px;
+        background: radial-gradient(
+            circle,
+            #d5f4ff 1px,
+            #549aff 1.6px,
+            transparent 2px
+          )
+          center / 10px 100% repeat-x;
+        filter: drop-shadow(0 0 3px #167aff) drop-shadow(0 0 5px #146aff);
+        mask-image: linear-gradient(90deg, #0002, #000 90%);
+        clip-path: inset(-10px var(--line-remaining, 0%) -10px 0);
       }
       .platform-stats dt {
         font:
-          300 clamp(52px, min(6vw, 9svh), 102px)/1 "Segoe UI Light",
+          700 clamp(52px, min(6vw, 9svh), 102px)/1 "Segoe UI",
           Arial,
           sans-serif;
         font-variant-numeric: tabular-nums;
         color: #d2eaff;
       }
       .platform-stats dd {
-        margin: 10px 0 0;
+        margin: 16px 0 0;
         font-size: clamp(16px, 1.2vw, 22px);
         letter-spacing: 0.08em;
       }
       .platform-stats small {
         display: block;
-        margin-top: 3px;
-        font:
-          10px/1.4 Arial,
-          sans-serif;
-        letter-spacing: 0.11em;
+        margin-top: 6px;
         color: #add1f4;
       }
       .overview-cards {
@@ -2205,11 +2242,17 @@
           var(--cloud-scenes) var(--scene) center / 303% 100%;
         opacity: 0.6;
       }
+      .platform-stats small,
       .overview-card small {
         font:
           500 16px/1.35 Arial,
           sans-serif;
         letter-spacing: 0.06em;
+      }
+      .platform-stats small {
+        font-size: clamp(10px, 8.8cqi, 16px);
+      }
+      .overview-card small {
         color: #def3ff;
       }
       .overview-card h3 {
@@ -2266,6 +2309,13 @@
         .platform-stats {
           grid-template-columns: repeat(2, 1fr);
         }
+        .platform-stats::before {
+          bottom: 50%;
+        }
+        .platform-stats::after {
+          content: "";
+          top: 50%;
+        }
         .platform-stats div {
           padding: 14px 10%;
         }
@@ -2274,9 +2324,6 @@
         }
         .platform-stats dt {
           font-size: 36px;
-        }
-        .platform-stats small {
-          font-size: 9px;
         }
       }
       #platform:has(#clouds:not([hidden])) {
@@ -2416,7 +2463,8 @@
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        --cell: clamp(32px, 3vw, 64px);
+        --cell: clamp(56px, 5vw, 100px);
+        opacity: 0.35;
         background:
           radial-gradient(circle at 2px 2px, #96ecff 1.5px, transparent 2px) 0
             0 / calc(3 * var(--cell)) calc(3 * var(--cell)),
@@ -2424,11 +2472,13 @@
             var(--cell) var(--cell),
           linear-gradient(#58baff66 1px, transparent 1px) 0 1px / var(--cell)
             var(--cell),
-          radial-gradient(ellipse at top left, #006eff70, transparent 46%),
-          radial-gradient(ellipse at bottom right, #008cff70, transparent 46%);
+          radial-gradient(ellipse at top right, #006eff70, transparent 46%),
+          radial-gradient(ellipse at bottom left, #008cff70, transparent 46%);
         mask-image:
-          linear-gradient(90deg, black, transparent 14% 86%, black),
-          linear-gradient(black, transparent 22% 78%, black);
+          radial-gradient(ellipse 32% 34% at top right, black, transparent),
+          radial-gradient(ellipse 32% 34% at bottom left, black, transparent),
+          radial-gradient(ellipse 20% 23% at top left, #0009, transparent),
+          radial-gradient(ellipse 20% 23% at bottom right, #0009, transparent);
       }
       .plans button {
         display: inline-flex;
@@ -3164,11 +3214,11 @@
                 >
                   <stop
                     offset="0"
-                    stop-color="#ffe9a8"
+                    stop-color="#f7c874"
                   />
                   <stop
                     offset="1"
-                    stop-color="#c99a3c"
+                    stop-color="#d99a34"
                   />
                 </linearGradient>
               </defs>
@@ -3194,34 +3244,40 @@
                 />
               </g>
 
-              <!-- 中央品牌徽标：淡金线稿风帆与环绕弧带 -->
+              <!-- 中央品牌徽标：呼应 logo 的金色风帆 A 与环绕轨道 -->
               <g
-                class="emblem-breathe"
-                fill="none"
-                stroke="url(#emblemGold)"
-                stroke-linejoin="round"
+                transform="translate(400 400) scale(0.62) translate(-400 -400)"
               >
-                <path
-                  d="M400 214 C362 312 308 436 244 562 L316 562 C358 454 392 346 416 250 Z"
-                  stroke-width="4"
-                />
-                <path
-                  d="M400 214 C434 312 484 436 548 562 L478 562 C436 454 404 346 384 250 Z"
-                  stroke-width="4"
-                />
-                <path
-                  d="M320 462 L478 462"
-                  stroke-width="6"
-                />
-                <ellipse
-                  cx="400"
-                  cy="410"
-                  rx="226"
-                  ry="80"
-                  transform="rotate(-26 400 410)"
-                  stroke-width="3"
-                  opacity=".75"
-                />
+                <g
+                  class="emblem-breathe"
+                  fill="none"
+                  stroke="url(#emblemGold)"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path
+                    d="M336 596 L400 210 L464 596"
+                    stroke-width="18"
+                  />
+                  <path
+                    d="M352 476 L448 476"
+                    stroke-width="14"
+                  />
+                  <path
+                    d="M330 560 C236 604 152 566 110 486"
+                    stroke-width="7"
+                    opacity=".85"
+                  />
+                  <ellipse
+                    cx="400"
+                    cy="400"
+                    rx="238"
+                    ry="88"
+                    transform="rotate(-24 400 400)"
+                    stroke-width="2.5"
+                    opacity=".55"
+                  />
+                </g>
               </g>
             </svg>
           </div>
@@ -4212,11 +4268,13 @@
           />
           <path
             id="flight-south"
+            data-lower
             pathLength="100"
             d="M-10 630 Q430 1050 1020 480"
           />
           <path
             id="flight-coast"
+            data-lower
             pathLength="100"
             d="M-10 870 C470 680 620 905 1170 540"
           />
@@ -4232,8 +4290,15 @@
           />
           <path
             id="flight-bay"
+            data-lower
             pathLength="100"
             d="M-10 735 C270 913 730 938 1060 694"
+          />
+          <path
+            id="flight-reef"
+            data-lower
+            pathLength="100"
+            d="M-10 815 C350 680 700 865 1040 550"
           />
         </svg>
         <div class="section-intro">
@@ -4935,6 +5000,16 @@
       const overview = document.querySelector("#overview");
       const platform = overview.closest("section");
       const platformStats = overview.querySelector(".platform-stats");
+      const firstNumber = platformStats.querySelector("dt");
+      const firstCaption = platformStats.querySelector("dd");
+      const arcObserver = new ResizeObserver(() => {
+        if (!platformStats.offsetHeight) return;
+        const numberBottom = firstNumber.offsetTop + firstNumber.offsetHeight;
+        const arcTop = (numberBottom + firstCaption.offsetTop) / 2;
+        platformStats.style.setProperty("--arc-top", `${arcTop}px`);
+      });
+      arcObserver.observe(platformStats);
+      arcObserver.observe(firstNumber);
       const cloudView = document.querySelector("#clouds");
       let lastCloudLink = null;
       const setCloudView = (open) => {
@@ -4968,6 +5043,12 @@
           cloudView.hidden = true;
           lastCloudLink = null;
         } else if (section?.querySelector(".overview-toggle")) {
+          if (
+            section.id === "services" &&
+            section.classList.contains("show-details")
+          ) {
+            scheduleFlights();
+          }
           section.classList.remove("show-details");
         }
       };
@@ -5017,17 +5098,32 @@
       });
       const flights = document.querySelector(".service-flights");
       const routes = flights.querySelectorAll("path");
-      routes.forEach((route, index) => {
+      const upperFlights = [];
+      const lowerFlights = [];
+      routes.forEach((route) => {
         const group = document.createElementNS(flights.namespaceURI, "g");
         const beam = document.createElementNS(flights.namespaceURI, "use");
-        // 每隔约 2 秒出发，单次可见 6.72 秒，最多两条同时飞行。
-        const launch = index * 2 + Math.random() * 0.5;
-        group.style.setProperty("--launch", launch + "s");
+        const lane = route.hasAttribute("data-lower")
+          ? lowerFlights
+          : upperFlights;
+        lane.push(group);
         beam.setAttribute("href", "#" + route.id);
         beam.style.setProperty("--trail", 2 + Math.random() * 4);
         group.append(route, beam);
         flights.append(group);
       });
+      const scheduleFlights = () => {
+        const first = Math.random() < 0.5 ? 0 : 1;
+        const lanes = [[...upperFlights], [...lowerFlights]];
+        routes.forEach((_, index) => {
+          const lane = lanes[(first + index) % 2];
+          const pick = Math.floor(Math.random() * lane.length);
+          const [group] = lane.splice(pick, 1);
+          const launch = index * 2 + Math.random() * 0.5;
+          group.style.setProperty("--launch", launch + "s");
+        });
+      };
+      scheduleFlights();
 
       const serviceTitle = document.querySelector("#service-note strong");
       const letters = Array.from(
@@ -5238,10 +5334,19 @@
       let counterFrame = 0;
       const totalDuration = statStep * (counters.length - 1) + countDuration;
       const drawCounters = (elapsed) => {
+        const arcProgress = Math.min(1, elapsed / totalDuration);
+        platformStats.style.setProperty(
+          "--arc-remaining",
+          `${(1 - arcProgress) * 100}%`,
+        );
         counters.forEach(({ element, target, delay, duration }) => {
           const progress = Math.min(
             1,
             Math.max(0, (elapsed - delay) / duration),
+          );
+          element.parentElement.style.setProperty(
+            "--line-remaining",
+            `${(1 - progress) * 100}%`,
           );
           const value = Math.floor(target * progress);
           const label = String(value).padStart(2, "0");
@@ -5277,6 +5382,12 @@
             if (entry.intersectionRatio < 0.06 || !enabled) {
               section.classList.remove("entering", "waiting");
             } else if (entry.intersectionRatio >= 0.25) {
+              if (
+                section.id === "services" &&
+                !section.classList.contains("entering")
+              ) {
+                scheduleFlights();
+              }
               section.classList.remove("waiting");
               section.classList.add("entering");
             } else if (!section.classList.contains("entering")) {
