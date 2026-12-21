@@ -50,7 +50,7 @@
               已完成
             </ElTag>
             <span v-else>
-              {{ formatDateTime(new Date(row.createdAt)) }} 提交 · 进行中
+              {{ formatListDate(row.createdAt) }} 提交 · 进行中
             </span>
           </template>
         </ElTableColumn>
@@ -86,7 +86,7 @@ import { computed, onMounted, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElButton, ElInput, ElTable, ElTableColumn, ElTag } from "element-plus";
 import { Plus, Search } from "@element-plus/icons-vue";
-import { formatDateTime } from "../../utils/dateFormat.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 import ErrorBar from "../../components/ErrorBar.vue";
 import { getIntentReports } from "../../apis/reports.js";
 

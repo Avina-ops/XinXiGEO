@@ -37,7 +37,9 @@
             <Calendar />
           </ElIcon>
           <span class="nav-date__label">报告日期</span>
-          <strong class="nav-date__value">{{ report?.date || "—" }}</strong>
+          <strong class="nav-date__value">{{
+            formatListDate(report?.date)
+          }}</strong>
         </span>
         <ElButton
           class="replies-button"
@@ -538,6 +540,7 @@
 import AiPlatformTabs from "../../components/AiPlatformTabs.vue";
 import AiPlatform from "../../components/AiPlatform.vue";
 import { visibilitySections } from "../../utils/visibilitySections.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 import { visibilityNavigation } from "../../stores/modules/visibilityNavigation.js";
 import { useReportNavigation } from "../../hooks/useReportNavigation.js";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";

@@ -372,12 +372,92 @@ export const downloadVisibilityReport = async (report, root, directTips) => {
   downloadReportHtml(html, reportFileName(report, "html"));
 };
 
-// 在离屏 iframe 中渲染自包含报告，再按 A4 宽度切分成多页 PDF。
+// PDF 分页时保持完整的元素：图表、卡片、表格行、标题及其后内容。
+const PDF_BLOCK_SELECTOR = [
+  "header",
+  "nav",
+  ".scope",
+  "section > h2",
+  "section > h3",
+  "section > h4",
+  ".score-trend",
+  ".scores > div",
+  ".metrics > div",
+  ".low-list > div",
+  ".direct-row",
+  "details",
+  ".advice",
+  "p",
+  "table thead",
+  "table tbody tr",
+].join(", ");
+
+// 收集不允许跨页拆分的区块，坐标统一换算为画布像素。
+const collectPdfBlocks = (frameDocument, cssToCanvas) => {
+  const scrollY = frameDocument.defaultView?.scrollY ?? 0;
+  const blocks = [];
+  const addBlock = (element, bottomElement = element) => {
+    const top = element.getBoundingClientRect().top + scrollY;
+    const bottom = bottomElement.getBoundingClientRect().bottom + scrollY;
+    if (bottom <= top) return;
+    blocks.push({ top: top * cssToCanvas, bottom: bottom * cssToCanvas });
+  };
+  frameDocument
+    .querySelectorAll(PDF_BLOCK_SELECTOR)
+    .forEach((element) => addBlock(element));
+  // 标题与紧随的第一块内容保持同页，避免标题落在页尾形成孤行。
+  frameDocument
+    .querySelectorAll("section > h2, section > h3, section > h4")
+    .forEach((heading) => {
+      const next = heading.nextElementSibling;
+      if (!next || /^H[1-6]$/.test(next.tagName)) return;
+      const followElement =
+        next.children.length &&
+        next.matches(".low-list, .scores, .metrics, table")
+          ? next.firstElementChild
+          : next;
+      const headingTop = heading.getBoundingClientRect().top + scrollY;
+      const followBottom =
+        followElement.getBoundingClientRect().bottom + scrollY;
+      blocks.push({
+        top: headingTop * cssToCanvas,
+        bottom: followBottom * cssToCanvas,
+      });
+    });
+  return blocks.sort((a, b) => a.top - b.top);
+};
+
+// 按内容边界切分页面，整块内容不会被拦腰截断。
+const collectPdfSlices = (canvas, blocks, pagePixels) => {
+  const slices = [];
+  let start = 0;
+  while (start < canvas.height) {
+    const idealEnd = Math.min(start + pagePixels, canvas.height);
+    let end = idealEnd;
+    const splitBlock = blocks.find(
+      (block) =>
+        block.bottom - block.top <= pagePixels * 0.92 &&
+        block.top >= start &&
+        block.top < end &&
+        block.bottom > end,
+    );
+    if (splitBlock && splitBlock.top - start >= pagePixels * 0.25) {
+      end = splitBlock.top;
+    }
+    if (end <= start) end = idealEnd;
+    slices.push({ start: Math.round(start), end: Math.round(end) });
+    start = end;
+  }
+  return slices;
+};
+
+// 在离屏 iframe 中渲染自包含报告，再按内容边界切分成多页 PDF。
 const renderReportPdf = async (html) => {
+  const layoutWidth = 794;
+  const layoutHeight = 1123;
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
-  frame.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;";
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${layoutWidth}px;height:${layoutHeight}px;border:0;overflow:hidden;`;
   document.body.appendChild(frame);
   try {
     await new Promise((resolve, reject) => {
@@ -392,8 +472,15 @@ const renderReportPdf = async (html) => {
     const frameDocument = frame.contentDocument;
     if (!frameDocument) throw new Error("无法读取报告内容。");
     const hideStyle = frameDocument.createElement("style");
-    hideStyle.textContent = "nav > a, nav > b { display: none !important; }";
+    hideStyle.textContent = `
+      nav > a, nav > b { display: none !important; }
+      body { background: #fff !important; }
+      section { box-shadow: none !important; }
+    `;
     frameDocument.head.appendChild(hideStyle);
+    frameDocument.querySelectorAll("details").forEach((element) => {
+      element.setAttribute("open", "");
+    });
 
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas"),
@@ -403,10 +490,13 @@ const renderReportPdf = async (html) => {
       scale: 2,
       useCORS: true,
       backgroundColor: "#ffffff",
-      windowWidth: 794,
+      windowWidth: layoutWidth,
       scrollX: 0,
       scrollY: 0,
     });
+    const cssToCanvas = canvas.width / layoutWidth;
+    const blocks = collectPdfBlocks(frameDocument, cssToCanvas);
+
     const pdf = new jsPDF({
       orientation: "portrait",
       unit: "mm",
@@ -414,19 +504,47 @@ const renderReportPdf = async (html) => {
     });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-    const imageWidth = pageWidth;
-    const imageHeight = (canvas.height * imageWidth) / canvas.width;
-    const image = canvas.toDataURL("image/jpeg", 0.92);
-    let remaining = imageHeight;
-    let offset = 0;
-    pdf.addImage(image, "JPEG", 0, offset, imageWidth, imageHeight);
-    remaining -= pageHeight;
-    while (remaining > 0) {
-      offset -= pageHeight;
-      pdf.addPage();
-      pdf.addImage(image, "JPEG", 0, offset, imageWidth, imageHeight);
-      remaining -= pageHeight;
-    }
+    // 续页顶部留出装订空间，避免内容贴着纸张边缘。
+    const topMarginMm = 10;
+    const contentHeightMm = pageHeight - topMarginMm;
+    const pagePixels = contentHeightMm * (canvas.width / pageWidth);
+    const slices = collectPdfSlices(canvas, blocks, pagePixels);
+    slices.forEach(({ start, end }, index) => {
+      if (index > 0) pdf.addPage();
+      const sliceHeight = Math.min(
+        Math.max(1, end - start),
+        canvas.height - start,
+      );
+      const pageCanvas = document.createElement("canvas");
+      pageCanvas.width = canvas.width;
+      pageCanvas.height = sliceHeight;
+      const context = pageCanvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+      context.drawImage(
+        canvas,
+        0,
+        start,
+        canvas.width,
+        sliceHeight,
+        0,
+        0,
+        canvas.width,
+        sliceHeight,
+      );
+      const imageHeight = Math.min(
+        (sliceHeight * pageWidth) / canvas.width,
+        contentHeightMm,
+      );
+      pdf.addImage(
+        pageCanvas.toDataURL("image/jpeg", 0.95),
+        "JPEG",
+        0,
+        index === 0 ? 0 : topMarginMm,
+        pageWidth,
+        imageHeight,
+      );
+    });
     return pdf;
   } finally {
     frame.remove();

@@ -67,7 +67,11 @@
           <ElIcon>
             <Calendar />
           </ElIcon>
-          {{ selected.create_at || "暂无生成时间" }}
+          {{
+            selected.create_at
+              ? formatListDate(selected.create_at)
+              : "暂无生成时间"
+          }}
         </span>
 
         <!-- 平台图标组件 -->
@@ -217,7 +221,7 @@
       >
         <h3 class="block-title">文章审核</h3>
         <p v-if="selected.review">
-          {{ selected.status }} · {{ selected.review.time }}
+          {{ selected.status }} · {{ formatListDate(selected.review.time) }}
           {{ selected.review.comment }}
         </p>
         <template
@@ -268,7 +272,7 @@
         class="block"
       >
         <h3 class="block-title">投放记录</h3>
-        <p>{{ selected.delivery.time }}</p>
+        <p>{{ formatListDate(selected.delivery.time) }}</p>
         <p>投放渠道：{{ deliveryChannelNames }}</p>
         <p>
           链接回填：{{ selected.delivery.filled_count }} /
@@ -295,7 +299,7 @@
               <span>覆盖平台</span>
             </div>
             <div class="cite-stat">
-              <strong>{{ citation.lastAt }}</strong>
+              <strong>{{ formatListDate(citation.lastAt) }}</strong>
               <span>最近引用</span>
             </div>
           </div>
@@ -310,7 +314,8 @@
                 <AiPlatform :name="row.platform" />
                 <span class="cite-row__count">{{ row.citations }} 次引用</span>
                 <span class="cite-row__meta">
-                  提及 {{ row.mentions }} 次 · 最近 {{ row.lastAt }}
+                  提及 {{ row.mentions }} 次 · 最近
+                  {{ formatListDate(row.lastAt) }}
                 </span>
               </div>
               <span class="cite-bar">
@@ -374,7 +379,9 @@
               <ElIcon>
                 <Calendar />
               </ElIcon>
-              {{ item.create_at || "暂无生成时间" }}
+              {{
+                item.create_at ? formatListDate(item.create_at) : "暂无生成时间"
+              }}
             </span>
             <span
               v-if="item.citation.tracked"
@@ -455,6 +462,7 @@ import {
   toMarkdown,
 } from "../../utils/geoArticle.js";
 import { checkGeoContent } from "../../utils/geoContentCheck.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 /** 允许编辑正文的文章状态。 */
 const EDITABLE_STATUS = ["草稿", "审核未通过"];
@@ -557,9 +565,7 @@ const canExport = computed(
     Boolean(activeTitle.value) &&
     activeBlocks.value.some((block) => String(block.text || "").trim()),
 );
-const detailRequested = computed(() =>
-  Boolean(route.query.article),
-);
+const detailRequested = computed(() => Boolean(route.query.article));
 let requestId = 0;
 
 const load = () => {
@@ -1225,7 +1231,6 @@ watch(
 .card-actions :deep(.el-button) {
   font-size: var(--geo-font-size-base);
 }
-
 
 @media (max-width: 720px) {
   .page-heading {

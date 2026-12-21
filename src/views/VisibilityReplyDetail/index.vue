@@ -50,7 +50,7 @@
               show-name
             />
             <span>第 {{ display(detail.record.sample) }} 轮采样</span>
-            <span>报告日期 {{ display(detail.record.date) }}</span>
+            <span>报告日期 {{ formatListDate(detail.record.date) }}</span>
           </div>
           <div class="tag-row">
             <ElTag
@@ -202,6 +202,7 @@ import { useRoute, useRouter } from "vue-router";
 import { Back, ChatLineSquare } from "@element-plus/icons-vue";
 import { ElAlert, ElButton, ElIcon, ElTag } from "element-plus";
 import { getReportReply } from "../../apis/reports.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 const route = useRoute();
 const router = useRouter();

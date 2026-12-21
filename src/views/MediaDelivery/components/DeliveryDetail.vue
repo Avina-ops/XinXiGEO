@@ -78,7 +78,11 @@
         <div class="detail-item">
           <span class="detail-item__label">投放时间</span>
           <span class="detail-item__value">
-            {{ article.delivery?.time || "—" }}
+            {{
+              article.delivery?.time
+                ? formatListDate(article.delivery.time)
+                : "—"
+            }}
           </span>
         </div>
         <div class="detail-item">
@@ -238,7 +242,7 @@
               v-else-if="channel.published_at"
               class="url-row__time"
             >
-              最近回填于 {{ channel.published_at }}
+              最近回填于 {{ formatListDate(channel.published_at) }}
             </p>
           </li>
         </ul>
@@ -285,11 +289,14 @@
             <template #default="{ row }">{{ row.mentions }} 次</template>
           </ElTableColumn>
           <ElTableColumn
-            prop="lastAt"
             label="最近引用"
             width="120"
             align="center"
-          />
+          >
+            <template #default="{ row }">
+              {{ formatListDate(row.lastAt) }}
+            </template>
+          </ElTableColumn>
         </ElTable>
       </section>
 
@@ -347,6 +354,7 @@ import {
 } from "../../../apis/content.js";
 import AiPlatform from "../../../components/AiPlatform.vue";
 import { checkPublishedUrl } from "../../../utils/publishedUrl.js";
+import { formatListDate } from "../../../utils/dateFormat.js";
 
 /** 文章状态映射：接口返回的中文状态 → 标签配色。 */
 const ARTICLE_STATUS_MAP = {

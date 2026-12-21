@@ -205,7 +205,7 @@
                     }}
                   </ElTag>
                   <span>{{ project.round_count || 0 }} 轮监测</span>
-                  <span>{{ formatDate(project.create_at) }}</span>
+                  <span>{{ formatListDate(project.create_at) }}</span>
                 </div>
               </div>
               <div class="project-actions">
@@ -303,7 +303,7 @@ import { getProjectList } from "../../apis/project.js";
 import { getArticleList } from "../../apis/content.js";
 import { getOptimizationResults } from "../../apis/results.js";
 import { getProjectStatus } from "../../utils/projectStatus.js";
-import { formatDate } from "../../utils/dateFormat.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 const router = useRouter();
 

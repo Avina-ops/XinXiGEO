@@ -126,7 +126,13 @@
             align="center"
           >
             <template #default="{ row }">
-              <span class="cell-muted">{{ row.completedAtText }}</span>
+              <span class="cell-muted">
+                {{
+                  row.completedAt
+                    ? formatListDate(row.completedAt)
+                    : "暂无完成时间"
+                }}
+              </span>
             </template>
           </ElTableColumn>
 
@@ -170,6 +176,7 @@ import { Back, Right, Trophy } from "@element-plus/icons-vue";
 import ErrorBar from "../../components/ErrorBar.vue";
 import { getOptimizationResults } from "../../apis/results.js";
 import ResultDetail from "./components/ResultDetail.vue";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 const route = useRoute();
 const router = useRouter();
@@ -355,5 +362,4 @@ onMounted(load);
   font-size: var(--geo-font-size-base);
   line-height: 18px;
 }
-
 </style>

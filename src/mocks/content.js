@@ -3,6 +3,7 @@ import { currentUser } from "../stores/modules/account.js";
 import { readProjects, readProject, patchProject } from "./brandMonitor.js";
 import { demoArticles } from "./optimize.js";
 import { AI_PLATFORM_NAMES } from "../utils/platformTheme.js";
+import { formatDate } from "../utils/dateFormat.js";
 
 /**
  * 投放渠道分组，模拟 `GET /media/channels` 的返回结构。
@@ -196,6 +197,10 @@ const withDelivery = (row) => {
  * @returns {{tracked: boolean, total: number, lastAt: string, platforms: Array<Object>}} 引用统计。
  */
 const citations = (article, round) => {
+  /** 把距今天数转换为只含年月日的引用日期。 */
+  const daysAgoDate = (days) => {
+    return formatDate(new Date(Date.now() - days * 86400000), "YYYY/MM/DD");
+  };
   if (!article || article.status !== "已投放" || !article.delivery) {
     return { tracked: false, total: 0, lastAt: "", platforms: [] };
   }
@@ -213,12 +218,23 @@ const citations = (article, round) => {
       const citations = ((seed * (index + 3)) % 7) + 1;
       const mentions = citations + ((seed + index * 5) % 5);
       const days = ((seed + index * 3) % 6) + 1;
-      return { platform, citations, mentions, days, lastAt: `${days} 天前` };
+      return {
+        platform,
+        citations,
+        mentions,
+        days,
+        lastAt: daysAgoDate(days),
+      };
     })
     .sort((left, right) => right.citations - left.citations);
   const total = rows.reduce((sum, row) => sum + row.citations, 0);
   const latest = Math.min(...rows.map((row) => row.days));
-  return { tracked: true, total, lastAt: `${latest} 天前`, platforms: rows };
+  return {
+    tracked: true,
+    total,
+    lastAt: daysAgoDate(latest),
+    platforms: rows,
+  };
 };
 
 const allArticles = () => {

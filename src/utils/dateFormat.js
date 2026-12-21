@@ -1,5 +1,5 @@
 /**
- * 将接口返回的日期值解析为本地时区日期，兼容 "YYYY-MM-DD HH:mm:ss"、时间戳与 Date。
+ * 将接口返回的日期值解析为本地时区日期，兼容 "YYYY-MM-DD HH:mm:ss"、ISO 字符串、时间戳与 Date。
  * @param {string|number|Date} value 日期值。
  * @returns {Date|null} 可用的日期对象，无法解析时返回 null。
  */
@@ -12,7 +12,10 @@ const parseDate = (value) => {
     return Number.isNaN(date.getTime()) ? null : date;
   }
   if (typeof value === "string" && value.trim()) {
-    const date = new Date(value.trim().replace(/-/g, "/"));
+    const text = value.trim();
+    const date = new Date(
+      /^\d{4}-\d{2}-\d{2}T/.test(text) ? text : text.replace(/-/g, "/"),
+    );
     return Number.isNaN(date.getTime()) ? null : date;
   }
   return null;
@@ -37,6 +40,15 @@ export const formatDate = (value, template = "YYYY/MM/DD") => {
     ss: pad(date.getSeconds()),
   };
   return template.replace(/YYYY|MM|DD|HH|mm|ss/g, (token) => tokens[token]);
+};
+
+/**
+ * 统一展示列表和卡片中的日期，只保留年月日，不展示时分秒。
+ * @param {string|number|Date} value 日期值。
+ * @returns {string} 形如 2026/11/18 的文案。
+ */
+export const formatListDate = (value) => {
+  return formatDate(value, "YYYY/MM/DD");
 };
 
 /**

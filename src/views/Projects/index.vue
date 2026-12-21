@@ -159,7 +159,7 @@
         >
           <template #default="{ row }">
             <span class="cell-muted">
-              {{ row.sample ? row.create_at : formatDateTime(row.create_at) }}
+              {{ formatListDate(row.create_at) }}
             </span>
           </template>
         </ElTableColumn>
@@ -231,7 +231,7 @@ import {
   getProjectStatus,
   PROJECT_STATUS_OPTIONS,
 } from "../../utils/projectStatus.js";
-import { formatDateTime } from "../../utils/dateFormat.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 const router = useRouter();
 

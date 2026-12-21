@@ -23,7 +23,7 @@
             formatDateRange(detail.project.start_date, detail.project.end_date)
           }}
         </span>
-        <span>创建时间：{{ formatDateTime(detail.project.create_at) }}</span>
+        <span>创建时间：{{ formatListDate(detail.project.create_at) }}</span>
       </p>
 
       <!-- 项目综合分析范围 -->
@@ -316,7 +316,7 @@
         <header class="panel-head">
           <strong>{{ article.title }}</strong>
           <span class="panel-status">
-            {{ formatDateTime(article.create_at) }}
+            {{ formatListDate(article.create_at) }}
           </span>
         </header>
         <section
@@ -395,7 +395,7 @@ import {
   toActions,
 } from "../../utils/strategyActions.js";
 import { parseArticle } from "../../utils/geoArticle.js";
-import { formatDateRange, formatDateTime } from "../../utils/dateFormat.js";
+import { formatDateRange, formatListDate } from "../../utils/dateFormat.js";
 import {
   executeOptimizeStrategy,
   generateOptimizeStrategy,

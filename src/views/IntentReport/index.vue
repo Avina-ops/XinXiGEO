@@ -42,7 +42,9 @@
             <Calendar />
           </ElIcon>
           <span class="nav-date__label">报告日期</span>
-          <strong class="nav-date__value">{{ report.date }}</strong>
+          <strong class="nav-date__value">
+            {{ formatListDate(report.date) }}
+          </strong>
         </span>
         <ElButton
           class="export-button"
@@ -351,6 +353,7 @@ import ErrorBar from "../../components/ErrorBar.vue";
 import { getIntentReport, getIntentReports } from "../../apis/reports.js";
 import QuestionFilters from "./QuestionFilters.vue";
 import QuestionList from "./QuestionList.vue";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 const route = useRoute();
 const demandOnly = computed(() => route.name === "demandInsight");

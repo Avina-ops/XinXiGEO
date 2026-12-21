@@ -24,7 +24,7 @@
           <div class="detail-head__copy">
             <span class="detail-eyebrow">
               {{ report.data.status }} · 完成于
-              {{ report.data.completedAtText }}
+              {{ displayDate(report.data.completedAt, "暂无完成时间") }}
             </span>
             <h2>
               <span class="field-label">监控问句</span>
@@ -152,7 +152,7 @@
           <ElTimelineItem
             v-for="report in report.data.reports"
             :key="report.id"
-            :timestamp="report.time"
+            :timestamp="displayDate(report.time)"
             placement="top"
           >
             <div
@@ -199,9 +199,12 @@
         </h3>
         <p class="section-note">
           {{ report.data.comparison.question }} · 优化前
-          {{ report.data.comparison.beforeTime }}
+          {{ displayDate(report.data.comparison.beforeTime, "暂无时间") }}
           <template v-if="report.data.comparison.afterTime">
-            → 优化后 {{ report.data.comparison.afterTime }}</template
+            → 优化后
+            {{
+              displayDate(report.data.comparison.afterTime, "暂无时间")
+            }}</template
           >
         </p>
         <p
@@ -388,11 +391,14 @@
             align="center"
           />
           <ElTableColumn
-            prop="time"
             label="投放时间"
             width="180"
             align="center"
-          />
+          >
+            <template #default="{ row }">
+              {{ displayDate(row.time) }}
+            </template>
+          </ElTableColumn>
         </ElTable>
         <p
           v-else
@@ -438,6 +444,7 @@ import {
 import ErrorBar from "../../../components/ErrorBar.vue";
 import { getOptimizationResultDetail } from "../../../apis/results.js";
 import AiPlatform from "../../../components/AiPlatform.vue";
+import { formatListDate } from "../../../utils/dateFormat.js";
 
 /**
  * 优化结果详情组件。
@@ -457,6 +464,11 @@ const props = defineProps({
 
 const router = useRouter();
 const comparisonTable = ref(null);
+
+/** 列表及时间线统一展示年月日，空值使用兜底文案。 */
+const displayDate = (value, fallback = "—") => {
+  return value ? formatListDate(value) : fallback;
+};
 
 // 优化结果详情
 const report = reactive({

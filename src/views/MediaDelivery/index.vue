@@ -145,9 +145,11 @@
             align="center"
           >
             <template #default="{ row }">
-              <span :class="{ 'cell-muted': !row.delivery?.time }">{{
-                row.delivery?.time || "—"
-              }}</span>
+              <span :class="{ 'cell-muted': !row.delivery?.time }">
+                {{
+                  row.delivery?.time ? formatListDate(row.delivery.time) : "—"
+                }}
+              </span>
             </template>
           </ElTableColumn>
           <ElTableColumn
@@ -219,6 +221,7 @@ import { Back } from "@element-plus/icons-vue";
 import ErrorBar from "../../components/ErrorBar.vue";
 import DeliveryDetail from "./components/DeliveryDetail.vue";
 import { getArticleList } from "../../apis/content.js";
+import { formatListDate } from "../../utils/dateFormat.js";
 
 /** 投放阶段映射，阶段由接口按渠道链接回填情况给出。 */
 const DELIVERY_STAGE_MAP = {
