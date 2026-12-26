@@ -6,12 +6,12 @@
       @submit.prevent="submit"
     >
       <h1>{{ registering ? "注册账号" : "账号登录" }}</h1>
-      <label for="username">用户名</label>
+      <label for="username">手机号</label>
       <ElInput
         id="username"
         v-model="username"
         autocomplete="username"
-        maxlength="40"
+        type="tel"
         required
       />
       <label for="password">密码</label>
@@ -21,9 +21,7 @@
         type="password"
         show-password
         :autocomplete="registering ? 'new-password' : 'current-password'"
-        placeholder="8 至 128 个字符"
-        minlength="8"
-        maxlength="128"
+        placeholder="请输入密码"
         required
       />
       <p
@@ -74,7 +72,10 @@ const submit = () => {
   busy.value = true;
   error.value = "";
   const action = registering.value ? registerAccount : loginAccount;
-  return action({ username: username.value, password: password.value })
+  return action({
+    username: username.value,
+    password: password.value,
+  })
     .then(() => router.replace({ name: "home" }))
     .catch((cause) => {
       error.value = cause.message || "请求失败，请重试";
